@@ -26,7 +26,7 @@ Si può rifare più volte: non cancella niente.
 2. Clicca **Crea le chiavi**. Compaiono due righe lunghe di lettere e numeri. Lascia aperta questa pagina.
 3. In un'altra scheda apri **vercel.com** e clicca sul progetto del sito.
 4. In alto clicca **Settings**, poi a sinistra **Environment Variables**.
-5. Nella casella **Key** scrivi esattamente: `VAPID_PUBLIC_KEY`
+5. Se vedi un pulsante **Add Environment Variable** (o **Add New**), cliccalo. Poi, nella casella **Key** scrivi esattamente: `VAPID_PUBLIC_KEY`
 6. Torna alla pagina delle chiavi, clicca **Copia** sotto la riga 1, torna su Vercel e incolla nella casella **Value**.
 7. Lascia spuntati tutti gli ambienti (**Production**, **Preview**, **Development**) e clicca **Save**.
 8. Ripeti con la seconda chiave: nella casella **Key** scrivi `VAPID_PRIVATE_KEY`, poi clicca **Copia** sotto la riga 2 e incolla in **Value**, poi **Save**.
@@ -56,15 +56,15 @@ Serve un telefono che fa il viaggiatore e uno che fa il capotreno, più un compu
 
 **La carrozza giusta**
 1. Apri l'app come **Viaggiatore** e scorri fino a **Dove stare sul treno**.
-2. Vedi il disegno del treno: la testa è a destra. La carrozza con il bordo verde e il triangolo sotto è quella da cui scendere a Monselice, vicino alle scale.
-3. Tocca la carrozza dove sei (sul treno vero, il numero è scritto sopra le porte).
+2. In alto c'è scritto da quale carrozza conviene scendere a Monselice, vicino alle scale.
+3. Tocca la casella **Scegli la carrozza…** e scegli la carrozza dove sei (sul treno vero, il numero è scritto sopra le porte).
 4. L'app ti dice, per esempio, "Spostati di 2 carrozze verso la testa del treno". Se sei già in quella giusta, il riquadro diventa verde.
 
 **Senza rete**
-1. Apri l'app almeno una volta **con** la rete, dall'icona sulla schermata Home. Così il telefono si salva orari, disegno e alternative.
+1. Apri l'app almeno una volta **con** la rete, dall'icona sulla schermata Home. Così il telefono si salva orari, carrozza e alternative.
 2. Metti il telefono in **modalità aereo** (iPhone: scorri dall'angolo in alto a destra e tocca l'aereo; Android: scorri dall'alto e tocca **Modalità aereo**).
 3. Chiudi l'app e riaprila dall'icona. Deve aprirsi lo stesso, con la scritta gialla **Senza rete** in alto.
-4. Controlla che si vedano orari, disegno del treno e (se la Regia aveva messo un ritardo) il semaforo.
+4. Controlla che si vedano orari, carrozza e (se la Regia aveva messo un ritardo) il semaforo.
 5. Premi **Avvisa il capotreno**, poi **Sì, avvisa il capotreno**. Compare **In coda: qui non c'è rete**.
 6. Togli la modalità aereo e tieni l'app aperta. Entro pochi secondi la richiesta parte da sola e diventa **Richiesta inviata**. Sul telefono del capotreno compare la persona.
 
@@ -72,7 +72,7 @@ Se riapri l'app più tardi, la richiesta in coda parte appena l'app trova la ret
 
 ## Cosa cambiare a mano
 
-- **Orari, disegno del treno (quante carrozze, quale è quella giusta), alternative, turni del capotreno:** file `app/dati.js`. Gli orari dei treni e le alternative sono veri (orario ufficiale Trenitalia, dati aperti). Le righe con `DA VERIFICARE` (binari, carrozza) e i turni del capotreno sono ancora ipotesi.
+- **Orari, carrozze (quante sono, quale è quella giusta), alternative, turni del capotreno:** file `app/dati.js`. Gli orari dei treni e le alternative sono veri (orario ufficiale Trenitalia, dati aperti). Le righe con `DA VERIFICARE` (binari, carrozza) e i turni del capotreno sono ancora ipotesi.
 - **Dal 13 dicembre 2026** cambia l'orario: il treno per Bologna parte da Monselice alle 7.29 e il cambio scende a 8 minuti. L'app lo fa da sola.
 - **Minuti per andare dal binario 6 al binario 1** (oggi 4, ipotesi) e **minuti prima dell'avviso "nessuna risposta"** (oggi 3): si cambiano dalla Regia, senza toccare il codice.
 
