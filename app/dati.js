@@ -77,6 +77,35 @@
     ],
     nota_alternative: 'Nei dati Trenitalia non ci sono bus da Monselice a Ferrara. Un bus di un\'altra azienda è ancora da cercare.',
 
+    // SMS quando non c'è internet. Il numero di telefono NON va scritto qui:
+    // si mette su Vercel nella variabile SMS_NUMERO (vedi app/GUIDA_APP.md, parte E).
+    // Il viaggiatore scrive solo i due numeri di treno; il resto del testo è già pronto.
+    sms: {
+      treno_proposto: '16955',
+      coincidenza_proposta: '3963',
+      testo: (treno, coincidenza, codice) =>
+        `DE CIA coincidenza. Sono sul treno ${treno} e devo prendere la coincidenza con il treno ${coincidenza}. Potete chiedere al capotreno di avvisare la stazione? Codice ${codice}`,
+    },
+
+    // Il biglietto e il rimborso. Regole lette sul sito Trenitalia il 5/12/2026:
+    // vanno ricontrollate prima di mostrarle a utenti veri.
+    biglietto: {
+      controllato_il: '5 dicembre 2026',
+      validita: [
+        'Biglietto regionale di carta: va convalidato in stazione prima di salire (si può fare fino alle 23.59 del giorno scritto sul biglietto). Da quel momento hai 4 ore per finire il viaggio, salvo regole diverse di alcune Regioni.',
+        'Se le 4 ore scadono mentre sei in viaggio, puoi arrivare alla tua destinazione senza fermarti a metà strada.',
+        'Biglietto regionale comprato sull\'app o sul sito Trenitalia: non va convalidato. Si attiva da solo alla partenza del treno scelto e vale per quel treno o quei treni; se il treno ritarda puoi comunque arrivare a destinazione.',
+        'Se perdi la coincidenza a Monselice: con il biglietto di carta il treno successivo per Ferrara rientra di solito nelle 4 ore. Con il biglietto digitale, che vale per i treni scelti, chiedi conferma al capotreno prima di salire.',
+      ],
+      rimborso: [
+        'Treni regionali, ritardo tra la partenza e la destinazione scritte sul biglietto: 25% del prezzo con un ritardo da 60 a 119 minuti (solo per biglietti da almeno 16 €), 50% con un ritardo di 120 minuti o più (biglietti da almeno 8 €).',
+        'Si chiede entro 1 anno dal ritardo, con il modulo sul sito Trenitalia o per posta, allegando il biglietto. Con il biglietto digitale regionale, quando spetta, arriva da solo sulla carta usata per pagare.',
+        'Guarda il prezzo scritto sul tuo biglietto: sotto gli 8 € di solito non spetta nulla. La prova del ritardo resta utile per un reclamo e per gli abbonati, che hanno regole decise dalla Regione.',
+      ],
+      avvertenza: 'Regole riassunte da noi dal sito Trenitalia: vanno sempre confermate su trenitalia.com o in biglietteria prima di chiedere un rimborso.',
+      link: 'https://www.trenitalia.com/it/informazioni/indennizzo-per-ritardodeltreno.html',
+    },
+
     // Agenda inventata del capotreno di prova (settimana 2: Benedetta la riscrive).
     capotreno: {
       nome: 'Capotreno di prova',

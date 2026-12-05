@@ -9,10 +9,15 @@
 //   POST ?azione=regia           la Regia cambia il ritardo o azzera la prova
 //   POST ?azione=push-iscrivi    un telefono attiva le notifiche
 //   POST ?azione=push-prova      manda una notifica di prova a questo telefono
+//   POST ?azione=sms-regia       la Regia inserisce a mano una richiesta arrivata per SMS
+//   POST ?azione=prova           salva la prova del ritardo per questo viaggiatore
+//   GET  ?azione=prove&vid=...   le prove del ritardo salvate per questo viaggiatore
 //
 // Variabili d'ambiente su Vercel:
 //   SUPABASE_URL, SUPABASE_SECRET_KEY   già presenti (servono anche al modulo contatti)
 //   VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY per le notifiche (si generano da /app/chiavi.html)
+//   SMS_NUMERO                          il numero di telefono del gruppo che riceve gli SMS
+//                                       (facoltativo: senza, il bottone SMS dice che manca)
 // Senza le chiavi VAPID l'app funziona lo stesso, solo senza notifiche.
 
 const VIAGGIO = 'bevilacqua-monselice-ferrara';
@@ -21,6 +26,9 @@ const NUOVO_ORARIO = new Date('2026-12-13T00:00:00+01:00');
 const nuovoOrario = () => new Date() >= NUOVO_ORARIO;
 const cambioMin = () => (nuovoOrario() ? 8 : 9);
 const partenzaCoincidenza = () => (nuovoOrario() ? '7.29' : '7.30');
+// Per la prova del ritardo (orario ufficiale Trenitalia)
+const TRENO_1 = { numero: '16955', stazione: 'Monselice', arrivo: '7.21' };
+const DESTINAZIONE = { nome: 'Ferrara', arrivo: '8.16', arrivo_alternativa: '9.03' };
 const ATTIVI = ['inviata', 'vista', 'stiamo_chiedendo', 'nessuna_risposta'];
 const RISPOSTE = {
   // stato scelto dal capotreno → da quali stati si può passare
@@ -66,8 +74,11 @@ async function sb(percorso, { method = 'GET', body, prefer } = {}) {
   });
   const testo = await r.text();
   if (!r.ok) {
+    if (/42703|PGRST204/.test(testo)) {
+      throw new Error('A3 · mancano le colonne nuove: eseguire supabase/migrations/006_sms_prove.sql');
+    }
     if (/PGRST205|42P01|does not exist|Could not find the table/i.test(testo)) {
-      throw new Error('A2 · mancano le tabelle dell\'app: eseguire supabase/migrations/005_app.sql');
+      throw new Error('A2 · mancano le tabelle dell\'app: eseguire supabase/migrations/005_app.sql e 006_sms_prove.sql');
     }
     throw new Error(`A9 · Supabase ${r.status}: ${testo.slice(0, 200)}`);
   }
@@ -153,6 +164,32 @@ function intero(v, min, max) {
   return n;
 }
 
+// Il codice breve che il viaggiatore scrive nell'SMS: le prime 6 cifre del suo identificativo
+function codiceDa(vid) {
+  return vid.replace(/-/g, '').slice(0, 6).toUpperCase();
+}
+
+function numeroTreno(v) {
+  const t = typeof v === 'string' || typeof v === 'number' ? String(v).replace(/\s/g, '') : '';
+  return /^[0-9]{2,6}$/.test(t) ? t : null;
+}
+
+function numeroSms() {
+  const n = (process.env.SMS_NUMERO || '').replace(/[^0-9+]/g, '');
+  return n.length >= 6 && n.length <= 16 ? n : null;
+}
+
+// Data e ora italiane, per la prova del ritardo
+function oggiRoma() {
+  return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Rome' }).format(new Date());
+}
+
+function piuMinuti(hmm, min) {
+  const [h, m] = hmm.split('.').map(Number);
+  const t = h * 60 + m + min;
+  return `${Math.floor(t / 60) % 24}.${String(t % 60).padStart(2, '0')}`;
+}
+
 function margine(v) {
   return cambioMin() - v.minuti_attraversamento - v.ritardo_min;
 }
@@ -180,7 +217,7 @@ async function stato(req) {
   let v = await leggiViaggio();
   await controllaTimeout(v);
   const richieste = await sb(
-    `app_richieste?viaggio_id=eq.${VIAGGIO}&stato=in.${lista(ATTIVI)}&select=id,nome,stato,creata_il,aggiornata_il&order=creata_il.asc`
+    `app_richieste?viaggio_id=eq.${VIAGGIO}&stato=in.${lista(ATTIVI)}&select=id,nome,stato,fonte,treno,coincidenza,creata_il,aggiornata_il&order=creata_il.asc`
   );
   let mia = null;
   if (validoVid(vid)) {
@@ -202,29 +239,139 @@ async function stato(req) {
     richieste,
     mia: mia || null,
     notifiche: { pronte: pushPronto(), chiave: (process.env.VAPID_PUBLIC_KEY || '').trim() || null },
+    sms_numero: numeroSms(),
   };
+}
+
+async function avvisaCapotreno(fonte) {
+  const attive = await sb(`app_richieste?viaggio_id=eq.${VIAGGIO}&stato=in.${lista(ATTIVI)}&select=id`);
+  await mandaPush(
+    'ruolo=eq.capotreno',
+    fonte === 'sms' ? 'Nuova richiesta arrivata per SMS' : 'Nuova richiesta di coincidenza',
+    `Monselice, treno per Ferrara ${partenzaCoincidenza()}: ${attive.length} ${attive.length === 1 ? 'persona' : 'persone'}.`,
+    '/app/#capotreno'
+  );
 }
 
 async function nuovaRichiesta(b) {
   if (!validoVid(b.vid)) throw new Error('V1 · identificativo non valido');
   const nome = typeof b.nome === 'string' ? b.nome.trim().slice(0, 60) : '';
+  const fonte = b.fonte === 'sms' ? 'sms' : 'app';
   const [esistente] = await sb(
     `app_richieste?viaggiatore_id=eq.${enc(b.vid)}&viaggio_id=eq.${VIAGGIO}&stato=in.${lista(ATTIVI)}&select=*&limit=1`
   );
   if (esistente) return { ok: true, richiesta: esistente };
+  // Se la Regia ha già inserito a mano l'SMS di questo viaggiatore (stesso codice),
+  // non creiamo un doppione: la richiesta diventa sua e la segue nell'app.
+  const [daSms] = await sb(
+    `app_richieste?viaggiatore_id=eq.sms-${codiceDa(b.vid)}&viaggio_id=eq.${VIAGGIO}&stato=in.${lista(ATTIVI)}&select=*&limit=1`
+  );
+  if (daSms) {
+    const [r] = await sb(`app_richieste?id=eq.${daSms.id}`, {
+      method: 'PATCH',
+      body: { viaggiatore_id: b.vid, nome: daSms.nome || nome || null },
+      prefer: 'return=representation',
+    });
+    return { ok: true, richiesta: r, unita_a_sms: true };
+  }
   const [r] = await sb('app_richieste', {
     method: 'POST',
-    body: { viaggio_id: VIAGGIO, viaggiatore_id: b.vid, nome: nome || null },
+    body: {
+      viaggio_id: VIAGGIO,
+      viaggiatore_id: b.vid,
+      nome: nome || null,
+      fonte,
+      treno: numeroTreno(b.treno),
+      coincidenza: numeroTreno(b.coincidenza),
+    },
     prefer: 'return=representation',
   });
-  const attive = await sb(`app_richieste?viaggio_id=eq.${VIAGGIO}&stato=in.${lista(ATTIVI)}&select=id`);
-  await mandaPush(
-    'ruolo=eq.capotreno',
-    'Nuova richiesta di coincidenza',
-    `Monselice, treno per Ferrara ${partenzaCoincidenza()}: ${attive.length} ${attive.length === 1 ? 'persona' : 'persone'}.`,
-    '/app/#capotreno'
-  );
+  await avvisaCapotreno(fonte);
   return { ok: true, richiesta: r };
+}
+
+// La Regia copia nell'app una richiesta arrivata per SMS al numero del gruppo
+async function smsRegia(b) {
+  const treno = numeroTreno(b.treno);
+  const coincidenza = numeroTreno(b.coincidenza);
+  if (!treno || !coincidenza) throw new Error('V5 · scrivi i due numeri di treno (solo cifre)');
+  const nome = typeof b.nome === 'string' ? b.nome.trim().slice(0, 60) : '';
+  const codice = typeof b.codice === 'string' ? b.codice.trim().toUpperCase() : '';
+  let vidSms;
+  if (codice) {
+    if (!/^[0-9A-F]{6}$/.test(codice)) throw new Error('V5 · il codice ha 6 caratteri (cifre e lettere A-F)');
+    // Se la stessa persona ha già mandato la richiesta anche dall'app, non la doppiamo
+    const gia = await sb(
+      `app_richieste?viaggio_id=eq.${VIAGGIO}&stato=in.${lista(ATTIVI)}&viaggiatore_id=ilike.${codice.toLowerCase()}*&select=id&limit=1`
+    );
+    if (gia.length) return { ok: true, gia_presente: true };
+    vidSms = `sms-${codice}`;
+  } else {
+    vidSms = `sms-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+  }
+  const [esistente] = await sb(
+    `app_richieste?viaggiatore_id=eq.${enc(vidSms)}&viaggio_id=eq.${VIAGGIO}&stato=in.${lista(ATTIVI)}&select=id&limit=1`
+  );
+  if (esistente) return { ok: true, gia_presente: true };
+  await sb('app_richieste', {
+    method: 'POST',
+    body: { viaggio_id: VIAGGIO, viaggiatore_id: vidSms, nome: nome || null, fonte: 'sms', treno, coincidenza },
+  });
+  await avvisaCapotreno('sms');
+  return { ok: true };
+}
+
+// ---------- Prova del ritardo ----------
+// Il viaggiatore non manda orari: li calcola il server dal ritardo registrato.
+async function salvaProva(b) {
+  if (!validoVid(b.vid)) throw new Error('V1 · identificativo non valido');
+  const v = await leggiViaggio();
+  const [mia] = await sb(
+    `app_richieste?viaggiatore_id=eq.${enc(b.vid)}&viaggio_id=eq.${VIAGGIO}&stato=neq.annullata&select=stato&order=creata_il.desc&limit=1`
+  );
+  // Coincidenza persa: il capotreno ha detto di no, oppure nessuno ha risposto
+  const persa = Boolean(mia && ['rifiutata', 'nessuna_risposta'].includes(mia.stato));
+  if (!v.ritardo_min && !persa) return { ok: true, salvata: false, prove: await leggiProve(b.vid) };
+  const data = oggiRoma();
+  const [prima] = await sb(
+    `app_prove_ritardo?viaggiatore_id=eq.${enc(b.vid)}&data=eq.${data}&treno=eq.${TRENO_1.numero}&select=*`
+  );
+  // Teniamo il ritardo più alto visto nella giornata
+  const ritardo = Math.max(v.ritardo_min, prima ? prima.ritardo_min : 0);
+  const coincidenzaPersa = persa || Boolean(prima && prima.coincidenza_persa);
+  if (prima && prima.ritardo_min === ritardo && prima.coincidenza_persa === coincidenzaPersa) {
+    return { ok: true, salvata: false, prove: await leggiProve(b.vid) };
+  }
+  await sb('app_prove_ritardo?on_conflict=viaggiatore_id,data,treno', {
+    method: 'POST',
+    body: {
+      viaggiatore_id: b.vid,
+      data,
+      treno: TRENO_1.numero,
+      stazione: TRENO_1.stazione,
+      orario_previsto: TRENO_1.arrivo,
+      orario_reale: piuMinuti(TRENO_1.arrivo, ritardo),
+      ritardo_min: ritardo,
+      coincidenza_persa: coincidenzaPersa,
+      destinazione: DESTINAZIONE.nome,
+      arrivo_previsto: DESTINAZIONE.arrivo,
+      arrivo_reale: coincidenzaPersa ? DESTINAZIONE.arrivo_alternativa : null,
+      aggiornata_il: new Date().toISOString(),
+    },
+    prefer: 'resolution=merge-duplicates',
+  });
+  return { ok: true, salvata: true, prove: await leggiProve(b.vid) };
+}
+
+function leggiProve(vid) {
+  return sb(
+    `app_prove_ritardo?viaggiatore_id=eq.${enc(vid)}&select=data,treno,stazione,orario_previsto,orario_reale,ritardo_min,coincidenza_persa,destinazione,arrivo_previsto,arrivo_reale,creata_il,aggiornata_il&order=data.desc&limit=30`
+  );
+}
+
+async function prove(req) {
+  if (!validoVid(req.query.vid)) throw new Error('V1 · identificativo non valido');
+  return { ok: true, prove: await leggiProve(req.query.vid) };
 }
 
 async function annulla(b) {
@@ -322,6 +469,7 @@ module.exports = async function handler(req, res) {
   const azione = req.query.azione;
   try {
     if (req.method === 'GET' && azione === 'stato') return res.status(200).json(await stato(req));
+    if (req.method === 'GET' && azione === 'prove') return res.status(200).json(await prove(req));
     if (req.method !== 'POST') return res.status(405).json({ ok: false, errore: 'Metodo non permesso' });
     const b = req.body && typeof req.body === 'object' ? req.body : {};
     const azioni = {
@@ -331,6 +479,8 @@ module.exports = async function handler(req, res) {
       regia,
       'push-iscrivi': pushIscrivi,
       'push-prova': pushProva,
+      'sms-regia': smsRegia,
+      prova: salvaProva,
     };
     if (!azioni[azione]) return res.status(404).json({ ok: false, errore: 'Azione sconosciuta' });
     return res.status(200).json(await azioni[azione](b));

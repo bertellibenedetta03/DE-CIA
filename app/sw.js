@@ -1,6 +1,6 @@
 // DE CIA · Service worker dell'app Coincidenze
 // Fa due cose: tiene l'app apribile anche con poca rete, e mostra le notifiche.
-const CACHE = 'coincidenze-v2';
+const CACHE = 'coincidenze-v4';
 const FILE = ['/app/', '/app/app.css', '/app/app.js', '/app/dati.js', '/app/manifest.webmanifest', '/app/icone/icona.svg', '/app/icone/icona-192.png'];
 
 self.addEventListener('install', (e) => {
