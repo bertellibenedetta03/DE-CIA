@@ -3,7 +3,7 @@
 L'app sta all'indirizzo del sito con **/app/** alla fine (per esempio `https://il-vostro-sito.vercel.app/app/`).
 Il sito e il modulo contatti restano come sono.
 
-Servono due cose fatte una volta sola da Stefano: le tabelle su Supabase (parte A) e le chiavi per le notifiche su Vercel (parte B). Senza la parte B l'app funziona lo stesso, solo senza notifiche.
+Servono alcune cose fatte una volta sola da Stefano: le tabelle su Supabase (parte A), le chiavi per le notifiche su Vercel (parte B) e il numero che riceve gli SMS (parte E). Senza le parti B ed E l'app funziona lo stesso, solo senza notifiche e senza SMS.
 
 ## Parte A. Le tabelle su Supabase (5 minuti)
 
@@ -17,6 +17,12 @@ Servono due cose fatte una volta sola da Stefano: le tabelle su Supabase (parte 
 8. Clicca il bottone verde **Run** in basso a destra.
 9. Deve comparire **Success. No rows returned**. Se compare un avviso con un bottone **Run this query**, cliccalo: è normale.
 10. Controllo: nel menu a sinistra clicca **Table Editor**. Devi vedere tre tabelle nuove: **app_viaggio**, **app_richieste**, **app_push**.
+11. Ora il secondo file (SMS e prova del ritardo). Nel menu a sinistra clicca di nuovo **SQL Editor**, poi in alto **+** (oppure **New query**).
+12. In un'altra scheda apri: https://github.com/bertellibenedetta03/DE-CIA/blob/main/supabase/migrations/006_sms_prove.sql
+13. Clicca l'icona **Copy raw file**, torna su Supabase, incolla nel foglio vuoto e clicca **Run**.
+14. Deve comparire **Success. No rows returned**. Controllo: in **Table Editor** c'è anche la tabella **app_prove_ritardo**.
+
+Il file 006 va eseguito sempre **dopo** il 005.
 
 Si può rifare più volte: non cancella niente.
 
@@ -70,6 +76,43 @@ Serve un telefono che fa il viaggiatore e uno che fa il capotreno, più un compu
 
 Se riapri l'app più tardi, la richiesta in coda parte appena l'app trova la rete. Con l'app chiusa invece resta in attesa fino alla prossima apertura.
 
+## Parte E. Il numero che riceve gli SMS (5 minuti)
+
+Quando il viaggiatore non ha internet, l'app gli prepara un SMS. L'SMS arriva a un telefono del gruppo. Il numero si scrive su Vercel, non nel codice (così non finisce pubblico su GitHub e si cambia senza toccare niente).
+
+1. Scegliete chi tiene il telefono che riceve gli SMS durante le prove (per esempio Stefano).
+2. Apri **vercel.com** e clicca sul progetto **decia**.
+3. In alto clicca **Settings**, poi a sinistra **Environment Variables**.
+4. Clicca **Add Environment Variable** (o **Add New**).
+5. Nella casella **Key** scrivi esattamente: `SMS_NUMERO`
+6. Nella casella **Value** scrivi il numero con il prefisso, senza spazi. Esempio: `+393331234567`
+7. Lascia spuntati **Production**, **Preview**, **Development** e clicca **Save**.
+8. In alto clicca **Deployments**. Sulla prima riga clicca i tre puntini **⋯**, poi **Redeploy**, poi di nuovo **Redeploy**.
+9. Aspetta che la riga diventi **Ready**. Controllo: apri **/app/#regia**; nel riquadro **È arrivato un SMS?** in fondo c'è scritto il numero.
+
+Costo: 0 € per voi. Il viaggiatore paga l'SMS come un messaggio normale (spesso è compreso nella sua offerta).
+
+## Parte F. Provare SMS, alternative, biglietto e prova del ritardo
+
+**SMS senza internet**
+1. Apri l'app come **Viaggiatore** con la rete, poi metti il telefono in **modalità aereo**.
+2. Compare il riquadro **Niente internet? Manda un SMS**. Tocca **Prepara l'SMS**.
+3. Controlla i due numeri (già scritti: 16955 e 3963) e tocca **Apri Messaggi**. Si apre l'app Messaggi con il testo pronto. In modalità aereo l'SMS non parte: per la prova vera togli solo i **dati mobili** (non la modalità aereo).
+4. Tocca **Invia** nell'app Messaggi.
+5. Chi ha il telefono del gruppo apre **/app/#regia**, va nel riquadro **È arrivato un SMS?**, copia i due numeri di treno e il **codice** (le 6 lettere e cifre alla fine dell'SMS), poi clicca **Aggiungi la richiesta**.
+6. Sul telefono del capotreno compare la richiesta con la scritta **via SMS**, insieme a quelle dell'app.
+7. Quando al viaggiatore torna internet, la sua richiesta entra da sola anche nell'app. Grazie al codice non si crea un doppione, e il viaggiatore vede lo stato della risposta.
+
+**Alternative**
+1. Nella schermata del viaggiatore tocca **Altri treni per arrivare a Ferrara**, poi **Apri**.
+2. Si vedono il treno previsto e i treni dopo. Se il capotreno dice di no, le alternative compaiono da sole in alto.
+
+**Biglietto e prova del ritardo**
+1. Tocca **Il tuo biglietto e il rimborso**: ci sono le regole sulla durata del biglietto e sui rimborsi, prese dal sito Trenitalia il 5/12/2026 (da ricontrollare).
+2. Dalla Regia metti un ritardo, per esempio **12 min**.
+3. Sul telefono del viaggiatore, entro qualche secondo, il riquadro **Prova del ritardo** mostra data, treno, orario previsto e orario reale. È salvato da solo su Supabase (tabella **app_prove_ritardo**) e anche sul telefono.
+4. Tocca **Copia il testo** (per incollarlo in un'email o nel modulo di rimborso) oppure **Condividi**. Va bene anche uno screenshot.
+
 ## Cosa cambiare a mano
 
 - **Orari, carrozze (quante sono, quale è quella giusta), alternative, turni del capotreno:** file `app/dati.js`. Gli orari dei treni e le alternative sono veri (orario ufficiale Trenitalia, dati aperti). Le righe con `DA VERIFICARE` (binari, carrozza) e i turni del capotreno sono ancora ipotesi.
@@ -81,6 +124,8 @@ Se riapri l'app più tardi, la richiesta in coda parte appena l'app trova la ret
 | Cosa vedi | Cosa vuol dire | Cosa fare |
 | --- | --- | --- |
 | "Connessione non riuscita: A2 …" | Mancano le tabelle | Rifai la parte A |
+| "Connessione non riuscita: A3 …" | Manca il secondo file SQL | Rifai i passi 11-14 della parte A |
+| Nel foglio SMS: "Il numero … non è ancora stato impostato" | Manca `SMS_NUMERO` su Vercel | Rifai la parte E |
 | "Connessione non riuscita: A1 …" | Mancano le chiavi Supabase su Vercel | Controlla che ci siano ancora `SUPABASE_URL` e `SUPABASE_SECRET_KEY` |
 | Nella Regia: "Notifiche: non ancora configurate" | Mancano le chiavi VAPID | Rifai la parte B, compreso il **Redeploy** |
 | Su iPhone non c'è il bottone "Attiva le notifiche" | L'app è aperta da Safari, non dall'icona | Rifai il passo 2 della parte C |
@@ -89,5 +134,8 @@ Se riapri l'app più tardi, la richiesta in coda parte appena l'app trova la ret
 ## Limiti del prototipo (voluti)
 
 - Un solo viaggio, dati scritti a mano, ritardi decisi dalla Regia.
+- Gli SMS non entrano da soli: una persona del gruppo li copia nella Regia. Farli entrare in automatico richiederebbe un servizio SMS a pagamento.
+- La prova del ritardo usa il ritardo della Regia: è un promemoria per il viaggiatore, non un documento ufficiale. Per il rimborso fa fede Trenitalia.
+- Le regole del biglietto e dei rimborsi sono un nostro riassunto: vanno confermate su trenitalia.com.
 - Nessun accesso con password: chiunque abbia il link può scegliere qualsiasi ruolo, anche la Regia. Va bene per i test, non per un uso pubblico.
 - Costo: 0 €. Le notifiche delle app installate dal sito sono gratuite.

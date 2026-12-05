@@ -162,3 +162,16 @@ input[type="number"], input[type="text"] {
   width: 100%; font: inherit; font-size: 17px; padding: 12px;
   border-radius: 10px; border: 2px solid var(--line); background: var(--card); color: inherit;
 }
+
+/* Riquadri che si aprono (alternative, biglietto) */
+details.apri summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+details.apri summary::-webkit-details-marker { display: none; }
+details.apri summary::after { content: "Apri"; font-size: 14px; color: var(--accent); font-weight: 700; }
+details.apri[open] summary::after { content: "Chiudi"; }
+details.apri[open] summary { margin-bottom: 8px; }
+.elenco { margin: 0 0 8px; padding-left: 20px; }
+.elenco li { margin: 0 0 8px; }
+
+/* Prova del ritardo */
+.prova { padding: 10px 0; border-top: 1px solid var(--line); }
+.prova:first-of-type { border-top: 0; }

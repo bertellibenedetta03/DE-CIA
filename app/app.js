@@ -27,6 +27,9 @@
     scrivi('coinc_vid', vid);
   }
 
+  // Codice breve da scrivere nell'SMS: serve a unire SMS e richiesta dall'app
+  const codice = vid.replace(/-/g, '').slice(0, 6).toUpperCase();
+
   // ---------- Stato ----------
   let stato = null;
   let ultimaFirma = '';
@@ -83,12 +86,13 @@
       scrivi('coinc_stato', JSON.stringify(stato));
       if (senzaRete) { senzaRete = false; ultimaFirma = ''; }
       mostraErrore('');
-      const firma = JSON.stringify([stato.viaggio, stato.richieste, stato.mia, stato.notifiche, leggi('coinc_coda')]);
+      const firma = JSON.stringify([stato.viaggio, stato.richieste, stato.mia, stato.notifiche, stato.sms_numero, leggi('coinc_coda'), leggi('coinc_prove')]);
       if (forza || firma !== ultimaFirma) {
         ultimaFirma = firma;
         if (disegna() === false) ultimaFirma = '';
       }
       if (rotta() === 'capotreno') segnaVista();
+      if (rotta() === 'viaggio') controllaProva();
     } catch (e) {
       if (e.rete) {
         if (!senzaRete) { senzaRete = true; ultimaFirma = ''; disegna(); }
@@ -129,7 +133,7 @@
     if (!coda || codaInVolo) return;
     codaInVolo = true;
     try {
-      await chiama('richiesta', { vid, nome: coda.nome });
+      await chiama('richiesta', { vid, nome: coda.nome, fonte: coda.sms ? 'sms' : 'app', treno: coda.treno, coincidenza: coda.coincidenza });
       scriviCoda(null);
       ultimaFirma = '';
       codaInVolo = false;
@@ -145,6 +149,69 @@
     if (!senzaRete) return '';
     const quando = stato && stato.salvato_il ? ` Ultimo aggiornamento alle ${orario(stato.salvato_il)}.` : '';
     return `<div class="esito giallo" style="margin:0 0 14px;font-weight:500"><b>Senza rete.</b> Orari, carrozza e alternative funzionano lo stesso; il ritardo potrebbe non essere aggiornato.${quando}</div>`;
+  }
+
+  // ---------- SMS senza internet ----------
+  // Apre l'app Messaggi del telefono con il testo già scritto. Il numero del gruppo
+  // arriva dal server (variabile SMS_NUMERO su Vercel) e resta salvato sul telefono.
+  function smsHtml() {
+    if (!senzaRete || rotta() !== 'viaggio') return '';
+    return `<div class="card band">
+        <h2>Niente internet? Manda un SMS</h2>
+        <p class="muto" style="margin:0 0 10px">Si apre l'app Messaggi con il testo già scritto. Tu metti solo i due numeri di treno. Il messaggio arriva al gruppo DE CIA, che lo passa al capotreno.</p>
+        <button class="primario" id="apri-sms">Prepara l'SMS</button>
+      </div>`;
+  }
+
+  function linkSms(numero, testo) {
+    // iPhone vuole "&body=", Android "?body="
+    return `sms:${numero}${eIOS() ? '&' : '?'}body=${encodeURIComponent(testo)}`;
+  }
+
+  function apriSms() {
+    foglioAperto = true;
+    const S = D.sms;
+    const numero = stato && stato.sms_numero;
+    const coda = leggiCoda() || {};
+    const f = document.createElement('div');
+    f.className = 'foglio';
+    f.innerHTML = `<div class="card" role="dialog" aria-modal="true" aria-labelledby="titolo-sms">
+        <h2 id="titolo-sms">SMS per la coincidenza</h2>
+        <label for="sms-treno">Numero del treno su cui sei</label>
+        <input type="text" id="sms-treno" inputmode="numeric" maxlength="6" value="${esc(coda.treno || S.treno_proposto)}">
+        <label for="sms-coinc">Numero del treno da prendere</label>
+        <input type="text" id="sms-coinc" inputmode="numeric" maxlength="6" value="${esc(coda.coincidenza || S.coincidenza_proposta)}">
+        <p class="piccolo" style="margin:8px 0 0">Il numero del treno è sul biglietto e sui tabelloni.</p>
+        <p class="piccolo" id="sms-anteprima" style="margin:8px 0 12px;padding:10px;border-radius:10px;background:var(--band)"></p>
+        ${numero
+          ? '<a class="bottone primario" id="sms-vai" style="display:block;text-align:center;text-decoration:none;background:var(--accent);border-color:var(--accent);color:#fff">Apri Messaggi</a>'
+          : '<div class="esito giallo">Il numero a cui mandare l\'SMS non è ancora stato impostato dal gruppo DE CIA.</div>'}
+        <button class="secondario" id="sms-chiudi">Chiudi</button>
+      </div>`;
+    document.body.appendChild(f);
+    const tr = f.querySelector('#sms-treno');
+    const co = f.querySelector('#sms-coinc');
+    const vaiSms = f.querySelector('#sms-vai');
+    const pulisci = (x) => x.value.replace(/[^0-9]/g, '').slice(0, 6);
+    const prepara = () => {
+      const testo = S.testo(pulisci(tr) || '…', pulisci(co) || '…', codice);
+      f.querySelector('#sms-anteprima').textContent = testo;
+      if (vaiSms) vaiSms.href = linkSms(numero, testo);
+    };
+    tr.addEventListener('input', prepara);
+    co.addEventListener('input', prepara);
+    prepara();
+    const chiudi = () => { f.remove(); foglioAperto = false; ultimaFirma = ''; disegna(); aggiorna(true); };
+    f.querySelector('#sms-chiudi').addEventListener('click', chiudi);
+    f.addEventListener('click', (e) => { if (e.target === f) chiudi(); });
+    if (vaiSms) vaiSms.addEventListener('click', (e) => {
+      if (!pulisci(tr) || !pulisci(co)) { e.preventDefault(); mostraErrore('Scrivi i due numeri di treno.'); return; }
+      mostraErrore('');
+      // La stessa richiesta resta anche in coda: quando torna internet entra nell'app
+      // (se la Regia l'ha già inserita con il codice, non si crea un doppione).
+      scriviCoda({ nome: leggi('coinc_nome') || '', il: new Date().toISOString(), sms: true, treno: pulisci(tr), coincidenza: pulisci(co) });
+      setTimeout(chiudi, 500);
+    });
   }
 
   // ---------- Rotte ----------
@@ -227,6 +294,7 @@
     let html = `
       <h1>Il mio viaggio</h1>
       ${bannerRete()}
+      ${smsHtml()}
       <div class="semaforo ${c}" role="status">
         <span class="luce" aria-hidden="true"></span>
         <div>
@@ -250,7 +318,10 @@
         </ul>
         <p class="piccolo" style="margin:8px 0 0">${esc(t1.giorni)}. Orari: ${esc(D.fonte)}. I binari vengono dalla nostra ricerca.</p>
       </div>
-      ${trenoHtml()}`;
+      ${trenoHtml()}
+      ${!mia || !['rifiutata', 'nessuna_risposta'].includes(mia.stato) ? alternativeHtml(true) : ''}
+      ${provaHtml()}
+      ${bigliettoHtml()}`;
 
     if (!attiva && c === 'verde' && !(mia && ['rifiutata', 'confermata'].includes(mia.stato))) {
       html += '<p class="piccolo">Se il treno ritarda e il cambio diventa stretto, qui compare il bottone per avvisare il capotreno.</p>';
@@ -269,6 +340,9 @@
       aggiorna(true);
     });
     collegaNotifiche('viaggiatore');
+    const bSms = document.getElementById('apri-sms');
+    if (bSms) bSms.addEventListener('click', apriSms);
+    collegaProva();
     const sceltaCarrozza = document.getElementById('scelta-carrozza');
     if (sceltaCarrozza) sceltaCarrozza.addEventListener('change', () => {
       scrivi('coinc_carrozza', sceltaCarrozza.value);
@@ -310,7 +384,7 @@
     const coda = leggiCoda();
     if (coda && !(mia && ['inviata', 'vista', 'stiamo_chiedendo', 'nessuna_risposta'].includes(mia.stato))) {
       return `<div class="card"><h2>La tua richiesta</h2>
-        <div class="esito giallo">In coda: qui non c'è rete. La mandiamo da sola al capotreno appena torna il segnale.</div>
+        <div class="esito giallo">${coda.sms ? `Hai preparato un SMS (treno ${esc(coda.treno)} → ${esc(coda.coincidenza)}). Appena torna internet la richiesta entra anche nell'app, così ne segui lo stato.` : 'In coda: qui non c\'è rete. La mandiamo da sola al capotreno appena torna il segnale.'}</div>
         <p class="piccolo" style="margin:8px 0 0">Preparata alle ${orario(coda.il)}. Tieni l'app aperta se puoi: si invia prima.</p>
         <button class="secondario" id="annulla" style="margin-top:12px">Non mi serve più, annulla</button></div>`;
     }
@@ -347,13 +421,96 @@
     return html;
   }
 
-  function alternativeHtml() {
-    return `<div class="card"><h2>Le alternative</h2>${D.alternative
+  function alternativeHtml(chiuse) {
+    const t2 = D.viaggio.treni[1];
+    if (chiuse) {
+      return `<details class="card apri"><summary><b>Altri treni per arrivare a ${esc(t2.a)}</b></summary>
+        <div class="alternativa"><div><b>Il tuo treno</b><br><span class="muto">${esc(t2.nome)}, da ${esc(t2.da)} alle ${ora(t2.partenza)}</span></div><div class="arrivo">a ${esc(t2.a)} alle ${ora(t2.arrivo)}</div></div>
+        ${altRighe()}</details>`;
+    }
+    return `<div class="card"><h2>Le alternative</h2>${altRighe()}</div>`;
+  }
+
+  function altRighe() {
+    return `${D.alternative
       .map(
         (a) => `<div class="alternativa"><div><b>${esc(a.titolo)}</b><br><span class="muto">${esc(a.dettaglio)}</span>${a.nota ? `<br><span class="piccolo">${esc(a.nota)}</span>` : ''}</div>
         <div class="arrivo">${a.arrivo === '—' ? '' : `a ${esc(D.viaggio.treni[1].a)} alle `}${esc(ora(a.arrivo))}</div></div>`
       )
-      .join('')}${D.nota_alternative ? `<p class="piccolo" style="margin:8px 0 0">${esc(D.nota_alternative)}</p>` : ''}</div>`;
+      .join('')}${D.nota_alternative ? `<p class="piccolo" style="margin:8px 0 0">${esc(D.nota_alternative)}</p>` : ''}`;
+  }
+
+  // ---------- Biglietto ----------
+  function bigliettoHtml() {
+    const B = D.biglietto;
+    return `<details class="card apri"><summary><b>Il tuo biglietto e il rimborso</b></summary>
+        <h2 style="margin-top:12px">Quanto vale il biglietto</h2>
+        <ul class="elenco">${B.validita.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
+        <h2>Se il treno è in ritardo</h2>
+        <ul class="elenco">${B.rimborso.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
+        <p class="piccolo" style="margin:8px 0 0">${esc(B.avvertenza)} Controllato il ${esc(B.controllato_il)}. <a href="${esc(B.link)}" target="_blank" rel="noopener">Pagina Trenitalia sui rimborsi</a></p>
+      </details>`;
+  }
+
+  // ---------- Prova del ritardo ----------
+  // Quando il treno è in ritardo (o la coincidenza salta) il server salva da solo
+  // data, treno, orario previsto e orario reale. Una copia resta sul telefono.
+  function leggiProve() {
+    try { return JSON.parse(leggi('coinc_prove') || '[]') || []; } catch (e) { return []; }
+  }
+  let provaInVolo = false;
+  async function controllaProva() {
+    if (provaInVolo || !stato || !stato.viaggio) return;
+    const mia = stato.mia;
+    const persa = Boolean(mia && ['rifiutata', 'nessuna_risposta'].includes(mia.stato));
+    const firma = `${new Date().toDateString()}|${stato.viaggio.ritardo_min}|${persa}`;
+    const primaVolta = leggi('coinc_prove') === null;
+    if (!primaVolta && (firma === leggi('coinc_prova_firma') || (!stato.viaggio.ritardo_min && !persa))) return;
+    provaInVolo = true;
+    try {
+      const r = primaVolta && !stato.viaggio.ritardo_min && !persa
+        ? await chiama('prove')
+        : await chiama('prova', { vid });
+      scrivi('coinc_prove', JSON.stringify(r.prove || []));
+      scrivi('coinc_prova_firma', firma);
+    } catch (e) { /* riprova al prossimo giro (es. tabella non ancora creata) */ }
+    provaInVolo = false;
+  }
+
+  const dataIt = (d) => new Date(`${d}T12:00:00`).toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  function testoProva(p) {
+    let t = `Prova di ritardo (app Coincidenze, DE CIA)\nData: ${dataIt(p.data)}\nTreno: ${p.treno}, arrivo a ${p.stazione}\nOrario previsto: ${p.orario_previsto}\nOrario reale previsto dall'app: ${p.orario_reale} (+${p.ritardo_min} min)`;
+    if (p.coincidenza_persa) t += `\nCoincidenza persa a ${p.stazione}. Arrivo a ${p.destinazione}: previsto ${p.arrivo_previsto}, con il treno successivo ${p.arrivo_reale}`;
+    t += `\nRegistrato il ${new Date(p.aggiornata_il || p.creata_il).toLocaleString('it-IT')}`;
+    return t;
+  }
+
+  function provaHtml() {
+    const prove = leggiProve();
+    if (!prove.length) {
+      return '<div class="card"><h2>Prova del ritardo</h2><p class="piccolo" style="margin:0">Se il tuo treno è in ritardo, qui salviamo da soli data, treno, orario previsto e orario reale. Ti serve per un eventuale rimborso.</p></div>';
+    }
+    return `<div class="card"><h2>Prova del ritardo</h2>
+      ${prove.map((p, i) => `<div class="prova">
+          <b>${esc(dataIt(p.data))}</b><br>
+          Treno ${esc(p.treno)} a ${esc(p.stazione)}: previsto ${esc(p.orario_previsto)}, reale ${esc(p.orario_reale)} <b>(+${esc(p.ritardo_min)} min)</b>
+          ${p.coincidenza_persa ? `<br>Coincidenza persa: a ${esc(p.destinazione)} alle ${esc(p.arrivo_reale)} invece che alle ${esc(p.arrivo_previsto)}` : ''}
+          <div class="riga" style="margin-top:8px"><button class="secondario" data-copia="${i}" style="margin:0">Copia il testo</button>${navigator.share ? `<button class="secondario" data-condividi="${i}" style="margin:0">Condividi</button>` : ''}</div>
+        </div>`).join('')}
+      <p class="piccolo" style="margin:8px 0 0">Salvata in automatico. Puoi anche fare uno screenshot di questo riquadro. Nel prototipo il ritardo è quello impostato dalla Regia: per un rimborso vero fa fede il dato di Trenitalia.</p>
+    </div>`;
+  }
+
+  function collegaProva() {
+    const prove = leggiProve();
+    schermo.querySelectorAll('[data-copia]').forEach((b) => b.addEventListener('click', async () => {
+      const t = testoProva(prove[Number(b.dataset.copia)]);
+      try { await navigator.clipboard.writeText(t); b.textContent = 'Copiato'; }
+      catch (e) { window.prompt('Copia questo testo:', t); }
+    }));
+    schermo.querySelectorAll('[data-condividi]').forEach((b) => b.addEventListener('click', () => {
+      navigator.share({ title: 'Prova di ritardo', text: testoProva(prove[Number(b.dataset.condividi)]) }).catch(() => {});
+    }));
   }
 
   function apriConferma() {
@@ -405,7 +562,7 @@
         <p class="muto">${rich.length === 1 ? 'persona deve' : 'persone devono'} cambiare e ti ${rich.length === 1 ? 'ha' : 'hanno'} avvisato.</p>`;
     if (rich.length) {
       html += `<ul class="persone">${rich
-        .map((r) => `<li><span>${esc(r.nome || 'Viaggiatore')} <span class="piccolo">alle ${orario(r.creata_il)}</span></span><span class="etichetta">${esc(etichetta(r.stato))}</span></li>`)
+        .map((r) => `<li><span>${esc(r.nome || 'Viaggiatore')} <span class="piccolo">alle ${orario(r.creata_il)}${dettaglioRichiesta(r)}</span></span><span class="etichetta">${esc(etichetta(r.stato))}</span></li>`)
         .join('')}</ul>
         <p class="piccolo" style="margin-top:10px">Chiama il capostazione di ${esc(D.viaggio.cambio)} come fai oggi, poi segna qui la risposta: ${rich.length === 1 ? 'arriva subito al viaggiatore' : `arriva a tutte le ${rich.length} persone insieme`}.</p>
         <button id="r-chiedo" ${conta('stiamo_chiedendo') === rich.length ? 'disabled' : ''}>Sto chiedendo al capostazione</button>
@@ -434,6 +591,11 @@
       if (b) b.addEventListener('click', rispondi(s));
     });
     collegaNotifiche('capotreno');
+  }
+
+  function dettaglioRichiesta(r) {
+    const treni = r.treno || r.coincidenza ? ` · treno ${esc(r.treno || '?')} → ${esc(r.coincidenza || '?')}` : '';
+    return `${r.fonte === 'sms' ? ' · via SMS' : ''}${treni}`;
   }
 
   function etichetta(s) {
@@ -476,10 +638,26 @@
       </div>
       <div class="card">
         <h2>Richieste attive: ${stato.richieste.length}</h2>
-        ${stato.richieste.map((r) => `<p class="piccolo" style="margin:0">${esc(r.nome || 'Viaggiatore')} · ${esc(etichetta(r.stato))}</p>`).join('')}
+        ${stato.richieste.map((r) => `<p class="piccolo" style="margin:0">${esc(r.nome || 'Viaggiatore')} · ${esc(etichetta(r.stato))}${dettaglioRichiesta(r)}</p>`).join('')}
         <div style="height:12px"></div>
         <button class="rosso" id="azzera">Ricomincia la prova da capo</button>
         <p class="piccolo" style="margin:0">Cancella tutte le richieste e rimette il ritardo a 0.</p>
+      </div>
+      <div class="card">
+        <h2>È arrivato un SMS?</h2>
+        <p class="piccolo" style="margin:0">Copia qui i dati del messaggio: la richiesta entra nella lista del capotreno insieme a quelle dell'app.</p>
+        <div class="riga">
+          <div><label for="sms-r-treno">Treno su cui è</label><input type="text" id="sms-r-treno" inputmode="numeric" maxlength="6"></div>
+          <div><label for="sms-r-coinc">Treno da prendere</label><input type="text" id="sms-r-coinc" inputmode="numeric" maxlength="6"></div>
+        </div>
+        <label for="sms-r-codice">Codice (le 6 lettere e cifre alla fine dell'SMS)</label>
+        <input type="text" id="sms-r-codice" maxlength="6" autocapitalize="characters">
+        <label for="sms-r-nome">Nome o numero di chi scrive (facoltativo)</label>
+        <input type="text" id="sms-r-nome" maxlength="60">
+        <div style="height:12px"></div>
+        <button class="secondario" id="sms-r-aggiungi">Aggiungi la richiesta</button>
+        <p class="piccolo" id="esito-sms" style="margin:0"></p>
+        <p class="piccolo" style="margin:0">Numero che riceve gli SMS: ${stato.sms_numero ? esc(stato.sms_numero) : 'non ancora impostato (vedi la guida, parte E)'}.</p>
       </div>
       <p class="piccolo">Notifiche: ${stato.notifiche.pronte ? 'configurate' : 'non ancora configurate (mancano le chiavi su Vercel, vedi la guida)'}.</p>
       <p class="piccolo"><a href="#benvenuto">Cambia ruolo</a></p>`;
@@ -508,6 +686,19 @@
       })
     );
     document.getElementById('azzera').addEventListener('click', () => imposta({ azzera: true }));
+    document.getElementById('sms-r-aggiungi').addEventListener('click', async (e) => {
+      const val = (id) => document.getElementById(id).value.trim();
+      const out = document.getElementById('esito-sms');
+      e.target.disabled = true;
+      try {
+        const r = await chiama('sms-regia', { treno: val('sms-r-treno'), coincidenza: val('sms-r-coinc'), codice: val('sms-r-codice'), nome: val('sms-r-nome') });
+        out.textContent = r.gia_presente ? 'Questa persona aveva già mandato la richiesta: nessun doppione.' : 'Aggiunta. Il capotreno la vede nella lista.';
+        ['sms-r-treno', 'sms-r-coinc', 'sms-r-codice', 'sms-r-nome'].forEach((id) => { document.getElementById(id).value = ''; });
+      } catch (err) { mostraErrore(err.message); }
+      e.target.disabled = false;
+      if (document.activeElement) document.activeElement.blur();
+      setTimeout(() => aggiorna(true), 1500);
+    });
   }
 
   // ---------- Notifiche (flusso F) ----------
