@@ -269,30 +269,26 @@
       aggiorna(true);
     });
     collegaNotifiche('viaggiatore');
-    schermo.querySelectorAll('[data-carrozza]').forEach((b) =>
-      b.addEventListener('click', () => {
-        scrivi('coinc_carrozza', b.dataset.carrozza);
-        disegna();
-        const box = document.getElementById('box-treno');
-        if (box) box.scrollIntoView({ block: 'nearest' });
-      })
-    );
+    const sceltaCarrozza = document.getElementById('scelta-carrozza');
+    if (sceltaCarrozza) sceltaCarrozza.addEventListener('change', () => {
+      scrivi('coinc_carrozza', sceltaCarrozza.value);
+      disegna();
+      const box = document.getElementById('box-treno');
+      if (box) box.scrollIntoView({ block: 'nearest' });
+    });
   }
 
-  // ---------- Il treno: dove stare per scendere vicino alle scale ----------
+  // ---------- La carrozza: dove stare per scendere vicino alle scale ----------
   function trenoHtml() {
     const T = D.treno;
     const mia = Number(leggi('coinc_carrozza')) || 0;
     const giusta = T.carrozza_giusta;
-    // Disegno: coda a sinistra, testa a destra (il treno va verso destra)
-    let vagoni = '';
-    for (let n = T.carrozze; n >= 1; n--) {
-      const cls = ['vagone', n === giusta ? 'giusta' : '', n === mia ? 'mia' : '', n === 1 ? 'testa' : ''].join(' ');
-      vagoni += `<button class="${cls}" data-carrozza="${n}" aria-label="Carrozza ${n}${n === mia ? ', sei qui' : ''}${n === giusta ? ', scendi da qui' : ''}">${n}${n === mia ? '<small>sei qui</small>' : ''}</button>`;
+    const nomeCarrozza = (n) => `Carrozza ${n}${n === 1 ? ' (la prima, in testa)' : n === T.carrozze ? ' (l\'ultima, in coda)' : ''}`;
+    let opzioni = `<option value="">Scegli la carrozza…</option>`;
+    for (let n = 1; n <= T.carrozze; n++) {
+      opzioni += `<option value="${n}"${n === mia ? ' selected' : ''}>${esc(nomeCarrozza(n))}</option>`;
     }
-    let banchina = '';
-    for (let n = T.carrozze; n >= 1; n--) banchina += `<span>${n === giusta ? '▲' : ''}</span>`;
-    let consiglio = '<p class="muto" style="margin:0">Tocca la carrozza dove sei: il numero è scritto sopra le porte.</p>';
+    let consiglio = '';
     if (mia) {
       const d = mia - giusta;
       const quante = Math.abs(d) === 1 ? '1 carrozza' : `${Math.abs(d)} carrozze`;
@@ -302,13 +298,9 @@
     }
     return `<div class="card band" id="box-treno">
         <h2>Dove stare sul treno</h2>
-        <div class="treno" role="group" aria-label="Il treno, dalla coda alla testa">
-          <span class="etichetta-treno">coda</span>
-          <div class="vagoni">${vagoni}</div>
-          <span class="etichetta-treno">testa ▶</span>
-        </div>
-        <div class="banchina" aria-hidden="true"><span></span><div class="segni">${banchina}</div><span></span></div>
-        <p class="piccolo" style="margin:2px 0 12px;text-align:center">▲ ${esc(D.viaggio.cambio)}: scendi qui, vicino alle ${esc(T.uscita)}</p>
+        <p style="margin:0 0 10px">A ${esc(D.viaggio.cambio)} conviene scendere dalla <b>${esc(nomeCarrozza(giusta).toLowerCase())}</b>: sei vicino alle ${esc(T.uscita)}.</p>
+        <label for="scelta-carrozza" class="piccolo" style="display:block;margin:0 0 4px">In che carrozza sei? Il numero è scritto sopra le porte.</label>
+        <select id="scelta-carrozza" class="scelta-carrozza">${opzioni}</select>
         ${consiglio}
         ${T.verificato ? '' : '<p class="piccolo" style="margin:8px 0 0">Numero di carrozze e posizione delle scale da verificare a Monselice.</p>'}
       </div>`;
