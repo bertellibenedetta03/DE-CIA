@@ -206,7 +206,7 @@ body.con-tab main { padding-bottom: calc(var(--altezza-tab) + 32px + env(safe-ar
 .campo label { display: block; font-size: 15px; font-weight: 600; margin: 0 0 6px; }
 .campo .aiuto { font-size: 13px; color: var(--testo-3); margin: 6px 0 0; }
 .campo .errore-campo { font-size: 13px; color: var(--rosso-pieno); margin: 6px 0 0; font-weight: 500; }
-input[type="text"], input[type="email"], input[type="password"], input[type="number"], select {
+input[type="text"], input[type="search"], input[type="email"], input[type="password"], input[type="number"], select {
   width: 100%; min-height: 50px; padding: 12px 14px;
   font-family: inherit; font-size: 17px; color: var(--testo);
   background: var(--card); border: 1.5px solid var(--linea); border-radius: 12px;
@@ -244,7 +244,7 @@ select {
   padding-bottom: env(safe-area-inset-bottom);
 }
 .schede[hidden] { display: none; }
-.schede .dentro { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; max-width: 560px; }
+.schede .dentro { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; width: 100%; max-width: 560px; }
 .tab {
   position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
   height: var(--altezza-tab); text-decoration: none;
@@ -437,15 +437,25 @@ label { font-weight: 600; }
 .caricamento .box { width: min(260px, 70vw); text-align: center; }
 .binario { position: relative; height: 44px; margin-bottom: 12px; }
 .binario .treno {
-  position: absolute; bottom: 10px; left: 0; width: 64px; height: 30px; color: var(--blu);
-  animation: corre 1.1s cubic-bezier(0.45, 0, 0.3, 1) infinite;
+  position: absolute; bottom: 9px; left: 0; width: 104px; height: 32px;
+  display: flex; align-items: flex-end; gap: 0;
+  animation: corre 1.6s cubic-bezier(0.45, 0, 0.3, 1) infinite;
 }
-.binario .treno svg { width: 64px; height: 30px; display: block; }
+.binario .persona { width: 27px; height: 34px; color: var(--testo); flex: none; animation: insegue 0.8s ease-in-out infinite alternate, saltella 0.2s ease-in-out infinite alternate; }
+.binario .treno-c { width: 64px; height: 30px; flex: none; margin-left: 14px; }
+.binario .persona .braccio-a, .binario .persona .braccio-b, .binario .persona .gamba-a, .binario .persona .gamba-b { animation: passo 0.2s ease-in-out infinite alternate; }
+.binario .persona .braccio-a, .binario .persona .braccio-b { transform-origin: 14.5px 11.5px; }
+.binario .persona .gamba-a, .binario .persona .gamba-b { transform-origin: 11.5px 18px; }
+.binario .persona .braccio-b, .binario .persona .gamba-b { animation-direction: alternate-reverse; }
+@keyframes passo { from { transform: rotate(-28deg); } to { transform: rotate(28deg); } }
+@keyframes saltella { from { margin-bottom: 0; } to { margin-bottom: 3px; } }
+@keyframes insegue { from { transform: translateX(-6px); } to { transform: translateX(6px); } }
 .binario .rotaia { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; border-radius: 3px; background: var(--blu-tenue); overflow: hidden; }
 .binario .rotaia i { position: absolute; inset: 0; width: 0; background: linear-gradient(90deg, var(--azzurro), var(--blu)); border-radius: 3px; animation: riempi 1.1s cubic-bezier(0.45, 0, 0.3, 1) infinite; }
 .binario .traversine { position: absolute; left: 0; right: 0; bottom: 7px; height: 3px; background: repeating-linear-gradient(90deg, var(--linea) 0 6px, transparent 6px 14px); }
-@keyframes corre { 0% { left: -4px; } 100% { left: calc(100% - 60px); } }
+@keyframes corre { 0% { left: -6px; } 100% { left: calc(100% - 98px); } }
 @keyframes riempi { 0% { width: 0; } 100% { width: 100%; } }
+.caricamento .binario .rotaia i { animation-duration: 1.6s; }
 .caricamento .scritta { font-size: 15px; font-weight: 500; color: var(--testo-2); }
 
 /* ---------- Notifiche in app (toast) ---------- */
@@ -514,6 +524,67 @@ body.con-tab .avviso-errore { bottom: calc(var(--altezza-tab) + 12px + env(safe-
 /* Chi preferisce meno movimento (impostazione del telefono) vede animazioni ridotte */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
-  .binario .treno { left: calc(50% - 32px); }
+  .binario .treno { left: calc(50% - 52px); }
   .binario .rotaia i { width: 100%; }
 }
+
+/* ---------- Campanella in alto a destra ---------- */
+.campanella {
+  position: relative; width: 44px; height: 44px; margin-right: -8px; border: 0; border-radius: 50%;
+  background: transparent; color: var(--testo); display: grid; place-items: center; cursor: pointer; text-decoration: none;
+}
+.campanella:active { background: var(--blu-tenue); }
+.campanella svg { width: 24px; height: 24px; }
+.campanella.attiva { color: var(--blu); }
+.campanella .badge { top: 4px; left: 22px; }
+
+/* ---------- Home: cerca il viaggio ---------- */
+.cerca { display: flex; align-items: center; gap: 10px; background: var(--card); border: 1.5px solid var(--linea); border-radius: 14px; padding: 0 6px 0 14px; transition: border-color 0.15s, box-shadow 0.15s; }
+.cerca:focus-within { border-color: var(--blu); box-shadow: 0 0 0 4px rgba(26, 79, 163, 0.14); }
+.cerca > svg { width: 22px; height: 22px; color: var(--testo-3); flex: none; }
+.cerca input { border: 0 !important; box-shadow: none !important; padding: 12px 0; min-height: 54px; background: transparent; }
+.cerca .btn { width: auto; margin: 0; min-height: 42px; padding: 8px 16px; border-radius: 10px; font-size: 16px; }
+.suggerimenti { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 0; }
+.suggerimenti button { border: 0; border-radius: 99px; background: var(--blu-tenue); color: var(--blu); font: inherit; font-size: 14px; font-weight: 600; padding: 8px 12px; cursor: pointer; }
+.mini-tratta { display: flex; align-items: center; gap: 10px; margin: 10px 0 14px; }
+.mini-tratta .st b { display: block; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.mini-tratta .st span { font-size: 14px; color: var(--testo-2); }
+.mini-tratta .st:last-child { text-align: right; }
+.mini-tratta .in-mezzo { flex: 1; text-align: center; font-size: 12px; color: var(--testo-3); }
+.mini-tratta .in-mezzo i { display: block; height: 2px; background: repeating-linear-gradient(90deg, var(--azzurro) 0 6px, transparent 6px 10px); margin: 4px 0; }
+
+/* ---------- I miei viaggi: card come un biglietto ---------- */
+.card-viaggio {
+  display: flex; align-items: stretch; width: 100%; padding: 0; margin: 0 0 12px; overflow: hidden;
+  border: 0; text-align: left; font: inherit; color: var(--testo); cursor: pointer;
+  background: var(--card); border-radius: var(--raggio); box-shadow: var(--ombra); transition: transform 0.12s;
+}
+.card-viaggio:active { transform: scale(0.98); }
+.card-viaggio .lato { width: 64px; flex: none; display: grid; place-items: center; background: var(--blu); color: #fff; position: relative; }
+.card-viaggio .lato svg { width: 26px; height: 26px; }
+.card-viaggio .lato::after { content: ''; position: absolute; right: -1px; top: 10px; bottom: 10px; border-right: 2px dashed rgba(255,255,255,0.55); }
+.card-viaggio .info { flex: 1; padding: 14px 12px 14px 16px; min-width: 0; }
+.card-viaggio .tipo { font-size: 13px; color: var(--testo-2); }
+.card-viaggio .rotta { display: block; font-size: 17px; font-weight: 600; margin: 2px 0; }
+.card-viaggio .dett { display: block; font-size: 14px; color: var(--testo-2); }
+.card-viaggio .freccia { align-self: center; width: 20px; height: 20px; color: var(--testo-3); margin-right: 12px; flex: none; }
+
+/* Dettaglio del viaggio */
+.biglietto { padding: 0; overflow: hidden; }
+.biglietto .testa-b { background: linear-gradient(135deg, var(--blu), #2667C4); color: #fff; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 600; }
+.biglietto .testa-b svg { width: 20px; height: 20px; }
+.biglietto .stazioni { display: flex; justify-content: space-between; gap: 12px; padding: 16px 18px 6px; }
+.biglietto .stazioni span { display: block; font-size: 13px; color: var(--testo-2); }
+.biglietto .stazioni b { display: block; font-size: 19px; font-weight: 600; }
+.biglietto .stazioni .ora-b { font-size: 15px; color: var(--blu); font-weight: 600; }
+.biglietto .stazioni > div:last-child { text-align: right; }
+.biglietto .codice { margin: 10px 18px; padding: 10px 12px; border-radius: 12px; background: var(--sfondo); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.biglietto .codice span { display: block; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: var(--testo-2); text-transform: uppercase; }
+.biglietto .codice b { font-size: 17px; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+.biglietto .codice button { border: 0; background: none; color: var(--blu); width: 40px; height: 40px; cursor: pointer; }
+.biglietto .codice button svg { width: 20px; height: 20px; }
+.biglietto .riga-b { display: flex; align-items: center; gap: 12px; padding: 13px 18px; border-top: 1px solid var(--linea); font-size: 15px; }
+.biglietto .riga-b svg { width: 20px; height: 20px; color: var(--testo-2); flex: none; }
+.biglietto .riga-b .val { margin-left: auto; font-weight: 600; text-align: right; }
+details.apri summary .titolo-icona { display: flex; align-items: center; gap: 10px; }
+details.apri summary .titolo-icona svg { width: 20px; height: 20px; color: var(--blu); }

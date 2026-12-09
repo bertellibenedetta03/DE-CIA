@@ -144,6 +144,8 @@ Costo: 0 € per voi. Il viaggiatore paga l'SMS come un messaggio normale (spess
 
 - **Prima pagina**: si sceglie se si è Passeggero o Capotreno. La Regia è il link "Area del gruppo DE CIA" in fondo.
 - **Accesso di prova**: il passeggero crea un account (nome, email, password di almeno 8 caratteri); il capotreno entra con la matricola (da 5 a 8 cifre) o con il CID (da 6 a 12 lettere o cifre). Nel prototipo niente viene controllato da un server: i dati restano sul telefono e non costano nulla. I formati di matricola e CID sono da verificare con un capotreno vero.
-- **Guida al primo utilizzo**: compare da sola la prima volta. Si rivede da Profilo, "Rivedi la guida".
-- **Notifiche**: la scheda in basso raccoglie tutti gli avvisi (ritardi, risposte del capotreno, messaggi inviati). Il numero rosso indica quelli non letti.
-- **Per ricominciare da zero su un telefono** (per esempio prima di un test con un utente): Profilo, poi "Esci".
+- **Passeggero, barra in basso**: Home (cerca il viaggio con il numero del treno, 16955 o 3963, oppure con un codice di biglietto di 8-14 lettere o cifre), I miei viaggi (le card dei viaggi salvati; toccandone una si apre il dettaglio con margine, avviso al capotreno, percorso, treni alternativi, prove di ritardo e validità del biglietto), Account (con le regole dei biglietti e dei rimborsi).
+- **Capotreno, barra in basso**: Il mio treno e Account.
+- **Notifiche**: la campanella in alto a destra raccoglie tutti gli avvisi (ritardi, risposte del capotreno, messaggi inviati). Il numero rosso indica quelli non letti.
+- **Guida al primo utilizzo**: compare da sola la prima volta (in Home e la prima volta che si apre un viaggio). Si rivede da Account, "Rivedi la guida".
+- **Per ricominciare da zero su un telefono** (per esempio prima di un test con un utente): Account, poi "Esci".
