@@ -5,10 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Coincidenze</title>
   <meta name="description" content="Prototipo DE CIA: avvisa il capotreno quando rischi di perdere la coincidenza.">
-  <meta name="theme-color" content="#c8332b">
+  <meta name="theme-color" content="#F5F7FA">
   <link rel="manifest" href="/app/manifest.webmanifest">
   <link rel="icon" href="/app/icone/icona.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/app/icone/apple-touch-icon.png">
+  <link rel="preload" href="/app/font/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Coincidenze">
@@ -16,12 +17,27 @@
   <link rel="stylesheet" href="/app/app.css">
 </head>
 <body>
-  <header class="barra">
-    <a class="logo" href="#" data-vai="benvenuto">Coincidenze</a>
-    <span class="ruolo-attuale" id="ruolo-attuale"></span>
+  <header class="barra" id="barra" hidden>
+    <a class="logo" href="#" id="logo"><span class="marchio" id="marchio"></span>Coincidenze</a>
+    <span class="chip" id="ruolo-attuale"></span>
   </header>
 
   <main id="schermo" aria-live="polite"></main>
+
+  <nav class="schede" id="schede" aria-label="Sezioni" hidden></nav>
+
+  <div class="toast-zona" id="toast-zona" role="status" aria-live="polite"></div>
+
+  <div class="caricamento" id="caricamento" aria-hidden="true">
+    <div class="box">
+      <div class="binario">
+        <div class="traversine"></div>
+        <div class="treno" id="treno-caricamento"></div>
+        <div class="rotaia"><i></i></div>
+      </div>
+      <div class="scritta" id="scritta-caricamento">Carico il viaggio…</div>
+    </div>
+  </div>
 
   <p class="avviso-errore" id="errore" hidden></p>
 

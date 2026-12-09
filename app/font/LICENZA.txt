@@ -1,0 +1,3 @@
+Inter (https://rsms.me/inter/) di Rasmus Andersson.
+Font libero con licenza SIL Open Font License 1.1: https://openfontlicense.org
+Copia "latin" scaricata da Google Fonts il 9/12/2026, salvata qui così l'app funziona anche senza rete.

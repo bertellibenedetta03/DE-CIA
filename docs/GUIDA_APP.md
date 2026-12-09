@@ -139,3 +139,11 @@ Costo: 0 € per voi. Il viaggiatore paga l'SMS come un messaggio normale (spess
 - Le regole del biglietto e dei rimborsi sono un nostro riassunto: vanno confermate su trenitalia.com.
 - Nessun accesso con password: chiunque abbia il link può scegliere qualsiasi ruolo, anche la Regia. Va bene per i test, non per un uso pubblico.
 - Costo: 0 €. Le notifiche delle app installate dal sito sono gratuite.
+
+## Parte G. Il nuovo aspetto dell'app (dicembre 2026)
+
+- **Prima pagina**: si sceglie se si è Passeggero o Capotreno. La Regia è il link "Area del gruppo DE CIA" in fondo.
+- **Accesso di prova**: il passeggero crea un account (nome, email, password di almeno 8 caratteri); il capotreno entra con la matricola (da 5 a 8 cifre) o con il CID (da 6 a 12 lettere o cifre). Nel prototipo niente viene controllato da un server: i dati restano sul telefono e non costano nulla. I formati di matricola e CID sono da verificare con un capotreno vero.
+- **Guida al primo utilizzo**: compare da sola la prima volta. Si rivede da Profilo, "Rivedi la guida".
+- **Notifiche**: la scheda in basso raccoglie tutti gli avvisi (ritardi, risposte del capotreno, messaggi inviati). Il numero rosso indica quelli non letti.
+- **Per ricominciare da zero su un telefono** (per esempio prima di un test con un utente): Profilo, poi "Esci".
