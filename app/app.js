@@ -11,6 +11,7 @@
   'use strict';
 
   const D = window.DATI;
+  const LOC = window.LINGUA.locale; // formato di date e ore nella lingua scelta
   const API = '/api/app';
   const OGNI_MS = 4000;
   const $ = (id) => document.getElementById(id);
@@ -43,6 +44,7 @@
     posto: '<path d="M7 18v-6a5 5 0 0 1 10 0v6"/><path d="M5 18h14v3H5z"/><path d="M12 3v2"/>',
     biglietto: '<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2M13 17v2M13 11v2"/>',
     documento: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M10 13h4M10 17h4"/>',
+    lingua: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
     cerca: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
     casa: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
     copia: '<rect width="13" height="13" x="9" y="9" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
@@ -107,7 +109,7 @@
     return `${Math.floor(t / 60) % 24}.${String(t % 60).padStart(2, '0')}`;
   }
   const ora = (hhmm) => hhmm.replace(/^0/, '').replace(':', '.');
-  const orario = (iso) => new Date(iso).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }).replace(':', '.');
+  const orario = (iso) => new Date(iso).toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' }).replace(':', '.');
   function colore(m) { return m >= 3 ? 'verde' : m >= 0 ? 'giallo' : 'rosso'; }
   function mostraErrore(t) {
     if (!t) { erroreEl.hidden = true; return; }
@@ -390,7 +392,7 @@
         <div class="campo"><label for="sms-coinc">Numero del treno da prendere</label>
           <input type="text" id="sms-coinc" inputmode="numeric" maxlength="6" value="${esc(coda.coincidenza || S.coincidenza_proposta)}">
           <p class="aiuto">Il numero del treno è sul biglietto e sui tabelloni.</p></div>
-        <p class="piccolo" id="sms-anteprima" style="padding:10px 12px;border-radius:12px;background:var(--sfondo);color:var(--testo-2)"></p>
+        <p class="piccolo" id="sms-anteprima" translate="no" style="padding:10px 12px;border-radius:12px;background:var(--sfondo);color:var(--testo-2)"></p>
         ${numero
           ? `<a class="btn btn-primario" id="sms-vai">${ico('invia')}Apri Messaggi</a>`
           : '<div class="esito giallo" style="margin:0 0 10px">Il numero a cui mandare l\'SMS non è ancora stato impostato dal gruppo DE CIA.</div>'}
@@ -508,7 +510,12 @@
 
   // ---------- 1. Chi sei? ----------
   function paginaBenvenuto() {
+    const L = window.LINGUA.attuale;
     mostra(`
+      <div class="segmenti lingua-scelta" role="group" aria-label="Lingua / Language" translate="no">
+        <button type="button" data-lingua="it" aria-pressed="${L === 'it'}">IT</button>
+        <button type="button" data-lingua="en" aria-pressed="${L === 'en'}">EN</button>
+      </div>
       <div class="eroe">
         <div class="icona-eroe">${ico('percorso')}</div>
         <h1>Non perdere la coincidenza</h1>
@@ -532,6 +539,9 @@
     schermo.querySelectorAll('[data-ruolo]').forEach((b) =>
       b.addEventListener('click', () => vai(`accesso-${b.dataset.ruolo}`))
     );
+    schermo.querySelectorAll('[data-lingua]').forEach((b) => b.addEventListener('click', () => {
+      if (b.dataset.lingua !== window.LINGUA.attuale) window.LINGUA.imposta(b.dataset.lingua);
+    }));
   }
 
   // ---------- 2. Accesso ----------
@@ -726,8 +736,8 @@
     if (/^[A-Z0-9]{8,14}$/.test(n) && /\d/.test(n)) return { tipo: 'biglietto', codice: n };
     return null;
   }
-  const oggiTesto = () => new Date().toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
-  const dataBreve = () => new Date().toLocaleDateString('it-IT', { day: 'numeric', month: 'short' });
+  const oggiTesto = () => new Date().toLocaleDateString(LOC, { day: 'numeric', month: 'long', year: 'numeric' });
+  const dataBreve = () => new Date().toLocaleDateString(LOC, { day: 'numeric', month: 'short' });
 
   function pillolaMargine() {
     if (!stato) return '';
@@ -1032,9 +1042,11 @@
     provaInVolo = false;
   }
 
-  const dataIt = (d) => new Date(`${d}T12:00:00`).toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const dataIt = (d) => new Date(`${d}T12:00:00`).toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   function testoProva(p) {
-    let t = `Prova di ritardo (app Coincidenze, DE CIA)\nData: ${dataIt(p.data)}\nTreno: ${p.treno}, arrivo a ${p.stazione}\nOrario previsto: ${p.orario_previsto}\nOrario reale previsto dall'app: ${p.orario_reale} (+${p.ritardo_min} min)`;
+    // Il testo da copiare resta in italiano: serve per Trenitalia
+    const dataItaliana = new Date(`${p.data}T12:00:00`).toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    let t = `Prova di ritardo (app Coincidenze, DE CIA)\nData: ${dataItaliana}\nTreno: ${p.treno}, arrivo a ${p.stazione}\nOrario previsto: ${p.orario_previsto}\nOrario reale previsto dall'app: ${p.orario_reale} (+${p.ritardo_min} min)`;
     if (p.coincidenza_persa) t += `\nCoincidenza persa a ${p.stazione}. Arrivo a ${p.destinazione}: previsto ${p.arrivo_previsto}, con il treno successivo ${p.arrivo_reale}`;
     t += `\nRegistrato il ${new Date(p.aggiornata_il || p.creata_il).toLocaleString('it-IT')}`;
     return t;
@@ -1177,7 +1189,7 @@
     const oggi = new Date().toDateString();
     const quando = (iso) => {
       const d = new Date(iso);
-      return d.toDateString() === oggi ? orario(iso) : d.toLocaleDateString('it-IT', { day: 'numeric', month: 'short' });
+      return d.toDateString() === oggi ? orario(iso) : d.toLocaleDateString(LOC, { day: 'numeric', month: 'short' });
     };
     const ICONA_N = { ok: 'spunta', info: 'campana', attenzione: 'attenzione', errore: 'x' };
     mostra(`
@@ -1226,6 +1238,7 @@
       <div class="card" style="padding-top:4px;padding-bottom:4px">
         <ul class="voci">
           <li><a class="voce" href="#regole">${ico('regole')}Regole dei biglietti e rimborsi<span class="freccia">${ico('avanti')}</span></a></li>
+          <li><button id="lingua">${ico('lingua')}Lingua<span class="valore-voce" translate="no">${window.LINGUA.attuale === 'en' ? 'English' : 'Italiano'}</span><span class="freccia" style="margin-left:8px">${ico('avanti')}</span></button></li>
           <li><button id="rivedi-guida">${ico('aiuto')}Rivedi la guida<span class="freccia">${ico('avanti')}</span></button></li>
           <li><button id="installa">${ico('home')}Metti l'app sulla schermata Home<span class="freccia">${ico('avanti')}</span></button></li>
           <li><a class="voce" href="#regia">${ico('regia')}Area del gruppo DE CIA (regia)<span class="freccia">${ico('avanti')}</span></a></li>
@@ -1240,6 +1253,20 @@
       vai(casa());
     });
     $('installa').addEventListener('click', istruzioniHome);
+    $('lingua').addEventListener('click', sceltaLingua);
+  }
+
+  function sceltaLingua() {
+    const L = window.LINGUA.attuale;
+    const voce = (cod, nome) => `<li><button data-l="${cod}" translate="no">${nome}${L === cod ? `<span class="freccia" style="color:var(--blu)">${ico('spunta')}</span>` : ''}</button></li>`;
+    const { f, chiudi } = apriFoglio(`<div class="icona-foglio">${ico('lingua')}</div><h2>Lingua</h2>
+      <ul class="voci" style="margin-bottom:12px">${voce('it', 'Italiano')}${voce('en', 'English')}</ul>
+      <button class="btn btn-terziario" data-chiudi>Annulla</button>`);
+    f.querySelectorAll('[data-l]').forEach((b) => b.addEventListener('click', () => {
+      if (b.dataset.l === L) { chiudi(); return; }
+      window.LINGUA.imposta(b.dataset.l);
+    }));
+    f.querySelector('[data-chiudi]').addEventListener('click', () => chiudi());
   }
 
   function istruzioniHome() {

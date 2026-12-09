@@ -588,3 +588,8 @@ body.con-tab .avviso-errore { bottom: calc(var(--altezza-tab) + 12px + env(safe-
 .biglietto .riga-b .val { margin-left: auto; font-weight: 600; text-align: right; }
 details.apri summary .titolo-icona { display: flex; align-items: center; gap: 10px; }
 details.apri summary .titolo-icona svg { width: 20px; height: 20px; color: var(--blu); }
+
+/* Scelta della lingua */
+.lingua-scelta { width: 104px; margin: 0 0 0 auto; }
+.lingua-scelta button { min-height: 32px; font-size: 13px; font-weight: 600; }
+.voci .valore-voce { margin-left: auto; color: var(--testo-2); font-weight: 400; }
