@@ -1,10 +1,11 @@
-// DE CIA · Lingua dell'app (italiano / inglese)
+// DE CIA · Lingua dell'app (italiano, inglese, francese, tedesco, spagnolo)
 //
-// L'app è scritta in italiano. Quando la lingua è l'inglese, questo file traduce
-// da solo ogni testo che compare sullo schermo, usando il dizionario qui sotto:
-// - EN: frase italiana esatta → frase inglese
+// L'app è scritta in italiano. Con un'altra lingua, questo file traduce da solo
+// ogni testo che compare sullo schermo, usando il dizionario della lingua
+// (app/testi-en.js, testi-fr.js, testi-de.js, testi-es.js):
+// - TESTI: frase italiana esatta → frase tradotta
 // - MODELLI: frasi con un numero o un nome dentro (orari, minuti, nomi…)
-// Per aggiungere o correggere una traduzione basta modificare questo file.
+// index.html carica solo il dizionario della lingua scelta.
 // Gli elementi con translate="no" non vengono tradotti.
 (function () {
   'use strict';
@@ -12,16 +13,18 @@
   const CHIAVE = 'coinc_lingua';
   let salvata = null;
   try { salvata = localStorage.getItem(CHIAVE); } catch (e) { /* niente */ }
-  const lingua = salvata === 'it' || salvata === 'en'
-    ? salvata
-    : ((navigator.language || 'it').toLowerCase().startsWith('it') ? 'it' : 'en');
+  const LINGUE = ['it', 'en', 'fr', 'de', 'es'];
+  const telefono = (navigator.language || 'it').slice(0, 2).toLowerCase();
+  const lingua = window.__LINGUA || (LINGUE.includes(salvata) ? salvata : LINGUE.includes(telefono) ? telefono : 'en');
   document.documentElement.lang = lingua;
 
-  const EN = window.TESTI_EN || {};
-  const MODELLI = window.MODELLI_EN || [];
+  const EN = window.TESTI || {};
+  const MODELLI = window.MODELLI || [];
 
   // Nomi propri e testi che restano uguali
-  const UGUALI = /^(Coincidenze|DE CIA|Bevilacqua|Monselice|Ferrara|Rovigo|Mantova|Venezia Mestre|Bologna|Account|Home|CID|SMS|Italiano|English|OK|[\d\s.:,+→·–\-—…()/%€]+|[A-Z0-9]{4,14}|[+\-]?\d+ min|[^\s@]+@[^\s@]+)$/;
+  const ST = "(?:Bevilacqua|Monselice|Ferrara|Rovigo|Mantova|Legnago|Montagnana|Saletto|Ospedaletto Euganeo|Este|Padova|Mira Mirano|Venezia Mestre|Venezia Santa Lucia|Venezia|Bologna|Bologna Centrale|Battaglia Terme|Abano Terme|Sant'Elena-Este|Stanghella)";
+  const STAZIONI = new RegExp(`^${ST}(?: \\d{1,2}\\.\\d{2})?(?: (?:·|→) ${ST}(?: \\d{1,2}\\.\\d{2})?)*$`);
+  const UGUALI = /^(Coincidenze|DE CIA|Bevilacqua|Monselice|Ferrara|Rovigo|Mantova|Venezia Mestre|Bologna|Account|Home|CID|SMS|Italiano|English|Français|Deutsch|Español|OK|[\d\s.:,+→·–\-—…()/%€]+|[A-Z0-9]{4,14}|[+\-]?\d+ min|[^\s@]+@[^\s@]+)$/;
 
   function traduciTesto(t) {
     if (Object.prototype.hasOwnProperty.call(EN, t)) return EN[t];
@@ -33,7 +36,7 @@
   }
 
   const mancanti = new Set();
-  const prodotti = new Set(); // frasi già in inglese: non vanno ritradotte
+  const prodotti = new Set(); // frasi già tradotte: non vanno ritradotte
   window.__testiMancanti = mancanti; // per i controlli: frasi senza traduzione
 
   function nodoTesto(n) {
@@ -41,7 +44,7 @@
     if (!v || !/[A-Za-zÀ-ú]/.test(v)) return;
     const m = v.match(/^(\s*)([\s\S]*?)(\s*)$/);
     const nudo = m[2];
-    if (UGUALI.test(nudo) || prodotti.has(nudo)) return;
+    if (UGUALI.test(nudo) || STAZIONI.test(nudo) || /^[A-Z]$/.test(nudo) || prodotti.has(nudo)) return;
     const tr = traduciTesto(nudo);
     if (tr === null) { mancanti.add(nudo); return; }
     prodotti.add(tr);
@@ -83,15 +86,16 @@
 
   window.LINGUA = {
     attuale: lingua,
-    locale: lingua === 'en' ? 'en-GB' : 'it-IT',
+    locale: { it: 'it-IT', en: 'en-GB', fr: 'fr-FR', de: 'de-DE', es: 'es-ES' }[lingua],
+    nomi: { it: 'Italiano', en: 'English', fr: 'Français', de: 'Deutsch', es: 'Español' },
     imposta(l) {
       try { localStorage.setItem(CHIAVE, l); } catch (e) { /* niente */ }
       location.reload();
     },
-    t: (s) => (lingua === 'en' ? (traduciTesto(s) ?? s) : s),
+    t: (s) => (lingua !== 'it' ? (traduciTesto(s) ?? s) : s),
   };
 
-  if (lingua !== 'en') return;
+  if (lingua === 'it') return;
 
   document.title = 'Coincidenze';
   const avvia = () => {

@@ -2,7 +2,7 @@
 //
 // A sinistra la frase italiana ESATTA come compare nell'app, a destra l'inglese.
 // Se cambiate un testo italiano in app.js o dati.js, cambiatelo anche qui.
-window.TESTI_EN = {
+window.TESTI = {
   // Generali
   'Un attimo…': 'One moment…',
   'Carico il viaggio…': 'Loading your trip…',
@@ -580,13 +580,76 @@ window.TESTI_EN = {
   "Lingua dell'SMS": "SMS language",
   "Inglese": "English",
   "Disabilità o difficoltà motorie": "Disability or reduced mobility",
+  "Orario ufficiale Trenitalia (dati aperti GTFS), aggiornato al 20/11/2026": "Official Trenitalia timetable (GTFS open data), updated 20/11/2026",
+  "Nessuna richiesta": "No requests",
+  "Primo treno": "First train",
+  "Secondo treno": "Second train",
+  "Il mio biglietto": "My ticket",
+  "Prezzo di esempio": "Example price",
+  "Per ora non spetta": "Not due for now",
+  "Nessun ritardo": "No delay",
+  "Se perdi la coincidenza": "If you miss your connection",
+  "Il rimborso per il tuo viaggio di oggi, con il tuo biglietto.": "The refund for today's trip, with your ticket.",
+  "Prezzo del biglietto": "Ticket price",
+  "Il tuo biglietto:": "Your ticket:",
+  "Per ora nessun ritardo all'arrivo: l'indennizzo parte da 60 minuti.": "No delay on arrival for now: compensation starts at 60 minutes.",
+  "Su che treno sei a bordo?": "Which train are you on?",
+  "Scrivi il numero del treno che stai facendo oggi: l'app si collega alla tua corsa e ti mostra le richieste dei passeggeri.": "Type the number of the train you're working on today: the app links to your service and shows you passenger requests.",
+  "Richieste": "Requests",
+  "Richiesta": "Request",
+  "Apri →": "Open →",
+  "Con assistenza": "With assistance",
+  "Per ogni coincidenza: quante richieste (blu) e quante con assistenza (viola). Binari da verificare.": "For each connection: how many requests (blue) and how many with assistance (purple). Platforms to be checked.",
+  "coincidenze": "connections",
+  "Filtro": "Filter",
+  "Aspetta": "Will wait",
+  "Non aspetta": "Won't wait",
+  "La risposta arriva a questo passeggero.": "The answer goes to this passenger.",
+  "Già partito all'arrivo": "Already gone when you arrive",
+  "Prossimo treno diretto": "Next direct train",
+  "Con cambio a Rovigo": "With a change at Rovigo",
+  "Nei dati Trenitalia non ci sono bus da Monselice a Ferrara. Un bus di un'altra azienda è ancora da cercare.": "Trenitalia data shows no bus from Monselice to Ferrara. A bus from another company is still to be found.",
+  "Il biglietto di carta vale ancora.": "The paper ticket is still valid.",
+  "Ti aspetta": "Waiting for you",
+  "Ti spetta": "You are due",
+  "Tutte": "All",
+  "Lingua / Language": "Language",
 };
 
 // Frasi con numeri, orari o nomi dentro. $1, $2… = le parti tra parentesi.
 (function () {
-  const T = (s) => (Object.prototype.hasOwnProperty.call(window.TESTI_EN, s) ? window.TESTI_EN[s] : s);
+  const T = (s) => (Object.prototype.hasOwnProperty.call(window.TESTI, s) ? window.TESTI[s] : s);
   const treno = (s) => s.replace(/, binario (\S+)$/, ', platform $1');
-  window.MODELLI_EN = [
+  window.MODELLI = [
+    [/^Oggi, (.+) · (\d+) h (\d+) min · 1 cambio$/, 'Today, $1 · $2 h $3 min · 1 change'],
+    [/^direzione (.+)$/, 'towards $1'],
+    [/^Dal lunedì al sabato · (\d+) h (\d+) min$/, 'Monday to Saturday · $1 h $2 min'],
+    [/^Cambio a (\S+)$/, 'Change at $1'],
+    [/^Dal binario (\S+) al binario (\S+): (\d+) min a piedi\. Sulla carta hai (\d+) min(?:, meno (\d+) di ritardo)?\.$/, (a, b, c, d, e) => `From platform ${a} to platform ${b}: ${c} min on foot. On paper you have ${d} min${e ? `, minus ${e} of delay` : ''}.`],
+    [/^Parte dal binario (\S+)$/, 'Leaves from platform $1'],
+    [/^Vale per i treni (\d+) e (\d+) di oggi, da (.+) a (.+)\.$/, 'Valid for today\'s trains $1 and $2, from $3 to $4.'],
+    [/^Se è di carta e lo convalidi prima delle (\S+), vale fino alle (\S+)\.$/, 'If it\'s a paper ticket and you validate it before $1, it\'s valid until $2.'],
+    [/^Se perdi il cambio, con lo stesso biglietto puoi prendere il treno delle (\S+) per (.+)\.$/, 'If you miss the change, you can take the $1 train to $2 with the same ticket.'],
+    [/^Ti spetta (.+)$/, 'You are due $1'],
+    [/^(\d+) salvate$/, '$1 saved'],
+    [/^Prove di ritardo del treno (\d+)$/, 'Proof of delay for train $1'],
+    [/^Arrivi (\d+) min dopo il previsto\.(.*)$/, (n, r) => `You arrive ${n} min later than planned.${r === ' Il biglietto di carta vale ancora.' ? ' The paper ticket is still valid.' : r}`],
+    [/^Regionale 17017 da Monselice alle 8\.09, a Rovigo alle 8\.33; poi il Regionale Veloce 3965 alle 8\.48$/, 'Regionale 17017 from Monselice at 8.09, Rovigo at 8.33; then Regionale Veloce 3965 at 8.48'],
+    [/^Ritardo all'arrivo a (.+)$/, 'Delay on arrival at $1'],
+    [/^Ritardo previsto all'arrivo: (\d+) min\. L'indennizzo parte da 60 minuti\.$/, 'Expected delay on arrival: $1 min. Compensation starts at 60 minutes.'],
+    [/^Ritardo di (\d+) min all'arrivo: ti spetta il (\d+)% del biglietto\.$/, '$1 min late on arrival: you are due $2% of the ticket.'],
+    [/^Ritardo di (\d+) min, ma con un biglietto da (.+) l'indennizzo non spetta \(serve un biglietto da almeno 8 € e 120 minuti, o da 16 € e 60 minuti\)\.$/, '$1 min late, but with a $2 ticket no compensation is due (you need a ticket of at least €8 and 120 minutes, or €16 and 60 minutes).'],
+    [/^Con questo ritardo perdi il cambio: arrivi a (.+) alle (\S+), (\d+) min dopo\.$/, 'With this delay you miss the change: you reach $1 at $2, $3 min later.'],
+    [/^Coincidenze a (\S+) · arrivo (\S+)$/, 'Connections at $1 · arrival $2'],
+    [/^(Regionale(?: Veloce)?) (\d+) · binario (\S+)$/, '$1 $2 · platform $3'],
+    [/^(\d+) min dopo il tuo arrivo$/, '$1 min after you arrive'],
+    [/^(\d+) coincidenze · (\d+) richiest[ae]$/, (a, b) => `${a} connections · ${b} ${b === '1' ? 'request' : 'requests'}`],
+    [/^In evidenza le stazioni dove i passeggeri possono cambiare treno\. Orari: (.+)\.$/, () => 'Highlighted: stations where passengers can change trains. Timetable: official Trenitalia timetable (GTFS open data), updated 20/11/2026.'],
+    [/^Tutte \((\d+)\)$/, 'All ($1)'],
+    [/^Richieste \((\d+)\)$/, 'Requests ($1)'],
+    [/^Assistenza \((\d+)\)$/, 'Assistance ($1)'],
+    [/^La risposta arriva a tutti i (\d+) passeggeri di questa coincidenza\.$/, 'The answer goes to all $1 passengers for this connection.'],
+    [/^Regionale Veloce 3965 per Bologna, parte da Monselice alle (\S+)$/, 'Regionale Veloce 3965 to Bologna, leaving Monselice at $1'],
     [/^Consenso aggiornato il (.+)\. Se ci scrivi per i tuoi dati, indica questo ID\.$/, 'Consent updated on $1. If you contact us about your data, include this ID.'],
     [/^(\d) su 5$/, '$1 out of 5'],
     [/^(\d+) h (\d+) min · 1 cambio$/, '$1 h $2 min · 1 change'],
@@ -667,5 +730,5 @@ window.TESTI_EN = {
     [/^Treno (\S+) a (\S+): previsto (\S+), reale (\S+)$/, 'Train $1 at $2: scheduled $3, actual $4'],
     [/^Coincidenza persa: a (\S+) alle (\S+) invece che alle (\S+)$/, 'Connection missed: at $1 at $2 instead of $3'],
   ];
-  function tradurre(s) { return T(s) !== s ? T(s) : (window.MODELLI_EN.find(([re]) => re.test(s)) ? s.replace(window.MODELLI_EN.find(([re]) => re.test(s))[0], (...m) => { const f = window.MODELLI_EN.find(([re]) => re.test(s))[1]; return typeof f === 'function' ? f(...m.slice(1, -2)) : f.replace(/\$(\d)/g, (_, k) => m[k]); }) : s); }
+  function tradurre(s) { return T(s) !== s ? T(s) : (window.MODELLI.find(([re]) => re.test(s)) ? s.replace(window.MODELLI.find(([re]) => re.test(s))[0], (...m) => { const f = window.MODELLI.find(([re]) => re.test(s))[1]; return typeof f === 'function' ? f(...m.slice(1, -2)) : f.replace(/\$(\d)/g, (_, k) => m[k]); }) : s); }
 })();

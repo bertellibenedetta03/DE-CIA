@@ -86,6 +86,7 @@ async function sb(percorso, { method = 'GET', body, prefer } = {}) {
 }
 
 const enc = encodeURIComponent;
+const COINCIDENZA_PRINCIPALE = '3963'; // il treno per Ferrara del viaggio di prova
 
 // Colonne "assistenza" e "lingua" (migrazione 007). Se Stefano non l'ha ancora
 // eseguita, l'app funziona lo stesso: l'assistenza finisce nel campo nome.
@@ -99,7 +100,7 @@ async function con007(fn) {
   }
   return fn(false);
 }
-const linguaDa = (l) => (l === 'en' ? 'en' : 'it');
+const linguaDa = (l) => (['en', 'fr', 'de', 'es'].includes(l) ? l : 'it');
 const lista = (arr) => `(${arr.join(',')})`;
 
 async function leggiViaggio() {
@@ -411,7 +412,12 @@ async function annulla(b) {
 async function rispondi(b) {
   const da = RISPOSTE[b.stato];
   if (!da) throw new Error('V2 · risposta non valida');
-  const cambiate = await sb(`app_richieste?viaggio_id=eq.${VIAGGIO}&stato=in.${lista(da)}`, {
+  // Il capotreno può rispondere per una sola coincidenza (es. solo chi va a Ferrara)
+  const co = numeroTreno(b.coincidenza);
+  const filtro = !co ? '' : co === COINCIDENZA_PRINCIPALE
+    ? `&or=(coincidenza.is.null,coincidenza.eq.${co})`
+    : `&coincidenza=eq.${co}`;
+  const cambiate = await sb(`app_richieste?viaggio_id=eq.${VIAGGIO}&stato=in.${lista(da)}${filtro}`, {
     method: 'PATCH',
     body: { stato: b.stato, aggiornata_il: new Date().toISOString() },
     prefer: 'return=representation',

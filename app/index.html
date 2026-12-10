@@ -28,12 +28,14 @@
     })();
   </script>
 </head>
-<body>
+<body class="app">
   <header class="barra" id="barra" hidden>
     <div class="sinistra-barra">
       <button class="tasto-aiuto" id="tasto-aiuto" aria-label="Serve aiuto?" hidden></button>
+      <button class="tasto-indietro" id="tasto-indietro" hidden></button>
       <a class="logo" href="#" id="logo"><span class="marchio" id="marchio"></span>Coincidenze</a>
     </div>
+    <div class="titolo-barra" id="titolo-barra" aria-hidden="true"></div>
     <span id="barra-destra"></span>
   </header>
 
@@ -57,7 +59,16 @@
   <p class="avviso-errore" id="errore" hidden></p>
 
   <script src="/app/dati.js"></script>
-  <script src="/app/testi-en.js"></script>
+  <script>
+    // Carica il dizionario della lingua scelta (l'italiano non ne ha bisogno)
+    (function () {
+      var ok = ['it', 'en', 'fr', 'de', 'es'], l = null;
+      try { l = localStorage.getItem('coinc_lingua'); } catch (e) { l = null; }
+      if (ok.indexOf(l) < 0) { l = (navigator.language || 'it').slice(0, 2).toLowerCase(); if (ok.indexOf(l) < 0) l = 'en'; }
+      window.__LINGUA = l;
+      if (l !== 'it') document.write('<script src="/app/testi-' + l + '.js"><\/script>');
+    })();
+  </script>
   <script src="/app/lingua.js"></script>
   <script src="/app/app.js"></script>
 </body>

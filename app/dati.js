@@ -42,13 +42,37 @@
           binario_partenza: '1', // DA VERIFICARE: dalla nostra ricerca
           a: 'Ferrara',
           arrivo: '08:16',
-          fermate: 'Rovigo 7.58',
+          fermate: 'Rovigo 7.41',
+          capolinea: 'Bologna Centrale',
           giorni: 'Tutti i giorni',
         },
       ],
       cambio: 'Monselice',
       cambio_min: nuovoOrario ? 8 : 9,
     },
+
+    // Il biglietto del viaggio di prova. PREZZO DI ESEMPIO: da controllare su
+    // trenitalia.com (Bevilacqua → Ferrara, regionale, 2ª classe) prima del test.
+    biglietto_viaggio: {
+      prezzo: 6.9, // DA VERIFICARE
+      classe: '2ª classe',
+      tipo: 'Regionale, corsa semplice',
+      ore_validita: 4, // biglietto di carta: 4 ore dalla convalida
+    },
+
+    // Per il capotreno: tutta la corsa del 16955 e le coincidenze possibili a Monselice.
+    // Orari veri (stessa fonte GTFS). I binari delle altre coincidenze sono da verificare.
+    corsa_capotreno: [
+      ['Mantova', '5.37', 'nodo'], ['Legnago', '6.33', 'nodo'], ['Bevilacqua', '6.44'], ['Montagnana', '6.50'],
+      ['Saletto', '7.01'], ['Ospedaletto Euganeo', '7.07'], ['Este', '7.13'], ['Monselice', '7.21', 'coincidenze'],
+      ['Padova', '7.40', 'nodo'], ['Mira Mirano', '8.13'], ['Venezia Mestre', '8.22', 'nodo'],
+    ],
+    coincidenze_monselice: [
+      { numero: '3963', tipo: 'Regionale Veloce', partenza: nuovoOrario ? '7.29' : '7.30', verso: 'Bologna Centrale', fermate: 'Rovigo 7.41 · Ferrara 8.16 · Bologna 8.55', binario: '1' },
+      { numero: '3960', tipo: 'Regionale Veloce', partenza: '7.28', verso: 'Venezia Santa Lucia', fermate: 'Padova 7.51 · Venezia Mestre 8.07', binario: null },
+      { numero: '17076', tipo: 'Regionale', partenza: '7.50', verso: 'Venezia Santa Lucia', fermate: 'Battaglia Terme 7.54 · Abano Terme 8.10', binario: null },
+      { numero: '17017', tipo: 'Regionale', partenza: '8.09', verso: 'Rovigo', fermate: 'Sant\'Elena-Este 8.15 · Stanghella 8.21 · Rovigo 8.33', binario: null },
+    ],
 
     // Il disegno del treno e la carrozza giusta per scendere vicino alle scale.
     // DA VERIFICARE a Monselice (settimana 2, Stefano): quante carrozze ha il treno,
@@ -88,6 +112,12 @@
       // Lo stesso SMS per chi usa l'app in inglese (il capotreno vedrà "Traduci")
       testo_en: (treno, coincidenza, codice) =>
         `DE CIA connection. I'm on train ${treno} and I need to catch the connection with train ${coincidenza}. Can you ask the conductor to alert the station? Code ${codice}`,
+      testo_fr: (treno, coincidenza, codice) =>
+        `DE CIA correspondance. Je suis dans le train ${treno} et je dois prendre la correspondance avec le train ${coincidenza}. Pouvez-vous demander au chef de bord de prévenir la gare ? Code ${codice}`,
+      testo_de: (treno, coincidenza, codice) =>
+        `DE CIA Anschluss. Ich bin im Zug ${treno} und muss den Anschluss an den Zug ${coincidenza} erreichen. Können Sie den Zugbegleiter bitten, den Bahnhof zu informieren? Code ${codice}`,
+      testo_es: (treno, coincidenza, codice) =>
+        `DE CIA enlace. Estoy en el tren ${treno} y tengo que coger el enlace con el tren ${coincidenza}. ¿Pueden pedir al revisor que avise a la estación? Código ${codice}`,
     },
 
     // Il biglietto e il rimborso. Regole lette sul sito Trenitalia il 5/12/2026:

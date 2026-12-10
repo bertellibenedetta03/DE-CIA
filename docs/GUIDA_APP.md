@@ -156,3 +156,13 @@ Costo: 0 € per voi. Il viaggiatore paga l'SMS come un messaggio normale (spess
 - **Accessibilità**: dimensione del testo, grassetto, contrasto, forme dei bottoni, riduci il movimento, vibrazione, lampeggio per gli avvisi, lettura ad alta voce, e (passeggero) "Ho bisogno di assistenza per muovermi", che accende da solo l'interruttore assistenza quando si avvisa il capotreno.
 - **Viaggio**: sotto il biglietto ci sono Rimborso (riepilogo, motivo, condizioni; nel prototipo prepara solo il testo da copiare), Ricevuta e Condizioni. I numeri utili e le regole di rimborso sono da ricontrollare prima del test.
 - **Lingua (italiano / inglese)**: nella prima pagina in alto a destra (IT / EN) e in Account, "Lingua". Alla prima apertura l'app usa la lingua del telefono. Le traduzioni inglesi sono tutte in `app/testi-en.js`: se si cambia un testo italiano in `app/app.js` o `app/dati.js`, va cambiato anche lì (altrimenti in inglese quel testo resta in italiano). Il testo della prova del ritardo da copiare resta in italiano, perché va a Trenitalia. L'SMS e la richiesta al capotreno partono nella lingua del passeggero; il capotreno può toccare "Traduci" (i numeri dei treni non cambiano). In Regia, quando si copia un SMS, si sceglie la lingua e se il passeggero ha bisogno di assistenza.
+
+### G5. Quinto giro (10 dicembre 2026)
+
+1. **Più "app"**: barra in alto con il titolo che compare quando scorri, tasto "indietro" in alto a sinistra, pagine che scorrono di lato.
+2. **Lingue**: italiano, inglese, francese, tedesco, spagnolo. Si sceglie dal bottone in basso nella prima pagina o da Account → Lingua. I testi sono nei file `app/testi-en.js`, `testi-fr.js`, `testi-de.js`, `testi-es.js`: se cambiate una frase italiana, va cambiata anche lì.
+3. **SMS al capotreno**: partono nella lingua di chi li manda. Il capotreno tocca **Traduci** per leggerli nella sua lingua.
+4. **Home**: "Ciao, nome" in grande, sotto "Cerca il tuo treno".
+5. **Pagina del viaggio**: Primo treno → Cambio a Monselice (colorato) → Secondo treno. Poi "Il mio biglietto" con il prezzo (**6,90 € è un esempio da verificare**, si cambia in `app/dati.js`, voce `biglietto_viaggio`), poi Rimborso e Prove di ritardo, in fondo i treni alternativi. La ricevuta è stata tolta.
+6. **Capotreno**: appena entra, l'app chiede "Su che treno sei a bordo?" (per la prova: 16955). Poi vede: un bottone unico Richieste / Con assistenza, le 4 coincidenze a Monselice con quante richieste per ognuna, e la corsa con le fermate di coincidenza evidenziate. L'agenda è stata tolta. In "A bordo" vede solo le richieste, divise per coincidenza.
+7. **Da verificare**: i binari delle coincidenze diverse dal 3963 (treni 3960, 17076, 17017) e il prezzo del biglietto.

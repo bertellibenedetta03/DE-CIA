@@ -5,7 +5,7 @@
 -- Aggiunge 2 colonne alla tabella app_richieste:
 --      assistenza  true se il passeggero ha disabilità o difficoltà motorie
 --                  (il capotreno lo vede con un'icona viola e un conteggio a parte)
---      lingua      'it' oppure 'en': la lingua in cui il passeggero ha scritto
+--      lingua      'it', 'en', 'fr', 'de' o 'es': la lingua in cui il passeggero ha scritto
 --                  (il capotreno può toccare "Traduci")
 --
 -- Va eseguito DOPO 005_app.sql e 006_sms_prove.sql.
