@@ -22,7 +22,9 @@ Servono alcune cose fatte una volta sola da Stefano: le tabelle su Supabase (par
 13. Clicca l'icona **Copy raw file**, torna su Supabase, incolla nel foglio vuoto e clicca **Run**.
 14. Deve comparire **Success. No rows returned**. Controllo: in **Table Editor** c'è anche la tabella **app_prove_ritardo**.
 
-Il file 006 va eseguito sempre **dopo** il 005.
+15. Ultimo file (passeggeri con assistenza e lingua del messaggio): **SQL Editor**, in alto **+**, poi apri https://github.com/bertellibenedetta03/DE-CIA/blob/main/supabase/migrations/007_assistenza.sql , clicca **Copy raw file**, incolla e clicca **Run**. Deve comparire **Success. No rows returned**.
+
+I file vanno eseguiti in ordine: 005, poi 006, poi 007. Se il 007 manca l'app funziona lo stesso, ma la lingua del messaggio non viene salvata.
 
 Si può rifare più volte: non cancella niente.
 
@@ -145,8 +147,12 @@ Costo: 0 € per voi. Il viaggiatore paga l'SMS come un messaggio normale (spess
 - **Prima pagina**: si sceglie se si è Passeggero o Capotreno. La Regia è il link "Area del gruppo DE CIA" in fondo.
 - **Accesso di prova**: il passeggero crea un account (nome, email, password di almeno 8 caratteri); il capotreno entra con la matricola (da 5 a 8 cifre) o con il CID (da 6 a 12 lettere o cifre). Nel prototipo niente viene controllato da un server: i dati restano sul telefono e non costano nulla. I formati di matricola e CID sono da verificare con un capotreno vero.
 - **Passeggero, barra in basso**: Home (cerca il viaggio con il numero del treno, 16955 o 3963, oppure con un codice di biglietto di 8-14 lettere o cifre), I miei viaggi (le card dei viaggi salvati; toccandone una si apre il dettaglio con margine, avviso al capotreno, percorso, treni alternativi, prove di ritardo e validità del biglietto), Account (con le regole dei biglietti e dei rimborsi).
-- **Capotreno, barra in basso**: Il mio treno e Account.
+- **Capotreno, barra in basso**: Il mio treno (scrive il numero del treno su cui è, nel prototipo 16955, e vede fermate, ritardo e agenda), A bordo (le richieste dei passeggeri in tempo reale; chi ha bisogno di assistenza ha l'icona viola, sta in cima ed è contato a parte; i messaggi in un'altra lingua hanno il bottone "Traduci"), Profilo (numeri utili, impostazioni, aiuto, Esci).
 - **Notifiche**: la campanella in alto a destra raccoglie tutti gli avvisi (ritardi, risposte del capotreno, messaggi inviati). Il numero rosso indica quelli non letti.
 - **Guida al primo utilizzo**: compare da sola la prima volta (in Home e la prima volta che si apre un viaggio). Si rivede da Account, "Rivedi la guida".
-- **Per ricominciare da zero su un telefono** (per esempio prima di un test con un utente): Account, poi "Esci".
-- **Lingua (italiano / inglese)**: nella prima pagina in alto a destra (IT / EN) e in Account, "Lingua". Alla prima apertura l'app usa la lingua del telefono. Le traduzioni inglesi sono tutte in `app/testi-en.js`: se si cambia un testo italiano in `app/app.js` o `app/dati.js`, va cambiato anche lì (altrimenti in inglese quel testo resta in italiano). Il testo della prova del ritardo da copiare e l'SMS restano in italiano, perché vanno a Trenitalia e al gruppo DE CIA.
+- **Per ricominciare da zero su un telefono** (per esempio prima di un test con un utente): Account, poi "Elimina account" (cancella tutto da quel telefono). "Esci" invece tiene i viaggi salvati.
+- **Punto di domanda in alto a sinistra**: apre "Serve aiuto?" con Come funziona l'app (rifà la guida della pagina), Domande frequenti, Contattaci.
+- **Account / Profilo**: Impostazioni (Lingua, Aspetto chiaro/scuro/automatico, Accessibilità, Preferenze privacy), Viaggi (Regole), Aiuto (Assistenza e contatti, Reclami, La tua opinione, Domande frequenti, Rivedi la guida, Info sull'app, Elimina account), poi Esci. I messaggi di Assistenza, Reclami e La tua opinione arrivano per email come quelli del modulo del sito.
+- **Accessibilità**: dimensione del testo, grassetto, contrasto, forme dei bottoni, riduci il movimento, vibrazione, lampeggio per gli avvisi, lettura ad alta voce, e (passeggero) "Ho bisogno di assistenza per muovermi", che accende da solo l'interruttore assistenza quando si avvisa il capotreno.
+- **Viaggio**: sotto il biglietto ci sono Rimborso (riepilogo, motivo, condizioni; nel prototipo prepara solo il testo da copiare), Ricevuta e Condizioni. I numeri utili e le regole di rimborso sono da ricontrollare prima del test.
+- **Lingua (italiano / inglese)**: nella prima pagina in alto a destra (IT / EN) e in Account, "Lingua". Alla prima apertura l'app usa la lingua del telefono. Le traduzioni inglesi sono tutte in `app/testi-en.js`: se si cambia un testo italiano in `app/app.js` o `app/dati.js`, va cambiato anche lì (altrimenti in inglese quel testo resta in italiano). Il testo della prova del ritardo da copiare resta in italiano, perché va a Trenitalia. L'SMS e la richiesta al capotreno partono nella lingua del passeggero; il capotreno può toccare "Traduci" (i numeri dei treni non cambiano). In Regia, quando si copia un SMS, si sceglie la lingua e se il passeggero ha bisogno di assistenza.

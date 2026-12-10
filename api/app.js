@@ -75,7 +75,7 @@ async function sb(percorso, { method = 'GET', body, prefer } = {}) {
   const testo = await r.text();
   if (!r.ok) {
     if (/42703|PGRST204/.test(testo)) {
-      throw new Error('A3 · mancano le colonne nuove: eseguire supabase/migrations/006_sms_prove.sql');
+      throw new Error('A3 · mancano le colonne nuove: eseguire supabase/migrations/006_sms_prove.sql e 007_assistenza.sql');
     }
     if (/PGRST205|42P01|does not exist|Could not find the table/i.test(testo)) {
       throw new Error('A2 · mancano le tabelle dell\'app: eseguire supabase/migrations/005_app.sql e 006_sms_prove.sql');
@@ -86,6 +86,20 @@ async function sb(percorso, { method = 'GET', body, prefer } = {}) {
 }
 
 const enc = encodeURIComponent;
+
+// Colonne "assistenza" e "lingua" (migrazione 007). Se Stefano non l'ha ancora
+// eseguita, l'app funziona lo stesso: l'assistenza finisce nel campo nome.
+let senza007 = false;
+async function con007(fn) {
+  if (!senza007) {
+    try { return await fn(true); } catch (e) {
+      if (!/^A3/.test(e.message)) throw e;
+      senza007 = true;
+    }
+  }
+  return fn(false);
+}
+const linguaDa = (l) => (l === 'en' ? 'en' : 'it');
 const lista = (arr) => `(${arr.join(',')})`;
 
 async function leggiViaggio() {
@@ -216,9 +230,9 @@ async function stato(req) {
   const vid = req.query.vid;
   let v = await leggiViaggio();
   await controllaTimeout(v);
-  const richieste = await sb(
-    `app_richieste?viaggio_id=eq.${VIAGGIO}&stato=in.${lista(ATTIVI)}&select=id,nome,stato,fonte,treno,coincidenza,creata_il,aggiornata_il&order=creata_il.asc`
-  );
+  const richieste = await con007((nuove) => sb(
+    `app_richieste?viaggio_id=eq.${VIAGGIO}&stato=in.${lista(ATTIVI)}&select=id,nome,stato,fonte,treno,coincidenza,creata_il,aggiornata_il${nuove ? ',assistenza,lingua' : ''}&order=creata_il.asc`
+  ));
   let mia = null;
   if (validoVid(vid)) {
     [mia] = await sb(
@@ -243,13 +257,13 @@ async function stato(req) {
   };
 }
 
-async function avvisaCapotreno(fonte) {
+async function avvisaCapotreno(fonte, assistenza) {
   const attive = await sb(`app_richieste?viaggio_id=eq.${VIAGGIO}&stato=in.${lista(ATTIVI)}&select=id`);
   await mandaPush(
     'ruolo=eq.capotreno',
-    fonte === 'sms' ? 'Nuova richiesta arrivata per SMS' : 'Nuova richiesta di coincidenza',
+    assistenza ? 'Nuova richiesta con assistenza' : fonte === 'sms' ? 'Nuova richiesta arrivata per SMS' : 'Nuova richiesta di coincidenza',
     `Monselice, treno per Ferrara ${partenzaCoincidenza()}: ${attive.length} ${attive.length === 1 ? 'persona' : 'persone'}.`,
-    '/app/#capotreno'
+    '/app/#bordo'
   );
 }
 
@@ -257,6 +271,8 @@ async function nuovaRichiesta(b) {
   if (!validoVid(b.vid)) throw new Error('V1 · identificativo non valido');
   const nome = typeof b.nome === 'string' ? b.nome.trim().slice(0, 60) : '';
   const fonte = b.fonte === 'sms' ? 'sms' : 'app';
+  const assistenza = b.assistenza === true;
+  const lingua = linguaDa(b.lingua);
   const [esistente] = await sb(
     `app_richieste?viaggiatore_id=eq.${enc(b.vid)}&viaggio_id=eq.${VIAGGIO}&stato=in.${lista(ATTIVI)}&select=*&limit=1`
   );
@@ -267,26 +283,30 @@ async function nuovaRichiesta(b) {
     `app_richieste?viaggiatore_id=eq.sms-${codiceDa(b.vid)}&viaggio_id=eq.${VIAGGIO}&stato=in.${lista(ATTIVI)}&select=*&limit=1`
   );
   if (daSms) {
-    const [r] = await sb(`app_richieste?id=eq.${daSms.id}`, {
+    const [r] = await con007((nuove) => sb(`app_richieste?id=eq.${daSms.id}`, {
       method: 'PATCH',
-      body: { viaggiatore_id: b.vid, nome: daSms.nome || nome || null },
+      body: nuove && assistenza
+        ? { viaggiatore_id: b.vid, nome: daSms.nome || nome || null, assistenza: true }
+        : { viaggiatore_id: b.vid, nome: daSms.nome || nome || (assistenza ? 'Assistenza' : null) },
       prefer: 'return=representation',
-    });
+    }));
     return { ok: true, richiesta: r, unita_a_sms: true };
   }
-  const [r] = await sb('app_richieste', {
+  const base = {
+    viaggio_id: VIAGGIO,
+    viaggiatore_id: b.vid,
+    fonte,
+    treno: numeroTreno(b.treno),
+    coincidenza: numeroTreno(b.coincidenza),
+  };
+  const [r] = await con007((nuove) => sb('app_richieste', {
     method: 'POST',
-    body: {
-      viaggio_id: VIAGGIO,
-      viaggiatore_id: b.vid,
-      nome: nome || null,
-      fonte,
-      treno: numeroTreno(b.treno),
-      coincidenza: numeroTreno(b.coincidenza),
-    },
+    body: nuove
+      ? { ...base, nome: nome || null, assistenza, lingua }
+      : { ...base, nome: nome || (assistenza ? 'Assistenza' : null) },
     prefer: 'return=representation',
-  });
-  await avvisaCapotreno(fonte);
+  }));
+  await avvisaCapotreno(fonte, assistenza);
   return { ok: true, richiesta: r };
 }
 
@@ -296,6 +316,8 @@ async function smsRegia(b) {
   const coincidenza = numeroTreno(b.coincidenza);
   if (!treno || !coincidenza) throw new Error('V5 · scrivi i due numeri di treno (solo cifre)');
   const nome = typeof b.nome === 'string' ? b.nome.trim().slice(0, 60) : '';
+  const assistenza = b.assistenza === true;
+  const lingua = linguaDa(b.lingua);
   const codice = typeof b.codice === 'string' ? b.codice.trim().toUpperCase() : '';
   let vidSms;
   if (codice) {
@@ -313,11 +335,14 @@ async function smsRegia(b) {
     `app_richieste?viaggiatore_id=eq.${enc(vidSms)}&viaggio_id=eq.${VIAGGIO}&stato=in.${lista(ATTIVI)}&select=id&limit=1`
   );
   if (esistente) return { ok: true, gia_presente: true };
-  await sb('app_richieste', {
+  const base = { viaggio_id: VIAGGIO, viaggiatore_id: vidSms, fonte: 'sms', treno, coincidenza };
+  await con007((nuove) => sb('app_richieste', {
     method: 'POST',
-    body: { viaggio_id: VIAGGIO, viaggiatore_id: vidSms, nome: nome || null, fonte: 'sms', treno, coincidenza },
-  });
-  await avvisaCapotreno('sms');
+    body: nuove
+      ? { ...base, nome: nome || null, assistenza, lingua }
+      : { ...base, nome: nome || (assistenza ? 'Assistenza' : null) },
+  }));
+  await avvisaCapotreno('sms', assistenza);
   return { ok: true };
 }
 

@@ -85,6 +85,9 @@
       coincidenza_proposta: '3963',
       testo: (treno, coincidenza, codice) =>
         `DE CIA coincidenza. Sono sul treno ${treno} e devo prendere la coincidenza con il treno ${coincidenza}. Potete chiedere al capotreno di avvisare la stazione? Codice ${codice}`,
+      // Lo stesso SMS per chi usa l'app in inglese (il capotreno vedrà "Traduci")
+      testo_en: (treno, coincidenza, codice) =>
+        `DE CIA connection. I'm on train ${treno} and I need to catch the connection with train ${coincidenza}. Can you ask the conductor to alert the station? Code ${codice}`,
     },
 
     // Il biglietto e il rimborso. Regole lette sul sito Trenitalia il 5/12/2026:

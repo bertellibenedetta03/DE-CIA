@@ -15,10 +15,25 @@
   <meta name="apple-mobile-web-app-title" content="Coincidenze">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="stylesheet" href="/app/app.css">
+  <script>
+    // Aspetto e accessibilità scelti nell'Account: applicati subito, prima di disegnare la pagina
+    (function () {
+      var p = {};
+      try { p = JSON.parse(localStorage.getItem('coinc_pref') || '{}') || {}; } catch (e) { p = {}; }
+      var h = document.documentElement;
+      h.setAttribute('data-tema', p.tema === 'chiaro' || p.tema === 'scuro' ? p.tema : 'auto');
+      if (p.testo === 'grande') h.classList.add('testo-grande');
+      if (p.testo === 'molto-grande') h.classList.add('testo-molto-grande');
+      ['grassetto', 'contrasto', 'forme-bottoni', 'meno-movimento'].forEach(function (c) { if (p[c]) h.classList.add(c); });
+    })();
+  </script>
 </head>
 <body>
   <header class="barra" id="barra" hidden>
-    <a class="logo" href="#" id="logo"><span class="marchio" id="marchio"></span>Coincidenze</a>
+    <div class="sinistra-barra">
+      <button class="tasto-aiuto" id="tasto-aiuto" aria-label="Serve aiuto?" hidden></button>
+      <a class="logo" href="#" id="logo"><span class="marchio" id="marchio"></span>Coincidenze</a>
+    </div>
     <span id="barra-destra"></span>
   </header>
 
