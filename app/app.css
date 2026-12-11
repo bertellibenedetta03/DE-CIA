@@ -1004,3 +1004,103 @@ html.meno-movimento .binario .treno { left: calc(50% - 75px); animation: none; }
 /* Barra in alto: quando compare il titolo, il tasto indietro mostra solo la freccia (niente sovrapposizioni) */
 .tasto-indietro span { transition: opacity 0.2s; }
 .barra.titolo-fisso .tasto-indietro span { opacity: 0; width: 0; }
+
+/* ---------- Giro 7 ---------- */
+/* Il tratteggio unisce anche il primo treno al cambio (la scheda del cambio non taglia più ciò che sporge) */
+.momento.cambio { overflow: visible; }
+
+/* Caricamento: treno lungo e sottile, l'omino lo rincorre con un movimento continuo (niente avanti e indietro) */
+.binario { height: 50px; overflow: hidden; }
+.binario .treno { width: 176px; height: 34px; bottom: 9px; align-items: flex-end; animation: corre3 2.2s linear infinite; }
+.binario .persona { width: 24px; height: 30px; animation: saltella2 0.2s ease-in-out infinite alternate; rotate: 10deg; }
+.binario .persona .braccio-a, .binario .persona .braccio-b, .binario .persona .gamba-a, .binario .persona .gamba-b { animation: passo2 0.2s ease-in-out infinite alternate; }
+.binario .persona .braccio-b, .binario .persona .gamba-b { animation-direction: alternate-reverse; }
+.binario .treno-c { width: 140px; height: 23px; margin-left: 12px; margin-bottom: 1px; }
+@keyframes corre3 { 0% { left: -180px; } 100% { left: 100%; } }
+html.meno-movimento .binario .treno { left: calc(50% - 88px); animation: none; }
+
+/* Se perdi la coincidenza: una zona a parte (regione comune), da usare solo se serve */
+.piano-b { position: relative; margin: 28px 0 14px; padding: 16px 14px 12px; border-radius: 20px; background: var(--arancio-tenue); border: 1.5px dashed rgba(161, 92, 0, 0.35); }
+.piano-b.attivo { border-style: solid; border-color: var(--arancio); box-shadow: 0 0 0 4px rgba(199, 122, 10, 0.12); }
+.testa-pb { display: flex; gap: 12px; align-items: flex-start; margin: 0 2px 14px; }
+.testa-pb > svg { width: 22px; height: 22px; flex: none; padding: 7px; box-sizing: content-box; border-radius: 12px; background: #C77A0A; color: #fff; }
+.testa-pb h2 { margin: 0 0 2px; font-size: 18px; }
+.testa-pb p { margin: 0; font-size: 14px; line-height: 19px; color: var(--testo-2); }
+.piano-b .nota-pb { margin: 6px 4px 2px; font-size: 13px; line-height: 18px; color: var(--testo-3); }
+button.alt-card { display: block; padding: 14px 16px 12px; margin: 0 0 10px; }
+.alt-card .riga-orari { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; }
+.alt-card .t b { display: block; font-size: 26px; line-height: 30px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.alt-card .t span { font-size: 14px; color: var(--testo-2); }
+.alt-card .t.dx { text-align: right; }
+.alt-card .linea-a { display: grid; justify-items: center; gap: 3px; min-width: 0; }
+.alt-card .linea-a span { font-size: 12px; font-weight: 600; color: var(--testo-2); white-space: nowrap; }
+.alt-card .linea-a i { position: relative; width: 100%; height: 2px; background: repeating-linear-gradient(90deg, var(--testo-3) 0 5px, transparent 5px 9px); }
+.alt-card .linea-a i::before, .alt-card .linea-a i::after { content: ''; position: absolute; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--card); border: 2px solid var(--testo-3); box-sizing: border-box; }
+.alt-card .linea-a i::before { left: -2px; }
+.alt-card .linea-a i::after { right: -2px; background: var(--testo-3); }
+.alt-card .linea-a small { font-size: 12px; color: var(--testo-3); }
+.alt-card .info-a { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
+.alt-card .nome-a { font-size: 14px; font-weight: 600; color: var(--testo); }
+.alt-card .dopo-a { flex: none; font-size: 14px; font-weight: 700; color: var(--arancio); background: var(--arancio-tenue); border-radius: 999px; padding: 3px 10px; }
+.alt-card .vai-a { margin-top: 10px; }
+
+/* Foglio biglietteria: orari grandi e respirati */
+.foglio.sopra { z-index: 80; }
+.orari-b { text-align: left; border-radius: 16px; background: var(--sfondo); padding: 6px 16px; margin: 0 0 10px; }
+.orari-b .giorni-b { margin: 8px 0 4px; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; color: var(--testo-3); }
+.orari-b .fascia { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 0; border-top: 1px solid var(--linea); }
+.orari-b .giorni-b + .fascia { border-top: 0; }
+.orari-b .fascia span { font-size: 16px; color: var(--testo-2); }
+.orari-b .fascia b { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+
+/* Linea delle fermate: passate grigio chiaro, le altre normali; le stazioni con coincidenze risaltano */
+.scorri-f { max-height: 46vh; overflow-y: auto; margin: 12px 0; }
+.scorri-f .linea-f { margin: 0; max-height: none; overflow: visible; }
+.linea-f { max-height: none; }
+.linea-f li { min-height: 38px; padding: 4px 0; }
+.linea-f li.fatta .nome-f, .linea-f li.fatta .ora-f { color: var(--testo-3); opacity: 0.75; }
+.linea-f li.fatta .pallino { border-color: var(--linea); background: var(--linea); }
+.linea-f li.dafare .nome-f { color: var(--testo); }
+.linea-f li.dafare .pallino { border-color: var(--testo-3); width: 11px; height: 11px; margin-left: 5px; border-width: 2.5px; }
+.linea-f li.mia.dafare .pallino { border-color: var(--blu); }
+.linea-f li.qui .pallino { border-color: var(--blu); background: var(--blu); }
+.linea-f .nome-f { display: grid; justify-items: start; gap: 4px; }
+.linea-f .sotto-f { display: flex; flex-wrap: wrap; gap: 4px; }
+.linea-f li.nodo .nome-f > span:first-child { font-weight: 600; }
+.linea-f li.nodo .pallino { width: 15px; height: 15px; margin-left: 3px; border-width: 3px; border-color: var(--blu); }
+.linea-f li.forte { margin: 4px -10px; padding: 10px 10px; border-radius: 14px; background: var(--blu-tenue); grid-template-columns: 22px 1fr auto; }
+.linea-f li.forte::before { left: 19px; }
+.linea-f li.forte .nome-f > span:first-child { font-size: 18px; font-weight: 700; color: var(--blu); }
+.linea-f li.forte .pallino { width: 19px; height: 19px; margin-left: 1px; background: var(--blu); border-color: var(--card); box-shadow: 0 0 0 2px var(--blu); }
+.linea-f .tag-f.pieno { background: var(--blu); color: #fff; }
+.linea-f li.fatta .tag-f { opacity: 0.7; }
+
+/* ---------- Animazioni leggere ("smart animate") ---------- */
+@keyframes su { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes pop { 0% { transform: scale(0.6); opacity: 0; } 70% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
+/* le schede entrano una dopo l'altra quando apri una pagina */
+.pagina .momenti > *, .pagina .card, .pagina .piano-b, .pagina .azioni-viaggio, .pagina .alt-card, .pagina .card-viaggio { animation: su 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.pagina .momenti > :nth-child(2) { animation-delay: 0.05s; } .pagina .momenti > :nth-child(3) { animation-delay: 0.1s; } .pagina .momenti > :nth-child(4) { animation-delay: 0.15s; }
+.pagina .alt-card { animation-delay: calc(0.2s + var(--i, 0) * 0.06s); }
+/* il contenuto dei fogli arriva con un piccolo scarto */
+.foglio .card > * { animation: su 0.36s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.foglio .card > :nth-child(2) { animation-delay: 0.03s; } .foglio .card > :nth-child(3) { animation-delay: 0.06s; } .foglio .card > :nth-child(4) { animation-delay: 0.09s; } .foglio .card > :nth-child(n+5) { animation-delay: 0.12s; }
+.linea-f li { animation: su 0.3s ease both; animation-delay: calc(min(var(--i, 0), 14) * 0.02s); }
+.orari-b .fascia { animation: su 0.35s ease both; animation-delay: calc(0.12s + var(--i, 0) * 0.07s); }
+/* esiti e segni di spunta che "scattano" */
+.esito-grande svg { animation: pop 0.4s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+.segmenti button { transition: background 0.22s ease, box-shadow 0.22s ease, color 0.22s ease; }
+.btn { transition: transform 0.14s ease, background 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease; }
+.btn:active:not([disabled]) { transform: scale(0.97); }
+.momento.cambio .grande { animation: pop 0.45s cubic-bezier(0.3, 1.4, 0.5, 1) both; animation-delay: 0.12s; }
+.pillola, .tag-f, .dopo-a { animation: pop 0.35s ease both; }
+html.meno-movimento *, html.meno-movimento *::before, html.meno-movimento *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; }
+@media (prefers-reduced-motion: reduce) { .pagina *, .foglio .card > *, .linea-f li { animation: none !important; } }
+.linea-f li.fatta.nodo .pallino, .linea-f li.fatta.forte .pallino { border-color: var(--testo-3); background: var(--card); box-shadow: none; opacity: 0.6; }
+.coinc-ct .dove-c { display: grid; gap: 3px; }
+.coinc-ct .margine-c { justify-self: start; font-size: 13px; font-weight: 600; color: var(--testo-2); background: var(--sfondo); border-radius: 999px; padding: 2px 9px; margin-top: 3px; }
+.coinc-ct .margine-c.giallo { color: var(--arancio); background: var(--arancio-tenue); }
+.coinc-ct .margine-c.rosso { color: var(--rosso-testo); background: var(--rosso-tenue); }
+.binario .persona { width: 21px; height: 26px; }
+.binario .treno-c { margin-left: 8px; }
+.binario .treno { width: 169px; }

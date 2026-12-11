@@ -176,3 +176,12 @@ Costo: 0 € per voi. Il viaggiatore paga l'SMS come un messaggio normale (spess
 5. **Fermate**: toccando il primo o il secondo treno si vedono tutte le fermate: quelle già fatte in grigio, quelle da fare in blu, e dove si trova il treno adesso. Se il treno vero non è in viaggio, l'app mostra una posizione di prova (ore 7.04, si cambia in `app/dati.js`, voce `ore_prova`).
 6. **Treni alternativi**: toccando un'alternativa l'app chiede "Che biglietto hai?" (di carta o digitale) e risponde: segno verde se vale lo stesso biglietto, oppure "Ti serve un biglietto nuovo" con i bottoni **Compralo online** e **In biglietteria**.
 7. **Biglietteria di Monselice**: orari dal sito RFI (tutti i giorni 5.45–12.45 e 13.20–20.20), indicativi e da confermare. Il testo è in `app/dati.js`, voce `biglietterie`.
+
+### G7. Settimo giro (11 dicembre 2026)
+
+1. **Viaggio**: il tratteggio unisce tutto, dal primo treno al cambio, fino al secondo treno.
+2. **Caricamento**: treno lungo e sottile; l'omino lo rincorre con un movimento continuo.
+3. **Se perdi la coincidenza**: è una zona a parte, con lo sfondo arancione chiaro e il bordo tratteggiato. Diventa più evidente quando con il ritardo il cambio salta. Ogni alternativa mostra in grande l'ora di partenza da Monselice e l'ora di arrivo a Ferrara, con in mezzo "Diretto" o "Cambio a Rovigo", e a destra quanti minuti dopo arrivi.
+4. **In biglietteria**: si apre un foglio dal basso con indirizzo e orari (mattina 5.45–12.45, pomeriggio 13.20–20.20, indicativi).
+5. **Animazioni**: le schede entrano una dopo l'altra, i fogli e i segni di spunta compaiono in modo morbido. Se in Accessibilità è attivo "Riduci le animazioni", si fermano.
+6. **Fermate**: quelle passate sono in grigio chiaro, le altre normali. Nel capotreno la corsa usa la stessa linea: le stazioni con coincidenze hanno il pallino più grande e la pillola sotto il nome; Monselice è evidenziata.

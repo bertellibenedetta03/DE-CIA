@@ -81,6 +81,11 @@
     // Dove comprare un biglietto nuovo, se quello vecchio non vale più.
     biglietterie: {
       stazione: 'Biglietteria della stazione di Monselice, aperta tutti i giorni dalle 5.45 alle 12.45 e dalle 13.20 alle 20.20 (orari indicativi dal sito RFI, da confermare).',
+      // Per il foglio "In biglietteria": orari ben leggibili (indicativi, dal sito RFI, da confermare)
+      nome: 'Biglietteria di Monselice',
+      indirizzo: 'Via Trento e Trieste 60, Monselice',
+      giorni: 'Tutti i giorni',
+      fasce: [['Mattina', '5.45', '12.45'], ['Pomeriggio', '13.20', '20.20']],
       online: 'https://www.trenitalia.com/',
     },
 
@@ -114,12 +119,18 @@
         titolo: 'Prossimo treno diretto',
         dettaglio: `Regionale Veloce 3965 per Bologna, parte da Monselice alle ${nuovoOrario ? '8.29' : '8.27'}`,
         arrivo: '09:03',
+        partenza: nuovoOrario ? '08:29' : '08:27',
+        treni: 'Regionale Veloce 3965',
+        cambio: null, // diretto
         nota: '47 minuti dopo il previsto.',
       },
       {
         titolo: 'Con cambio a Rovigo',
         dettaglio: 'Regionale 17017 da Monselice alle 8.09, a Rovigo alle 8.33; poi il Regionale Veloce 3965 alle 8.48',
         arrivo: '09:03',
+        partenza: '08:09',
+        treni: 'Regionale 17017 + Regionale Veloce 3965',
+        cambio: 'Rovigo', // arrivo 8.33, ripartenza 8.48
         nota: 'Stessa ora di arrivo: utile solo se vuoi muoverti subito.',
       },
     ],

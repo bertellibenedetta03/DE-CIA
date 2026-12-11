@@ -71,12 +71,15 @@
         <path class="gamba-b" d="M11.5 18 7.5 23 3.5 25.5"/>
       </g>
     </svg>
-    <svg class="treno-c" viewBox="0 0 64 30" aria-hidden="true">
-      <path d="M3 4h40c9 0 16 6 18 14v3a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" fill="#1A4FA3"/>
-      <rect x="6" y="8" width="8" height="6" rx="1.5" fill="#fff"/><rect x="17" y="8" width="8" height="6" rx="1.5" fill="#fff"/><rect x="28" y="8" width="8" height="6" rx="1.5" fill="#fff"/>
-      <path d="M42 8h3c4 0 8 3 10 7h-13z" fill="#fff"/>
-      <rect x="1" y="17" width="58" height="2" fill="#2E8BD6"/>
-      <circle cx="12" cy="25" r="3.5" fill="#1C2430"/><circle cx="22" cy="25" r="3.5" fill="#1C2430"/><circle cx="42" cy="25" r="3.5" fill="#1C2430"/><circle cx="52" cy="25" r="3.5" fill="#1C2430"/>
+    <svg class="treno-c" viewBox="0 0 132 22" aria-hidden="true">
+      <path d="M2 3h38v14H2a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" fill="#1A4FA3"/>
+      <path d="M43 3h38v14H43z" fill="#1A4FA3"/>
+      <path d="M84 3h30c8 0 14 6 16 12v1a1 1 0 0 1-1 1H84z" fill="#1A4FA3"/>
+      <g fill="#fff"><rect x="5" y="6" width="7" height="4" rx="1"/><rect x="15" y="6" width="7" height="4" rx="1"/><rect x="25" y="6" width="7" height="4" rx="1"/>
+      <rect x="47" y="6" width="7" height="4" rx="1"/><rect x="57" y="6" width="7" height="4" rx="1"/><rect x="67" y="6" width="7" height="4" rx="1"/>
+      <rect x="88" y="6" width="7" height="4" rx="1"/><rect x="98" y="6" width="7" height="4" rx="1"/><path d="M110 6h4c4 0 8 2 10 5h-14z"/></g>
+      <rect x="1" y="12" width="128" height="1.6" fill="#2E8BD6"/>
+      <g fill="#1C2430"><circle cx="9" cy="19" r="2.4"/><circle cx="33" cy="19" r="2.4"/><circle cx="50" cy="19" r="2.4"/><circle cx="74" cy="19" r="2.4"/><circle cx="91" cy="19" r="2.4"/><circle cx="118" cy="19" r="2.4"/></g>
     </svg>`;
 
   // ---------- Memoria del telefono (con riserva se è bloccata) ----------
@@ -995,9 +998,7 @@
         <button class="azione" id="vai-prove">${ico('documento')}<span>Prove di ritardo<small>${prove.length ? `${prove.length} salvate` : 'Nessun ritardo'}</small></span></button>
       </div>
 
-      <p class="etichetta-sezione">Se perdi la coincidenza</p>
       ${altCards(rf)}
-      <p class="piccolo" style="margin:0 4px 14px">${esc(D.nota_alternative || '')}</p>
       <button class="btn btn-distruttivo-tenue" id="rimuovi" style="margin-top:8px">${ico('cestino')}Rimuovi dai miei viaggi</button>`);
 
     schermo.querySelector('[data-torna]').addEventListener('click', () => vai('viaggi'));
@@ -1047,19 +1048,29 @@
       <div class="corpo">${corpo}</div></details>`;
   }
 
-  // Le alternative concrete, con quanto si arriva in ritardo a destinazione
+  // Le alternative concrete: orari allineati (parte → arriva), treni, quanto dopo arrivi
   function altCards(rf) {
     const previsto = minuti(D.viaggio.treni[1].arrivo);
-    return D.alternative.map((a, i) => {
+    const t2 = D.viaggio.treni[1];
+    const carte = D.alternative.map((a, i) => {
       const dopo = minuti(a.arrivo) - previsto;
-      const partenza = (a.dettaglio.match(/(\d{1,2}\.\d{2})/) || [])[1] || '';
-      return `<button class="alt-card" data-alt="${i}">
-          <div class="orari"><b>${esc(partenza)}</b> ${esc(D.viaggio.cambio)}</div>
-          <div class="arrivo-a"><b>${esc(ora(a.arrivo))}</b><span class="piccolo">${esc(D.viaggio.treni[1].a)}</span></div>
-          <div class="dett-a"><b style="color:var(--testo)">${esc(a.titolo)}</b><br>${esc(a.dettaglio)}<br>${dopo > 0 ? `Arrivi ${dopo} min dopo il previsto.` : ''}</div>
+      const durata = minuti(a.arrivo) - minuti(a.partenza);
+      return `<button class="alt-card" data-alt="${i}" style="--i:${i}">
+          <div class="riga-orari">
+            <div class="t"><b>${ora(a.partenza)}</b><span>${esc(D.viaggio.cambio)}</span></div>
+            <div class="linea-a"><span>${a.cambio ? `Cambio a ${esc(a.cambio)}` : 'Diretto'}</span><i></i><small>${durata} min</small></div>
+            <div class="t dx"><b>${ora(a.arrivo)}</b><span>${esc(t2.a)}</span></div>
+          </div>
+          <div class="info-a"><span class="nome-a">${esc(a.treni)}</span>${dopo > 0 ? `<span class="dopo-a">+${dopo} min</span>` : ''}</div>
           <div class="vai-a"><span>Cosa devo fare?</span>${ico('avanti')}</div>
         </button>`;
-    }).join('') + (rf.persa ? `<div class="esito rosso" style="margin:0 0 10px">${ico('attenzione')}<span>Con questo ritardo perdi il cambio: arrivi a ${esc(D.viaggio.treni[1].a)} alle ${esc(rf.arrivo)}, ${rf.min} min dopo.</span></div>` : '');
+    }).join('');
+    return `<section class="piano-b${rf.persa ? ' attivo' : ''}" aria-labelledby="pb-titolo">
+        <div class="testa-pb">${ico('percorso')}<div><h2 id="pb-titolo">Se perdi la coincidenza</h2>
+          <p>${rf.persa ? `Con questo ritardo perdi il cambio: arrivi a ${esc(t2.a)} alle ${esc(rf.arrivo)}, ${rf.min} min dopo.` : `Ti serve solo se il treno delle ${ora(t2.partenza)} parte senza di te.`}</p></div></div>
+        ${carte}
+        <p class="nota-pb">${esc(D.nota_alternative || '')}</p>
+      </section>`;
   }
 
   function richiestaHtml(mia, c, inRitardo) {
@@ -1128,45 +1139,74 @@
     const p = new Intl.DateTimeFormat('it-IT', { timeZone: 'Europe/Rome', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date());
     return minuti(p.replace(':', '.'));
   }
-  function apriFermate(numero) {
+  // Dove si trova un treno: fermate fatte, fermata/tratta attuale, fermate da fare
+  function statoCorsa(numero, rit) {
     const fermate = (D.percorsi && D.percorsi[numero]) || [];
-    if (!fermate.length) return;
-    const [t1, t2] = D.viaggio.treni;
-    const primo = numero === t1.numero;
-    const t = primo ? t1 : t2;
-    const rit = primo ? (stato.viaggio.ritardo_min || 0) : 0;
     const orari = fermate.map(([, o]) => minuti(o) + (minuti(o) > minuti(fermate[0][1]) ? rit : 0));
     const adesso = oraRoma();
-    const inCorsa = adesso >= orari[0] - 10 && adesso <= orari[orari.length - 1] + 5;
+    const inCorsa = fermate.length > 0 && adesso >= orari[0] - 10 && adesso <= orari[orari.length - 1] + 5;
     const quando = inCorsa ? adesso : minuti(D.ore_prova || '07:04');
-    // ultima fermata già passata
     let ultima = -1;
     orari.forEach((o, i) => { if (o <= quando) ultima = i; });
-    const sali = fermate.findIndex(([n]) => n === t.da);
-    const scendi = fermate.findIndex(([n]) => n === t.a);
     let dove;
     if (ultima < 0) dove = `Non è ancora partito. Parte da ${fermate[0][0]} alle ${ora(fermate[0][1])}.`;
     else if (ultima >= fermate.length - 1) dove = `È arrivato a ${fermate[fermate.length - 1][0]}.`;
     else if (orari[ultima] === quando) dove = `È fermo a ${fermate[ultima][0]}.`;
     else dove = `Tra ${fermate[ultima][0]} e ${fermate[ultima + 1][0]}.`;
-    const righe = fermate.map(([n, o], i) => {
-      const fatta = i <= ultima;
-      const cls = [fatta ? 'fatta' : 'dafare', i === ultima ? 'qui' : '', i >= sali && i <= scendi ? 'mia' : ''].join(' ');
-      const tag = i === sali ? '<span class="tag-f">Sali qui</span>' : i === scendi ? `<span class="tag-f">${primo ? 'Scendi e cambia' : 'Scendi qui'}</span>` : '';
-      const orario2 = rit && i > 0 ? `<s>${ora(o)}</s> <b class="tardi">${daMinuti(orari[i])}</b>` : `<b>${ora(o)}</b>`;
-      return `<li class="${cls}"><span class="pallino"></span><span class="nome-f">${esc(n)}${tag}</span><span class="ora-f">${orario2}</span></li>${i === ultima && i < fermate.length - 1 && orari[i] !== quando ? `<li class="treno-ora" aria-label="Il treno è qui">${ico('treno')}</li>` : ''}`;
-    }).join('');
+    return { fermate, orari, inCorsa, quando, ultima, dove, rit };
+  }
+  // extra(i) → { classe, sotto } : evidenze e pillole sotto il nome della stazione
+  function lineaFermateHtml(st, extra) {
+    const { fermate, orari, ultima, quando, rit } = st;
+    return `<ol class="linea-f">${fermate.map(([n, o], i) => {
+      const x = extra(i, n) || {};
+      const cls = [i <= ultima ? 'fatta' : 'dafare', i === ultima ? 'qui' : '', x.classe || ''].join(' ');
+      const orario2 = rit && i > 0 && i > ultima ? `<s>${ora(o)}</s> <b class="tardi">${daMinuti(orari[i])}</b>` : `<b>${ora(o)}</b>`;
+      return `<li class="${cls}" style="--i:${i}"><span class="pallino"></span><span class="nome-f"><span>${esc(n)}</span>${x.sotto ? `<span class="sotto-f">${x.sotto}</span>` : ''}</span><span class="ora-f">${orario2}</span></li>${i === ultima && i < fermate.length - 1 && orari[i] !== quando ? `<li class="treno-ora" aria-label="Il treno è qui">${ico('treno')}</li>` : ''}`;
+    }).join('')}</ol>`;
+  }
+  function apriFermate(numero) {
+    const [t1, t2] = D.viaggio.treni;
+    const primo = numero === t1.numero;
+    const t = primo ? t1 : t2;
+    const st = statoCorsa(numero, primo ? (stato.viaggio.ritardo_min || 0) : 0);
+    const { fermate } = st;
+    if (!fermate.length) return;
+    const sali = fermate.findIndex(([n]) => n === t.da);
+    const scendi = fermate.findIndex(([n]) => n === t.a);
+    const lista = lineaFermateHtml(st, (i) => ({
+      classe: i >= sali && i <= scendi ? 'mia' : '',
+      sotto: i === sali ? '<span class="tag-f">Sali qui</span>' : i === scendi ? `<span class="tag-f">${primo ? 'Scendi e cambia' : 'Scendi qui'}</span>` : '',
+    }));
     const { f, chiudi } = apriFoglio(`
         <h2 style="margin-bottom:2px">${primo ? 'Regionale' : 'Regionale Veloce'} ${esc(numero)}</h2>
         <p class="muto" style="margin:0 0 10px">${esc(fermate[0][0])} → ${esc(fermate[fermate.length - 1][0])}</p>
-        <div class="dove-ora">${ico('treno')}<span><b>Dove si trova adesso</b>${esc(dove)}</span></div>
-        ${inCorsa ? '' : `<p class="piccolo" style="margin:6px 0 0">Posizione di prova alle ${ora(D.ore_prova || '07:04')}: il treno vero adesso non è in viaggio.</p>`}
-        <ol class="linea-f">${righe}</ol>
+        <div class="dove-ora">${ico('treno')}<span><b>Dove si trova adesso</b>${esc(st.dove)}</span></div>
+        ${st.inCorsa ? '' : `<p class="piccolo" style="margin:6px 0 0">Posizione di prova alle ${ora(D.ore_prova || '07:04')}: il treno vero adesso non è in viaggio.</p>`}
+        <div class="scorri-f">${lista}</div>
         <p class="piccolo" style="text-align:left">Orario ufficiale Trenitalia (dati aperti GTFS), aggiornato al 20/11/2026</p>
         <button class="btn btn-terziario" data-chiudi>Chiudi</button>`);
     f.querySelector('[data-chiudi]').addEventListener('click', () => chiudi(false));
     const qui = f.querySelector('.treno-ora') || f.querySelector('li.qui');
     if (qui) setTimeout(() => qui.scrollIntoView({ block: 'center', behavior: 'smooth' }), 250);
+  }
+
+  // ---------- Biglietteria in stazione: orari ben leggibili ----------
+  function apriBiglietteria() {
+    const B = D.biglietterie;
+    const { f, chiudi } = apriFoglio(`
+        <div class="icona-foglio">${ico('casa')}</div>
+        <h2>${esc(B.nome)}</h2>
+        <p class="muto" style="margin-bottom:14px">${esc(B.indirizzo)}</p>
+        <div class="orari-b">
+          <p class="giorni-b">${esc(B.giorni)}</p>
+          ${B.fasce.map(([n, da, a], i) => `<div class="fascia" style="--i:${i}"><span>${esc(n)}</span><b>${esc(da)} – ${esc(a)}</b></div>`).join('')}
+        </div>
+        <p class="piccolo" style="text-align:left">Orari indicativi dal sito RFI: da confermare in stazione.</p>
+        <a class="btn btn-secondario" href="${esc(B.online)}" target="_blank" rel="noopener">${ico('telefono')}Oppure compralo online</a>
+        <button class="btn btn-terziario" data-chiudi>Chiudi</button>`);
+    f.classList.add('sopra');
+    f.querySelector('[data-chiudi]').addEventListener('click', () => chiudi(false));
   }
 
   // ---------- Alternativa scelta: il mio biglietto vale ancora? ----------
@@ -1194,7 +1234,7 @@
           <a class="btn btn-primario" href="${esc(D.biglietterie.online)}" target="_blank" rel="noopener">${ico('telefono')}Compralo online</a>
           <button class="btn btn-secondario" data-stazione>${ico('casa')}In biglietteria</button>
         </div>
-        <p class="piccolo" id="dove-stazione" hidden>${esc(D.biglietterie.stazione)}</p>`;
+`;
     function mostraEsito(tipo) {
       f.querySelectorAll('[data-tipo]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tipo === tipo)));
       if (tipo === 'carta') {
@@ -1207,7 +1247,7 @@
           : compra('Il biglietto digitale vale solo per i treni che hai scelto. Senza un ritardo del primo treno, per un altro treno serve un biglietto nuovo.');
       }
       const bS = esitoAlt.querySelector('[data-stazione]');
-      if (bS) bS.addEventListener('click', () => { esitoAlt.querySelector('#dove-stazione').hidden = false; });
+      if (bS) bS.addEventListener('click', apriBiglietteria);
       vibra(15);
     }
     f.querySelectorAll('[data-tipo]').forEach((b) => b.addEventListener('click', () => mostraEsito(b.dataset.tipo)));
@@ -1382,6 +1422,7 @@
     if (!stato) { schermo.innerHTML = ''; return; }
     const v = stato.viaggio;
     const rich = stato.richieste;
+    const stCt = statoCorsa(t1.numero, v.ritardo_min || 0);
     const arrivo = v.ritardo_min ? piuMinuti(t1.arrivo, v.ritardo_min) : ora(t1.arrivo);
     mostra(`
       <h1>Treno ${esc(n)}</h1>
@@ -1395,8 +1436,8 @@
             const margine = minuti(x.partenza) - minuti(arrivo);
             return `<li>
               <span class="ora-c">${esc(x.partenza)}</span>
-              <span class="dove-c"><b>${esc(x.verso)}</b><span>${esc(x.tipo)} ${esc(x.numero)}${x.binario ? ` · binario ${esc(x.binario)}` : ''}</span><span>${esc(x.fermate)}</span>
-                <span style="color:${margine < 0 ? 'var(--rosso-testo)' : margine < 5 ? 'var(--arancio)' : 'var(--testo-3)'}">${margine < 0 ? 'Già partito all\'arrivo' : `${margine} min dopo il tuo arrivo`}</span></span>
+              <span class="dove-c"><b>${esc(x.verso)}</b><span>${esc(x.tipo)} ${esc(x.numero)}${x.binario ? ` · binario ${esc(x.binario)}` : ''}</span>
+                <span class="margine-c ${margine < 0 ? 'rosso' : margine < 5 ? 'giallo' : ''}">${margine < 0 ? 'Già partito all\'arrivo' : `${margine} min dopo il tuo arrivo`}</span></span>
               <span class="conta-c">
                 <span class="conta ${k.tutte - k.assist ? '' : 'zero'}">${ico('passeggero')}${k.tutte - k.assist}</span>
                 <span class="conta assist ${k.assist ? '' : 'zero'}">${ico('assistenza')}${k.assist}</span>
@@ -1407,14 +1448,14 @@
       </div>
       <p class="etichetta-sezione">La tua corsa di oggi</p>
       <div class="card">
-        <ul class="fermate-ct">
-          ${D.corsa_capotreno.map(([nome, o, tipo]) => {
-            const ev = tipo === 'coincidenze';
-            const ritardata = ev && v.ritardo_min;
-            return `<li class="${ev ? 'evidenza' : tipo === 'nodo' ? 'nodo' : ''}"><span class="nome-f">${esc(nome)}${ev ? `<span class="tag-f">${COINC().length} coincidenze · ${rich.length} ${rich.length === 1 ? 'richiesta' : 'richieste'}</span>` : tipo === 'nodo' ? '<span class="tag-f">coincidenze</span>' : ''}</span>
-              <span class="ora-ct">${ritardata ? `<s style="opacity:.6;font-weight:400">${esc(o)}</s> ${esc(arrivo)}` : esc(o)}</span></li>`;
-          }).join('')}
-        </ul>
+        <div class="dove-ora" style="margin-bottom:6px">${ico('treno')}<span><b>Dove si trova adesso</b>${esc(stCt.dove)}</span></div>
+        ${stCt.inCorsa ? '' : `<p class="piccolo" style="margin:0 0 4px">Posizione di prova alle ${ora(D.ore_prova || '07:04')}.</p>`}
+        ${lineaFermateHtml(stCt, (i, nome) => {
+          const tipo = (D.corsa_capotreno.find(([n]) => n === nome) || [])[2];
+          if (tipo === 'coincidenze') return { classe: 'nodo forte', sotto: `<span class="tag-f pieno">${COINC().length} coincidenze · ${rich.length} ${rich.length === 1 ? 'richiesta' : 'richieste'}</span>` };
+          if (tipo === 'nodo') return { classe: 'nodo', sotto: '<span class="tag-f">coincidenze</span>' };
+          return {};
+        })}
         <p class="piccolo" style="margin:8px 0 0">In evidenza le stazioni dove i passeggeri possono cambiare treno. Orari: ${esc(D.fonte)}.</p>
       </div>
       <button class="btn btn-terziario" id="cambia-treno">${ico('treno')}Cambia treno</button>`);

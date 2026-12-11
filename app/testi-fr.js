@@ -543,6 +543,13 @@ window.TESTI = {
   "Ti spetta": "Remboursement dû",
   "Tutte": "Toutes",
   // Giro 6
+  "Diretto": "Direct",
+  "Biglietteria di Monselice": "Guichet de Monselice",
+  "Via Trento e Trieste 60, Monselice": "Via Trento e Trieste 60, Monselice",
+  "Mattina": "Matin",
+  "Pomeriggio": "Après-midi",
+  "Orari indicativi dal sito RFI: da confermare in stazione.": "Horaires indicatifs du site RFI : à confirmer en gare.",
+  "Oppure compralo online": "Ou achetez-le en ligne",
   "Il treno è qui": "Le train est ici",
   "Fermate": "Arrêts",
   "Si attiva se il treno è in ritardo.": "S'active si le train est en retard.",
@@ -678,6 +685,8 @@ window.TESTI = {
     [/^Il biglietto di carta vale fino alle (\S+), ma questo treno arriva alle (\S+)\.$/, "Le billet papier est valable jusqu'à $1, mais ce train arrive à $2."],
     [/^Hai perso il cambio per il ritardo del primo treno: puoi continuare con il treno delle (\S+)\. Mostra il biglietto al capotreno e spiegagli che hai perso la coincidenza\.$/, "Vous avez raté la correspondance à cause du retard du premier train : vous pouvez continuer avec le train de $1. Montrez votre billet au chef de bord et expliquez-lui que vous avez raté la correspondance."],
     [/^(Regionale(?: Veloce)?) (\d+)$/, "$1 $2"],
+    [/^Ti serve solo se il treno delle (\S+) parte senza di te\.$/, "Utile seulement si le train de $1 part sans vous."],
+    [/^Posizione di prova alle (\S+)\.$/, "Position d'essai à $1."],
   ];
   function tradurre(s) { const m = window.MODELLI.find(([re]) => re.test(s)); if (T(s) !== s) return T(s); if (!m) return s; return s.replace(m[0], (...x) => (typeof m[1] === 'function' ? m[1](...x.slice(1, -2)) : m[1].replace(/\$(\d)/g, (_, k) => x[k]))); }
 })();
