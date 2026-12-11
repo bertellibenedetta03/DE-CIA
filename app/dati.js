@@ -42,13 +42,66 @@
           binario_partenza: '1', // DA VERIFICARE: dalla nostra ricerca
           a: 'Ferrara',
           arrivo: '08:16',
-          fermate: 'Rovigo 7.58',
+          fermate: 'Rovigo 7.41',
+          capolinea: 'Bologna Centrale',
           giorni: 'Tutti i giorni',
         },
       ],
       cambio: 'Monselice',
       cambio_min: nuovoOrario ? 8 : 9,
     },
+
+    // Il biglietto del viaggio di prova. PREZZO DI ESEMPIO: da controllare su
+    // trenitalia.com (Bevilacqua → Ferrara, regionale, 2ª classe) prima del test.
+    biglietto_viaggio: {
+      prezzo: 6.9, // DA VERIFICARE
+      classe: '2ª classe',
+      tipo: 'Regionale, corsa semplice',
+      ore_validita: 4, // biglietto di carta: 4 ore dalla convalida
+    },
+
+    // Tutte le fermate dei due treni del viaggio (orari veri, stessa fonte GTFS).
+    // Servono quando il passeggero tocca il treno per vedere dove si trova.
+    // Se il viaggio di prova non è in corsa adesso, l'app mostra la posizione alle ore_prova.
+    ore_prova: '07:04',
+    percorsi: {
+      16955: [
+        ['Mantova', '05:37'], ['Mantova Frassine', '05:44'], ['Gazzo di Bigarello', '05:51'], ["Castel d'Ario", '05:59'],
+        ['Bonferraro', '06:05'], ['Nogara', '06:14'], ['Sanguinetto', '06:22'], ['Cerea', '06:27'], ['Legnago', '06:34'],
+        ['Boschi Sant\'Anna', '06:40'], ['Bevilacqua', '06:44'], ['Montagnana', '06:50'], ['Saletto', '07:01'],
+        ['Ospedaletto Euganeo', '07:07'], ['Este', '07:13'], ['Monselice', '07:21'], ['Padova', '07:49'],
+        ['Busa di Vigonza', '07:58'], ['Vigonza-Pianiga', '08:03'], ['Dolo', '08:08'], ['Mira Mirano', '08:14'], ['Venezia Mestre', '08:22'],
+      ],
+      3963: [
+        ['Venezia Santa Lucia', '06:40'], ['Venezia Mestre', '06:53'], ['Padova', '07:09'], ['Terme Euganee-Abano-Montegrotto', '07:19'],
+        ['Monselice', nuovoOrario ? '07:29' : '07:30'], ['Rovigo', '07:58'], ['Ferrara', '08:16'], ['San Pietro in Casale', '08:31'], ['Bologna Centrale', '08:55'],
+      ],
+    },
+
+    // Dove comprare un biglietto nuovo, se quello vecchio non vale più.
+    biglietterie: {
+      stazione: 'Biglietteria della stazione di Monselice, aperta tutti i giorni dalle 5.45 alle 12.45 e dalle 13.20 alle 20.20 (orari indicativi dal sito RFI, da confermare).',
+      // Per il foglio "In biglietteria": orari ben leggibili (indicativi, dal sito RFI, da confermare)
+      nome: 'Biglietteria di Monselice',
+      indirizzo: 'Via Trento e Trieste 60, Monselice',
+      giorni: 'Tutti i giorni',
+      fasce: [['Mattina', '5.45', '12.45'], ['Pomeriggio', '13.20', '20.20']],
+      online: 'https://www.trenitalia.com/',
+    },
+
+    // Per il capotreno: tutta la corsa del 16955 e le coincidenze possibili a Monselice.
+    // Orari veri (stessa fonte GTFS). I binari delle altre coincidenze sono da verificare.
+    corsa_capotreno: [
+      ['Mantova', '5.37', 'nodo'], ['Legnago', '6.33', 'nodo'], ['Bevilacqua', '6.44'], ['Montagnana', '6.50'],
+      ['Saletto', '7.01'], ['Ospedaletto Euganeo', '7.07'], ['Este', '7.13'], ['Monselice', '7.21', 'coincidenze'],
+      ['Padova', '7.40', 'nodo'], ['Mira Mirano', '8.13'], ['Venezia Mestre', '8.22', 'nodo'],
+    ],
+    coincidenze_monselice: [
+      { numero: '3963', tipo: 'Regionale Veloce', partenza: nuovoOrario ? '7.29' : '7.30', verso: 'Bologna Centrale', fermate: 'Rovigo 7.41 · Ferrara 8.16 · Bologna 8.55', binario: '1' },
+      { numero: '3960', tipo: 'Regionale Veloce', partenza: '7.28', verso: 'Venezia Santa Lucia', fermate: 'Padova 7.51 · Venezia Mestre 8.07', binario: null },
+      { numero: '17076', tipo: 'Regionale', partenza: '7.50', verso: 'Venezia Santa Lucia', fermate: 'Battaglia Terme 7.54 · Abano Terme 8.10', binario: null },
+      { numero: '17017', tipo: 'Regionale', partenza: '8.09', verso: 'Rovigo', fermate: 'Sant\'Elena-Este 8.15 · Stanghella 8.21 · Rovigo 8.33', binario: null },
+    ],
 
     // Il disegno del treno e la carrozza giusta per scendere vicino alle scale.
     // DA VERIFICARE a Monselice (settimana 2, Stefano): quante carrozze ha il treno,
@@ -66,16 +119,60 @@
         titolo: 'Prossimo treno diretto',
         dettaglio: `Regionale Veloce 3965 per Bologna, parte da Monselice alle ${nuovoOrario ? '8.29' : '8.27'}`,
         arrivo: '09:03',
+        partenza: nuovoOrario ? '08:29' : '08:27',
+        treni: 'Regionale Veloce 3965',
+        cambio: null, // diretto
         nota: '47 minuti dopo il previsto.',
       },
       {
         titolo: 'Con cambio a Rovigo',
         dettaglio: 'Regionale 17017 da Monselice alle 8.09, a Rovigo alle 8.33; poi il Regionale Veloce 3965 alle 8.48',
         arrivo: '09:03',
+        partenza: '08:09',
+        treni: 'Regionale 17017 + Regionale Veloce 3965',
+        cambio: 'Rovigo', // arrivo 8.33, ripartenza 8.48
         nota: 'Stessa ora di arrivo: utile solo se vuoi muoverti subito.',
       },
     ],
     nota_alternative: 'Nei dati Trenitalia non ci sono bus da Monselice a Ferrara. Un bus di un\'altra azienda è ancora da cercare.',
+
+    // SMS quando non c'è internet. Il numero di telefono NON va scritto qui:
+    // si mette su Vercel nella variabile SMS_NUMERO (vedi app/GUIDA_APP.md, parte E).
+    // Il viaggiatore scrive solo i due numeri di treno; il resto del testo è già pronto.
+    sms: {
+      treno_proposto: '16955',
+      coincidenza_proposta: '3963',
+      testo: (treno, coincidenza, codice) =>
+        `DE CIA coincidenza. Sono sul treno ${treno} e devo prendere la coincidenza con il treno ${coincidenza}. Potete chiedere al capotreno di avvisare la stazione? Codice ${codice}`,
+      // Lo stesso SMS per chi usa l'app in inglese (il capotreno vedrà "Traduci")
+      testo_en: (treno, coincidenza, codice) =>
+        `DE CIA connection. I'm on train ${treno} and I need to catch the connection with train ${coincidenza}. Can you ask the conductor to alert the station? Code ${codice}`,
+      testo_fr: (treno, coincidenza, codice) =>
+        `DE CIA correspondance. Je suis dans le train ${treno} et je dois prendre la correspondance avec le train ${coincidenza}. Pouvez-vous demander au chef de bord de prévenir la gare ? Code ${codice}`,
+      testo_de: (treno, coincidenza, codice) =>
+        `DE CIA Anschluss. Ich bin im Zug ${treno} und muss den Anschluss an den Zug ${coincidenza} erreichen. Können Sie den Zugbegleiter bitten, den Bahnhof zu informieren? Code ${codice}`,
+      testo_es: (treno, coincidenza, codice) =>
+        `DE CIA enlace. Estoy en el tren ${treno} y tengo que coger el enlace con el tren ${coincidenza}. ¿Pueden pedir al revisor que avise a la estación? Código ${codice}`,
+    },
+
+    // Il biglietto e il rimborso. Regole lette sul sito Trenitalia il 5/12/2026:
+    // vanno ricontrollate prima di mostrarle a utenti veri.
+    biglietto: {
+      controllato_il: '5 dicembre 2026',
+      validita: [
+        'Biglietto regionale di carta: va convalidato in stazione prima di salire (si può fare fino alle 23.59 del giorno scritto sul biglietto). Da quel momento hai 4 ore per finire il viaggio, salvo regole diverse di alcune Regioni.',
+        'Se le 4 ore scadono mentre sei in viaggio, puoi arrivare alla tua destinazione senza fermarti a metà strada.',
+        'Biglietto regionale comprato sull\'app o sul sito Trenitalia: non va convalidato. Si attiva da solo alla partenza del treno scelto e vale per quel treno o quei treni; se il treno ritarda puoi comunque arrivare a destinazione.',
+        'Se perdi la coincidenza a Monselice: con il biglietto di carta il treno successivo per Ferrara rientra di solito nelle 4 ore. Con il biglietto digitale, che vale per i treni scelti, chiedi conferma al capotreno prima di salire.',
+      ],
+      rimborso: [
+        'Treni regionali, ritardo tra la partenza e la destinazione scritte sul biglietto: 25% del prezzo con un ritardo da 60 a 119 minuti (solo per biglietti da almeno 16 €), 50% con un ritardo di 120 minuti o più (biglietti da almeno 8 €).',
+        'Si chiede entro 1 anno dal ritardo, con il modulo sul sito Trenitalia o per posta, allegando il biglietto. Con il biglietto digitale regionale, quando spetta, arriva da solo sulla carta usata per pagare.',
+        'Guarda il prezzo scritto sul tuo biglietto: sotto gli 8 € di solito non spetta nulla. La prova del ritardo resta utile per un reclamo e per gli abbonati, che hanno regole decise dalla Regione.',
+      ],
+      avvertenza: 'Regole riassunte da noi dal sito Trenitalia: vanno sempre confermate su trenitalia.com o in biglietteria prima di chiedere un rimborso.',
+      link: 'https://www.trenitalia.com/it/informazioni/indennizzo-per-ritardodeltreno.html',
+    },
 
     // Agenda inventata del capotreno di prova (settimana 2: Benedetta la riscrive).
     capotreno: {
