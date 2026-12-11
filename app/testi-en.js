@@ -630,7 +630,7 @@ window.TESTI = {
   "Ti serve un biglietto nuovo": "You need a new ticket",
   "Compralo online": "Buy it online",
   "In biglietteria": "At the ticket office",
-  "Biglietteria o macchinetta self-service nella stazione di Monselice (orari della biglietteria da verificare).": "Ticket office or self-service machine at Monselice station (ticket office hours to be checked).",
+  "Biglietteria della stazione di Monselice, aperta tutti i giorni dalle 5.45 alle 12.45 e dalle 13.20 alle 20.20 (orari indicativi dal sito RFI, da confermare).": "Monselice station ticket office, open every day from 5.45 to 12.45 and from 13.20 to 20.20 (approximate hours from the RFI website, to be confirmed).",
   "Il biglietto digitale vale solo per i treni che hai scelto. Senza un ritardo del primo treno, per un altro treno serve un biglietto nuovo.": "A digital ticket is only valid for the trains you chose. If the first train wasn't late, another train needs a new ticket.",
   "Sali qui": "Board here",
   "Scendi e cambia": "Get off and change",

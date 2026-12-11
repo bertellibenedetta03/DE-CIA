@@ -558,7 +558,7 @@ window.TESTI = {
   "Ti serve un biglietto nuovo": "Il vous faut un nouveau billet",
   "Compralo online": "L'acheter en ligne",
   "In biglietteria": "Au guichet",
-  "Biglietteria o macchinetta self-service nella stazione di Monselice (orari della biglietteria da verificare).": "Guichet ou distributeur automatique en gare de Monselice (horaires du guichet à vérifier).",
+  "Biglietteria della stazione di Monselice, aperta tutti i giorni dalle 5.45 alle 12.45 e dalle 13.20 alle 20.20 (orari indicativi dal sito RFI, da confermare).": "Guichet de la gare de Monselice, ouvert tous les jours de 5 h 45 à 12 h 45 et de 13 h 20 à 20 h 20 (horaires indicatifs du site RFI, à confirmer).",
   "Il biglietto digitale vale solo per i treni che hai scelto. Senza un ritardo del primo treno, per un altro treno serve un biglietto nuovo.": "Le billet numérique n'est valable que pour les trains choisis. Sans retard du premier train, un autre train demande un nouveau billet.",
   "Sali qui": "Montez ici",
   "Scendi e cambia": "Descendez et changez",

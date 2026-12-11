@@ -80,7 +80,7 @@
 
     // Dove comprare un biglietto nuovo, se quello vecchio non vale più.
     biglietterie: {
-      stazione: 'Biglietteria o macchinetta self-service nella stazione di Monselice (orari della biglietteria da verificare).',
+      stazione: 'Biglietteria della stazione di Monselice, aperta tutti i giorni dalle 5.45 alle 12.45 e dalle 13.20 alle 20.20 (orari indicativi dal sito RFI, da confermare).',
       online: 'https://www.trenitalia.com/',
     },
 

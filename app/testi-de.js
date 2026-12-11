@@ -558,7 +558,7 @@ window.TESTI = {
   "Ti serve un biglietto nuovo": "Du brauchst ein neues Ticket",
   "Compralo online": "Online kaufen",
   "In biglietteria": "Am Schalter",
-  "Biglietteria o macchinetta self-service nella stazione di Monselice (orari della biglietteria da verificare).": "Schalter oder Fahrkartenautomat im Bahnhof Monselice (Öffnungszeiten des Schalters zu prüfen).",
+  "Biglietteria della stazione di Monselice, aperta tutti i giorni dalle 5.45 alle 12.45 e dalle 13.20 alle 20.20 (orari indicativi dal sito RFI, da confermare).": "Fahrkartenschalter im Bahnhof Monselice, täglich geöffnet von 5.45 bis 12.45 und von 13.20 bis 20.20 Uhr (ungefähre Zeiten laut RFI-Website, noch zu bestätigen).",
   "Il biglietto digitale vale solo per i treni che hai scelto. Senza un ritardo del primo treno, per un altro treno serve un biglietto nuovo.": "Ein digitales Ticket gilt nur für die gewählten Züge. Ohne Verspätung des ersten Zuges brauchst du für einen anderen Zug ein neues Ticket.",
   "Sali qui": "Hier einsteigen",
   "Scendi e cambia": "Aussteigen und umsteigen",

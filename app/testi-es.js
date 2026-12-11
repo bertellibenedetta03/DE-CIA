@@ -558,7 +558,7 @@ window.TESTI = {
   "Ti serve un biglietto nuovo": "Necesitas un billete nuevo",
   "Compralo online": "Cómpralo online",
   "In biglietteria": "En taquilla",
-  "Biglietteria o macchinetta self-service nella stazione di Monselice (orari della biglietteria da verificare).": "Taquilla o máquina de autoservicio en la estación de Monselice (horario de la taquilla por comprobar).",
+  "Biglietteria della stazione di Monselice, aperta tutti i giorni dalle 5.45 alle 12.45 e dalle 13.20 alle 20.20 (orari indicativi dal sito RFI, da confermare).": "Taquilla de la estación de Monselice, abierta todos los días de 5.45 a 12.45 y de 13.20 a 20.20 (horario orientativo de la web de RFI, por confirmar).",
   "Il biglietto digitale vale solo per i treni che hai scelto. Senza un ritardo del primo treno, per un altro treno serve un biglietto nuovo.": "El billete digital solo vale para los trenes que elegiste. Sin un retraso del primer tren, para otro tren hace falta un billete nuevo.",
   "Sali qui": "Sube aquí",
   "Scendi e cambia": "Baja y cambia",

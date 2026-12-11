@@ -175,4 +175,4 @@ Costo: 0 € per voi. Il viaggiatore paga l'SMS come un messaggio normale (spess
 4. **Prove di ritardo**: un solo bottone, sotto il biglietto. Si apre un foglio con le prove.
 5. **Fermate**: toccando il primo o il secondo treno si vedono tutte le fermate: quelle già fatte in grigio, quelle da fare in blu, e dove si trova il treno adesso. Se il treno vero non è in viaggio, l'app mostra una posizione di prova (ore 7.04, si cambia in `app/dati.js`, voce `ore_prova`).
 6. **Treni alternativi**: toccando un'alternativa l'app chiede "Che biglietto hai?" (di carta o digitale) e risponde: segno verde se vale lo stesso biglietto, oppure "Ti serve un biglietto nuovo" con i bottoni **Compralo online** e **In biglietteria**.
-7. **Da verificare**: se a Monselice c'è la biglietteria e con che orari (testo in `app/dati.js`, voce `biglietterie`).
+7. **Biglietteria di Monselice**: orari dal sito RFI (tutti i giorni 5.45–12.45 e 13.20–20.20), indicativi e da confermare. Il testo è in `app/dati.js`, voce `biglietterie`.
