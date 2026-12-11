@@ -22,7 +22,7 @@
   const MODELLI = window.MODELLI || [];
 
   // Nomi propri e testi che restano uguali
-  const ST = "(?:Bevilacqua|Monselice|Ferrara|Rovigo|Mantova|Legnago|Montagnana|Saletto|Ospedaletto Euganeo|Este|Padova|Mira Mirano|Venezia Mestre|Venezia Santa Lucia|Venezia|Bologna|Bologna Centrale|Battaglia Terme|Abano Terme|Sant'Elena-Este|Stanghella)";
+  const ST = "(?:Bevilacqua|Monselice|Ferrara|Rovigo|Mantova|Legnago|Montagnana|Saletto|Ospedaletto Euganeo|Este|Padova|Mira Mirano|Venezia Mestre|Venezia Santa Lucia|Venezia|Bologna|Bologna Centrale|Battaglia Terme|Abano Terme|Sant'Elena-Este|Stanghella|Mantova Frassine|Gazzo di Bigarello|Castel d'Ario|Bonferraro|Nogara|Sanguinetto|Cerea|Boschi Sant'Anna|Busa di Vigonza|Vigonza-Pianiga|Dolo|Terme Euganee-Abano-Montegrotto|San Pietro in Casale)";
   const STAZIONI = new RegExp(`^${ST}(?: \\d{1,2}\\.\\d{2})?(?: (?:·|→) ${ST}(?: \\d{1,2}\\.\\d{2})?)*$`);
   const UGUALI = /^(Coincidenze|DE CIA|Bevilacqua|Monselice|Ferrara|Rovigo|Mantova|Venezia Mestre|Bologna|Account|Home|CID|SMS|Italiano|English|Français|Deutsch|Español|OK|[\d\s.:,+→·–\-—…()/%€]+|[A-Z0-9]{4,14}|[+\-]?\d+ min|[^\s@]+@[^\s@]+)$/;
 

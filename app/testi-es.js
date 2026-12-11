@@ -542,6 +542,27 @@ window.TESTI = {
   "Ti aspetta": "Te espera",
   "Ti spetta": "Reembolso correspondiente",
   "Tutte": "Todas",
+  // Giro 6
+  "Il treno è qui": "El tren está aquí",
+  "Fermate": "Paradas",
+  "Si attiva se il treno è in ritardo.": "Se activa si el tren va con retraso.",
+  "Manda anche un SMS": "Enviar también un SMS",
+  "Qui non c'è internet: la richiesta parte da sola quando torna il segnale. Se è urgente, manda un SMS.": "Aquí no hay internet: la solicitud sale sola cuando vuelve la señal. Si es urgente, envía un SMS.",
+  "Manda un SMS": "Enviar un SMS",
+  "Cosa devo fare?": "¿Qué tengo que hacer?",
+  "Dove si trova adesso": "Dónde está ahora",
+  "Che biglietto hai?": "¿Qué billete tienes?",
+  "Di carta": "De papel",
+  "Digitale (app o sito)": "Digital (app o web)",
+  "Puoi prendere questo treno con lo stesso biglietto": "Puedes coger este tren con el mismo billete",
+  "Ti serve un biglietto nuovo": "Necesitas un billete nuevo",
+  "Compralo online": "Cómpralo online",
+  "In biglietteria": "En taquilla",
+  "Biglietteria o macchinetta self-service nella stazione di Monselice (orari della biglietteria da verificare).": "Taquilla o máquina de autoservicio en la estación de Monselice (horario de la taquilla por comprobar).",
+  "Il biglietto digitale vale solo per i treni che hai scelto. Senza un ritardo del primo treno, per un altro treno serve un biglietto nuovo.": "El billete digital solo vale para los trenes que elegiste. Sin un retraso del primer tren, para otro tren hace falta un billete nuevo.",
+  "Sali qui": "Sube aquí",
+  "Scendi e cambia": "Baja y cambia",
+  "Scendi qui": "Baja aquí",
 };
 
 // Frasi con numeri, orari o nomi dentro. $1, $2… = le parti tra parentesi.
@@ -648,6 +669,15 @@ window.TESTI = {
     [/^Numero che riceve gli SMS: (.+)\.$/, (n) => `Número que recibe los SMS: ${n === 'non ancora impostato (vedi la guida, parte E)' ? 'aún no configurado (mira la guía, parte E)' : n}.`],
     [/^Treno (\S+) a (\S+): previsto (\S+), reale (\S+)$/, "Tren $1 en $2: previsto $3, real $4"],
     [/^Coincidenza persa: a (\S+) alle (\S+) invece che alle (\S+)$/, "Transbordo perdido: en $1 a las $2 en lugar de las $3"],
+    [/^Non è ancora partito\. Parte da (.+) alle (\S+)\.$/, "Aún no ha salido. Sale de $1 a las $2."],
+    [/^È arrivato a (.+)\.$/, "Ha llegado a $1."],
+    [/^È fermo a (.+)\.$/, "Está parado en $1."],
+    [/^Tra (.+) e (.+)\.$/, "Entre $1 y $2."],
+    [/^Posizione di prova alle (\S+): il treno vero adesso non è in viaggio\.$/, "Posición de prueba a las $1: el tren real no está circulando ahora."],
+    [/^Il biglietto di carta vale 4 ore dalla convalida, fino alle (\S+)\. Questo treno arriva alle (\S+)\.$/, "El billete de papel vale 4 horas desde la validación, hasta las $1. Este tren llega a las $2."],
+    [/^Il biglietto di carta vale fino alle (\S+), ma questo treno arriva alle (\S+)\.$/, "El billete de papel vale hasta las $1, pero este tren llega a las $2."],
+    [/^Hai perso il cambio per il ritardo del primo treno: puoi continuare con il treno delle (\S+)\. Mostra il biglietto al capotreno e spiegagli che hai perso la coincidenza\.$/, "Has perdido el transbordo por el retraso del primer tren: puedes seguir con el tren de las $1. Enseña el billete al revisor y explícale que has perdido la conexión."],
+    [/^(Regionale(?: Veloce)?) (\d+)$/, "$1 $2"],
   ];
   function tradurre(s) { const m = window.MODELLI.find(([re]) => re.test(s)); if (T(s) !== s) return T(s); if (!m) return s; return s.replace(m[0], (...x) => (typeof m[1] === 'function' ? m[1](...x.slice(1, -2)) : m[1].replace(/\$(\d)/g, (_, k) => x[k]))); }
 })();

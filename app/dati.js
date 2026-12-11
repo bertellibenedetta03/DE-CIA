@@ -60,6 +60,30 @@
       ore_validita: 4, // biglietto di carta: 4 ore dalla convalida
     },
 
+    // Tutte le fermate dei due treni del viaggio (orari veri, stessa fonte GTFS).
+    // Servono quando il passeggero tocca il treno per vedere dove si trova.
+    // Se il viaggio di prova non è in corsa adesso, l'app mostra la posizione alle ore_prova.
+    ore_prova: '07:04',
+    percorsi: {
+      16955: [
+        ['Mantova', '05:37'], ['Mantova Frassine', '05:44'], ['Gazzo di Bigarello', '05:51'], ["Castel d'Ario", '05:59'],
+        ['Bonferraro', '06:05'], ['Nogara', '06:14'], ['Sanguinetto', '06:22'], ['Cerea', '06:27'], ['Legnago', '06:34'],
+        ['Boschi Sant\'Anna', '06:40'], ['Bevilacqua', '06:44'], ['Montagnana', '06:50'], ['Saletto', '07:01'],
+        ['Ospedaletto Euganeo', '07:07'], ['Este', '07:13'], ['Monselice', '07:21'], ['Padova', '07:49'],
+        ['Busa di Vigonza', '07:58'], ['Vigonza-Pianiga', '08:03'], ['Dolo', '08:08'], ['Mira Mirano', '08:14'], ['Venezia Mestre', '08:22'],
+      ],
+      3963: [
+        ['Venezia Santa Lucia', '06:40'], ['Venezia Mestre', '06:53'], ['Padova', '07:09'], ['Terme Euganee-Abano-Montegrotto', '07:19'],
+        ['Monselice', nuovoOrario ? '07:29' : '07:30'], ['Rovigo', '07:58'], ['Ferrara', '08:16'], ['San Pietro in Casale', '08:31'], ['Bologna Centrale', '08:55'],
+      ],
+    },
+
+    // Dove comprare un biglietto nuovo, se quello vecchio non vale più.
+    biglietterie: {
+      stazione: 'Biglietteria o macchinetta self-service nella stazione di Monselice (orari della biglietteria da verificare).',
+      online: 'https://www.trenitalia.com/',
+    },
+
     // Per il capotreno: tutta la corsa del 16955 e le coincidenze possibili a Monselice.
     // Orari veri (stessa fonte GTFS). I binari delle altre coincidenze sono da verificare.
     corsa_capotreno: [

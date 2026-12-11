@@ -166,3 +166,13 @@ Costo: 0 € per voi. Il viaggiatore paga l'SMS come un messaggio normale (spess
 5. **Pagina del viaggio**: Primo treno → Cambio a Monselice (colorato) → Secondo treno. Poi "Il mio biglietto" con il prezzo (**6,90 € è un esempio da verificare**, si cambia in `app/dati.js`, voce `biglietto_viaggio`), poi Rimborso e Prove di ritardo, in fondo i treni alternativi. La ricevuta è stata tolta.
 6. **Capotreno**: appena entra, l'app chiede "Su che treno sei a bordo?" (per la prova: 16955). Poi vede: un bottone unico Richieste / Con assistenza, le 4 coincidenze a Monselice con quante richieste per ognuna, e la corsa con le fermate di coincidenza evidenziate. L'agenda è stata tolta. In "A bordo" vede solo le richieste, divise per coincidenza.
 7. **Da verificare**: i binari delle coincidenze diverse dal 3963 (treni 3960, 17076, 17017) e il prezzo del biglietto.
+
+### G6. Sesto giro (11 dicembre 2026)
+
+1. **Caricamento**: l'omino che rincorre il treno è di nuovo grande e si muove di più.
+2. **Pagina del viaggio**: i tre momenti (primo treno, cambio, secondo treno) sono uniti da un tratteggio. Il numero (1, 2) sta sulla stessa riga del titolo, così la scheda è più compatta.
+3. **Avvisa il capotreno**: il bottone è subito sotto il riquadro del cambio. È grigio finché il treno è in orario e si attiva col ritardo. Se manca internet, dopo averlo premuto compare anche **Manda un SMS**.
+4. **Prove di ritardo**: un solo bottone, sotto il biglietto. Si apre un foglio con le prove.
+5. **Fermate**: toccando il primo o il secondo treno si vedono tutte le fermate: quelle già fatte in grigio, quelle da fare in blu, e dove si trova il treno adesso. Se il treno vero non è in viaggio, l'app mostra una posizione di prova (ore 7.04, si cambia in `app/dati.js`, voce `ore_prova`).
+6. **Treni alternativi**: toccando un'alternativa l'app chiede "Che biglietto hai?" (di carta o digitale) e risponde: segno verde se vale lo stesso biglietto, oppure "Ti serve un biglietto nuovo" con i bottoni **Compralo online** e **In biglietteria**.
+7. **Da verificare**: se a Monselice c'è la biglietteria e con che orari (testo in `app/dati.js`, voce `biglietterie`).

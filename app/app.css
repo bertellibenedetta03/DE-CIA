@@ -925,3 +925,82 @@ html[data-tema="scuro"] .cambio-chip { color: #F0A541; }
 .momento .orari2 .fr svg { width: 20px; height: 20px; color: var(--testo-3); display: block; }
 .momento .orari2 .tardi { color: var(--rosso-testo); }
 .momento .orari2 .tardi s { font-size: 15px; font-weight: 400; color: var(--testo-3); margin-right: 6px; }
+
+/* ---------- Giro 6 ---------- */
+/* Loader: omino di nuovo grande e più movimento */
+.binario { height: 62px; }
+.binario .persona { width: 30px; height: 38px; animation: insegue2 0.9s ease-in-out infinite alternate, saltella2 0.18s ease-in-out infinite alternate; }
+.binario .persona .braccio-a, .binario .persona .braccio-b, .binario .persona .gamba-a, .binario .persona .gamba-b { animation: passo2 0.18s ease-in-out infinite alternate; }
+.binario .persona .braccio-b, .binario .persona .gamba-b { animation-direction: alternate-reverse; }
+@keyframes passo2 { from { transform: rotate(-40deg); } to { transform: rotate(40deg); } }
+@keyframes saltella2 { from { transform: translateY(0); } to { transform: translateY(-5px); } }
+@keyframes insegue2 { 0% { translate: -12px 0; rotate: 3deg; } 100% { translate: 10px 0; rotate: 14deg; } }
+.binario .treno-c { margin-left: 6px; }
+html.meno-movimento .binario .persona, html.meno-movimento .binario .persona * { animation: none !important; }
+
+/* Viaggio: i tre momenti uniti da un tratteggio, numero sulla stessa riga del titolo */
+.momenti { --gap-m: 22px; }
+.momento, .momento.cambio { padding: 14px 16px 16px; }
+.momento + .momento, .momento-azione + .momento, .momento + .momento-azione { margin-top: var(--gap-m); }
+.momento + .momento::before, .momento-azione + .momento::before { content: ''; position: absolute; left: 31px; top: calc(-1 * var(--gap-m)); height: var(--gap-m); border-left: 3px dashed var(--azzurro); }
+.momento .segno, .momento.cambio .segno { position: static; width: 30px; height: 30px; flex: none; }
+.testa-m { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; }
+.testa-m .quale { margin: 0 !important; flex: 1; }
+.momento.cambio .dentro-c { padding: 0; }
+.vedi-f { display: inline-flex; align-items: center; gap: 2px; font-size: 14px; font-weight: 600; color: var(--blu); }
+.vedi-f svg { width: 16px; height: 16px; }
+.momento.tocca { cursor: pointer; }
+.momento.tocca:active { transform: scale(0.985); }
+.momento-azione { position: relative; padding-left: 0; }
+.momento-azione::before { content: ''; position: absolute; left: 31px; top: calc(-1 * var(--gap-m)); height: var(--gap-m); border-left: 3px dashed var(--azzurro); }
+.momento-azione > div > .btn:first-child, .momento-azione .card { margin-top: 0; margin-bottom: 0; }
+.momento-azione .piccolo { margin-bottom: 0; }
+.momento-azione .btn[disabled] { opacity: 0.45; box-shadow: none; }
+
+/* Alternative toccabili */
+button.alt-card { width: 100%; text-align: left; font: inherit; color: inherit; border: 0; cursor: pointer; }
+.alt-card .vai-a { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--linea); padding-top: 10px; margin-top: 4px; color: var(--blu); font-weight: 600; font-size: 15px; }
+.alt-card .vai-a svg { width: 18px; height: 18px; }
+.esito-grande { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; align-items: start; border-radius: 16px; padding: 14px 16px; margin: 14px 0 12px; animation: compari 0.25s ease; }
+.esito-grande svg { grid-row: span 2; width: 30px; height: 30px; padding: 5px; border-radius: 50%; color: #fff; }
+.esito-grande b { font-size: 16px; }
+.esito-grande span { font-size: 14px; line-height: 19px; color: var(--testo-2); }
+.esito-grande.verde { background: rgba(30, 158, 90, 0.12); }
+.esito-grande.verde svg { background: var(--verde, #1E9E5A); }
+.esito-grande.arancio { background: rgba(199, 122, 10, 0.13); }
+.esito-grande.arancio svg { background: #C77A0A; }
+.scelte-b { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.scelte-b .btn { margin: 0; font-size: 15px; padding-left: 8px; padding-right: 8px; }
+@keyframes compari { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* Fermate del treno */
+.dove-ora { display: flex; gap: 10px; align-items: center; text-align: left; background: var(--blu-tenue); color: var(--blu); border-radius: 14px; padding: 12px 14px; }
+.dove-ora svg { width: 24px; height: 24px; flex: none; }
+.dove-ora b { display: block; font-size: 13px; text-transform: uppercase; letter-spacing: 0.02em; }
+.dove-ora span { color: var(--testo); font-size: 15px; }
+.linea-f { list-style: none; margin: 12px 0; padding: 0; text-align: left; max-height: 46vh; overflow-y: auto; }
+.linea-f li { position: relative; display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 10px; min-height: 40px; }
+.linea-f li::before { content: ''; position: absolute; left: 9px; top: 0; bottom: 0; border-left: 3px solid var(--blu); }
+.linea-f li:first-child::before { top: 50%; }
+.linea-f li:last-child::before { bottom: 50%; }
+.linea-f li.fatta::before, .linea-f li.treno-ora::before { border-left-color: var(--linea); }
+.linea-f .pallino { position: relative; z-index: 1; width: 13px; height: 13px; margin-left: 4px; border-radius: 50%; background: var(--card); border: 3px solid var(--blu); }
+.linea-f li.fatta .pallino { border-color: var(--testo-3); background: var(--testo-3); }
+.linea-f li.fatta .nome-f, .linea-f li.fatta .ora-f { color: var(--testo-3); }
+.linea-f li.fatta .ora-f b { font-weight: 500; }
+.linea-f li.qui .pallino { border-color: var(--blu); background: var(--blu); }
+.linea-f li.mia .nome-f { font-weight: 600; }
+.linea-f .nome-f { font-size: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.linea-f .ora-f { font-variant-numeric: tabular-nums; font-size: 15px; }
+.linea-f .ora-f s { color: var(--testo-3); font-size: 13px; }
+.linea-f .ora-f .tardi { color: var(--rosso-testo); }
+.linea-f .tag-f { font-size: 12px; font-weight: 600; color: var(--blu); background: var(--blu-tenue); border-radius: 999px; padding: 2px 8px; }
+.linea-f li.treno-ora { min-height: 34px; grid-template-columns: 22px 1fr; }
+.linea-f li.treno-ora svg { position: relative; z-index: 1; width: 22px; height: 22px; padding: 3px; border-radius: 50%; background: var(--blu); color: #fff; animation: pulsa 1.4s ease-in-out infinite; }
+@keyframes pulsa { 0%, 100% { box-shadow: 0 0 0 0 rgba(26, 79, 163, 0.45); } 50% { box-shadow: 0 0 0 7px rgba(26, 79, 163, 0); } }
+.binario .treno { width: 150px; height: 50px; animation-name: corre2; }
+@keyframes corre2 { 0% { left: 4px; } 100% { left: calc(100% - 152px); } }
+html.meno-movimento .binario .treno { left: calc(50% - 75px); animation: none; }
+/* Barra in alto: quando compare il titolo, il tasto indietro mostra solo la freccia (niente sovrapposizioni) */
+.tasto-indietro span { transition: opacity 0.2s; }
+.barra.titolo-fisso .tasto-indietro span { opacity: 0; width: 0; }
