@@ -5,27 +5,71 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Coincidenze</title>
   <meta name="description" content="Prototipo DE CIA: avvisa il capotreno quando rischi di perdere la coincidenza.">
-  <meta name="theme-color" content="#c8332b">
+  <meta name="theme-color" content="#F5F7FA">
   <link rel="manifest" href="/app/manifest.webmanifest">
   <link rel="icon" href="/app/icone/icona.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/app/icone/apple-touch-icon.png">
+  <link rel="preload" href="/app/font/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Coincidenze">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="stylesheet" href="/app/app.css">
+  <script>
+    // Aspetto e accessibilità scelti nell'Account: applicati subito, prima di disegnare la pagina
+    (function () {
+      var p = {};
+      try { p = JSON.parse(localStorage.getItem('coinc_pref') || '{}') || {}; } catch (e) { p = {}; }
+      var h = document.documentElement;
+      h.setAttribute('data-tema', p.tema === 'chiaro' || p.tema === 'scuro' ? p.tema : 'auto');
+      if (p.testo === 'grande') h.classList.add('testo-grande');
+      if (p.testo === 'molto-grande') h.classList.add('testo-molto-grande');
+      ['grassetto', 'contrasto', 'forme-bottoni', 'meno-movimento'].forEach(function (c) { if (p[c]) h.classList.add(c); });
+    })();
+  </script>
 </head>
-<body>
-  <header class="barra">
-    <a class="logo" href="#" data-vai="benvenuto">Coincidenze</a>
-    <span class="ruolo-attuale" id="ruolo-attuale"></span>
+<body class="app">
+  <header class="barra" id="barra" hidden>
+    <div class="sinistra-barra">
+      <button class="tasto-aiuto" id="tasto-aiuto" aria-label="Serve aiuto?" hidden></button>
+      <button class="tasto-indietro" id="tasto-indietro" hidden></button>
+      <a class="logo" href="#" id="logo"><span class="marchio" id="marchio"></span>Coincidenze</a>
+    </div>
+    <div class="titolo-barra" id="titolo-barra" aria-hidden="true"></div>
+    <span id="barra-destra"></span>
   </header>
 
   <main id="schermo" aria-live="polite"></main>
 
+  <nav class="schede" id="schede" aria-label="Sezioni" hidden></nav>
+
+  <div class="toast-zona" id="toast-zona" role="status" aria-live="polite"></div>
+
+  <div class="caricamento" id="caricamento" aria-hidden="true">
+    <div class="box">
+      <div class="binario">
+        <div class="traversine"></div>
+        <div class="treno" id="treno-caricamento"></div>
+        <div class="rotaia"><i></i></div>
+      </div>
+      <div class="scritta" id="scritta-caricamento">Carico il viaggio…</div>
+    </div>
+  </div>
+
   <p class="avviso-errore" id="errore" hidden></p>
 
   <script src="/app/dati.js"></script>
+  <script>
+    // Carica il dizionario della lingua scelta (l'italiano non ne ha bisogno)
+    (function () {
+      var ok = ['it', 'en', 'fr', 'de', 'es'], l = null;
+      try { l = localStorage.getItem('coinc_lingua'); } catch (e) { l = null; }
+      if (ok.indexOf(l) < 0) { l = (navigator.language || 'it').slice(0, 2).toLowerCase(); if (ok.indexOf(l) < 0) l = 'en'; }
+      window.__LINGUA = l;
+      if (l !== 'it') document.write('<script src="/app/testi-' + l + '.js"><\/script>');
+    })();
+  </script>
+  <script src="/app/lingua.js"></script>
   <script src="/app/app.js"></script>
 </body>
 </html>

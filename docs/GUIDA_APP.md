@@ -3,7 +3,7 @@
 L'app sta all'indirizzo del sito con **/app/** alla fine (per esempio `https://il-vostro-sito.vercel.app/app/`).
 Il sito e il modulo contatti restano come sono.
 
-Servono due cose fatte una volta sola da Stefano: le tabelle su Supabase (parte A) e le chiavi per le notifiche su Vercel (parte B). Senza la parte B l'app funziona lo stesso, solo senza notifiche.
+Servono alcune cose fatte una volta sola da Stefano: le tabelle su Supabase (parte A), le chiavi per le notifiche su Vercel (parte B) e il numero che riceve gli SMS (parte E). Senza le parti B ed E l'app funziona lo stesso, solo senza notifiche e senza SMS.
 
 ## Parte A. Le tabelle su Supabase (5 minuti)
 
@@ -17,6 +17,14 @@ Servono due cose fatte una volta sola da Stefano: le tabelle su Supabase (parte 
 8. Clicca il bottone verde **Run** in basso a destra.
 9. Deve comparire **Success. No rows returned**. Se compare un avviso con un bottone **Run this query**, cliccalo: è normale.
 10. Controllo: nel menu a sinistra clicca **Table Editor**. Devi vedere tre tabelle nuove: **app_viaggio**, **app_richieste**, **app_push**.
+11. Ora il secondo file (SMS e prova del ritardo). Nel menu a sinistra clicca di nuovo **SQL Editor**, poi in alto **+** (oppure **New query**).
+12. In un'altra scheda apri: https://github.com/bertellibenedetta03/DE-CIA/blob/main/supabase/migrations/006_sms_prove.sql
+13. Clicca l'icona **Copy raw file**, torna su Supabase, incolla nel foglio vuoto e clicca **Run**.
+14. Deve comparire **Success. No rows returned**. Controllo: in **Table Editor** c'è anche la tabella **app_prove_ritardo**.
+
+15. Ultimo file (passeggeri con assistenza e lingua del messaggio): **SQL Editor**, in alto **+**, poi apri https://github.com/bertellibenedetta03/DE-CIA/blob/main/supabase/migrations/007_assistenza.sql , clicca **Copy raw file**, incolla e clicca **Run**. Deve comparire **Success. No rows returned**.
+
+I file vanno eseguiti in ordine: 005, poi 006, poi 007. Se il 007 manca l'app funziona lo stesso, ma la lingua del messaggio non viene salvata.
 
 Si può rifare più volte: non cancella niente.
 
@@ -26,7 +34,7 @@ Si può rifare più volte: non cancella niente.
 2. Clicca **Crea le chiavi**. Compaiono due righe lunghe di lettere e numeri. Lascia aperta questa pagina.
 3. In un'altra scheda apri **vercel.com** e clicca sul progetto del sito.
 4. In alto clicca **Settings**, poi a sinistra **Environment Variables**.
-5. Nella casella **Key** scrivi esattamente: `VAPID_PUBLIC_KEY`
+5. Se vedi un pulsante **Add Environment Variable** (o **Add New**), cliccalo. Poi, nella casella **Key** scrivi esattamente: `VAPID_PUBLIC_KEY`
 6. Torna alla pagina delle chiavi, clicca **Copia** sotto la riga 1, torna su Vercel e incolla nella casella **Value**.
 7. Lascia spuntati tutti gli ambienti (**Production**, **Preview**, **Development**) e clicca **Save**.
 8. Ripeti con la seconda chiave: nella casella **Key** scrivi `VAPID_PRIVATE_KEY`, poi clicca **Copia** sotto la riga 2 e incolla in **Value**, poi **Save**.
@@ -56,23 +64,60 @@ Serve un telefono che fa il viaggiatore e uno che fa il capotreno, più un compu
 
 **La carrozza giusta**
 1. Apri l'app come **Viaggiatore** e scorri fino a **Dove stare sul treno**.
-2. Vedi il disegno del treno: la testa è a destra. La carrozza con il bordo verde e il triangolo sotto è quella da cui scendere a Monselice, vicino alle scale.
-3. Tocca la carrozza dove sei (sul treno vero, il numero è scritto sopra le porte).
+2. In alto c'è scritto da quale carrozza conviene scendere a Monselice, vicino alle scale.
+3. Tocca la casella **Scegli la carrozza…** e scegli la carrozza dove sei (sul treno vero, il numero è scritto sopra le porte).
 4. L'app ti dice, per esempio, "Spostati di 2 carrozze verso la testa del treno". Se sei già in quella giusta, il riquadro diventa verde.
 
 **Senza rete**
-1. Apri l'app almeno una volta **con** la rete, dall'icona sulla schermata Home. Così il telefono si salva orari, disegno e alternative.
+1. Apri l'app almeno una volta **con** la rete, dall'icona sulla schermata Home. Così il telefono si salva orari, carrozza e alternative.
 2. Metti il telefono in **modalità aereo** (iPhone: scorri dall'angolo in alto a destra e tocca l'aereo; Android: scorri dall'alto e tocca **Modalità aereo**).
 3. Chiudi l'app e riaprila dall'icona. Deve aprirsi lo stesso, con la scritta gialla **Senza rete** in alto.
-4. Controlla che si vedano orari, disegno del treno e (se la Regia aveva messo un ritardo) il semaforo.
+4. Controlla che si vedano orari, carrozza e (se la Regia aveva messo un ritardo) il semaforo.
 5. Premi **Avvisa il capotreno**, poi **Sì, avvisa il capotreno**. Compare **In coda: qui non c'è rete**.
 6. Togli la modalità aereo e tieni l'app aperta. Entro pochi secondi la richiesta parte da sola e diventa **Richiesta inviata**. Sul telefono del capotreno compare la persona.
 
 Se riapri l'app più tardi, la richiesta in coda parte appena l'app trova la rete. Con l'app chiusa invece resta in attesa fino alla prossima apertura.
 
+## Parte E. Il numero che riceve gli SMS (5 minuti)
+
+Quando il viaggiatore non ha internet, l'app gli prepara un SMS. L'SMS arriva a un telefono del gruppo. Il numero si scrive su Vercel, non nel codice (così non finisce pubblico su GitHub e si cambia senza toccare niente).
+
+1. Scegliete chi tiene il telefono che riceve gli SMS durante le prove (per esempio Stefano).
+2. Apri **vercel.com** e clicca sul progetto **decia**.
+3. In alto clicca **Settings**, poi a sinistra **Environment Variables**.
+4. Clicca **Add Environment Variable** (o **Add New**).
+5. Nella casella **Key** scrivi esattamente: `SMS_NUMERO`
+6. Nella casella **Value** scrivi il numero con il prefisso, senza spazi. Esempio: `+393331234567`
+7. Lascia spuntati **Production**, **Preview**, **Development** e clicca **Save**.
+8. In alto clicca **Deployments**. Sulla prima riga clicca i tre puntini **⋯**, poi **Redeploy**, poi di nuovo **Redeploy**.
+9. Aspetta che la riga diventi **Ready**. Controllo: apri **/app/#regia**; nel riquadro **È arrivato un SMS?** in fondo c'è scritto il numero.
+
+Costo: 0 € per voi. Il viaggiatore paga l'SMS come un messaggio normale (spesso è compreso nella sua offerta).
+
+## Parte F. Provare SMS, alternative, biglietto e prova del ritardo
+
+**SMS senza internet**
+1. Apri l'app come **Viaggiatore** con la rete, poi metti il telefono in **modalità aereo**.
+2. Compare il riquadro **Niente internet? Manda un SMS**. Tocca **Prepara l'SMS**.
+3. Controlla i due numeri (già scritti: 16955 e 3963) e tocca **Apri Messaggi**. Si apre l'app Messaggi con il testo pronto. In modalità aereo l'SMS non parte: per la prova vera togli solo i **dati mobili** (non la modalità aereo).
+4. Tocca **Invia** nell'app Messaggi.
+5. Chi ha il telefono del gruppo apre **/app/#regia**, va nel riquadro **È arrivato un SMS?**, copia i due numeri di treno e il **codice** (le 6 lettere e cifre alla fine dell'SMS), poi clicca **Aggiungi la richiesta**.
+6. Sul telefono del capotreno compare la richiesta con la scritta **via SMS**, insieme a quelle dell'app.
+7. Quando al viaggiatore torna internet, la sua richiesta entra da sola anche nell'app. Grazie al codice non si crea un doppione, e il viaggiatore vede lo stato della risposta.
+
+**Alternative**
+1. Nella schermata del viaggiatore tocca **Altri treni per arrivare a Ferrara**, poi **Apri**.
+2. Si vedono il treno previsto e i treni dopo. Se il capotreno dice di no, le alternative compaiono da sole in alto.
+
+**Biglietto e prova del ritardo**
+1. Tocca **Il tuo biglietto e il rimborso**: ci sono le regole sulla durata del biglietto e sui rimborsi, prese dal sito Trenitalia il 5/12/2026 (da ricontrollare).
+2. Dalla Regia metti un ritardo, per esempio **12 min**.
+3. Sul telefono del viaggiatore, entro qualche secondo, il riquadro **Prova del ritardo** mostra data, treno, orario previsto e orario reale. È salvato da solo su Supabase (tabella **app_prove_ritardo**) e anche sul telefono.
+4. Tocca **Copia il testo** (per incollarlo in un'email o nel modulo di rimborso) oppure **Condividi**. Va bene anche uno screenshot.
+
 ## Cosa cambiare a mano
 
-- **Orari, disegno del treno (quante carrozze, quale è quella giusta), alternative, turni del capotreno:** file `app/dati.js`. Gli orari dei treni e le alternative sono veri (orario ufficiale Trenitalia, dati aperti). Le righe con `DA VERIFICARE` (binari, carrozza) e i turni del capotreno sono ancora ipotesi.
+- **Orari, carrozze (quante sono, quale è quella giusta), alternative, turni del capotreno:** file `app/dati.js`. Gli orari dei treni e le alternative sono veri (orario ufficiale Trenitalia, dati aperti). Le righe con `DA VERIFICARE` (binari, carrozza) e i turni del capotreno sono ancora ipotesi.
 - **Dal 13 dicembre 2026** cambia l'orario: il treno per Bologna parte da Monselice alle 7.29 e il cambio scende a 8 minuti. L'app lo fa da sola.
 - **Minuti per andare dal binario 6 al binario 1** (oggi 4, ipotesi) e **minuti prima dell'avviso "nessuna risposta"** (oggi 3): si cambiano dalla Regia, senza toccare il codice.
 
@@ -81,6 +126,8 @@ Se riapri l'app più tardi, la richiesta in coda parte appena l'app trova la ret
 | Cosa vedi | Cosa vuol dire | Cosa fare |
 | --- | --- | --- |
 | "Connessione non riuscita: A2 …" | Mancano le tabelle | Rifai la parte A |
+| "Connessione non riuscita: A3 …" | Manca il secondo file SQL | Rifai i passi 11-14 della parte A |
+| Nel foglio SMS: "Il numero … non è ancora stato impostato" | Manca `SMS_NUMERO` su Vercel | Rifai la parte E |
 | "Connessione non riuscita: A1 …" | Mancano le chiavi Supabase su Vercel | Controlla che ci siano ancora `SUPABASE_URL` e `SUPABASE_SECRET_KEY` |
 | Nella Regia: "Notifiche: non ancora configurate" | Mancano le chiavi VAPID | Rifai la parte B, compreso il **Redeploy** |
 | Su iPhone non c'è il bottone "Attiva le notifiche" | L'app è aperta da Safari, non dall'icona | Rifai il passo 2 della parte C |
@@ -89,5 +136,52 @@ Se riapri l'app più tardi, la richiesta in coda parte appena l'app trova la ret
 ## Limiti del prototipo (voluti)
 
 - Un solo viaggio, dati scritti a mano, ritardi decisi dalla Regia.
+- Gli SMS non entrano da soli: una persona del gruppo li copia nella Regia. Farli entrare in automatico richiederebbe un servizio SMS a pagamento.
+- La prova del ritardo usa il ritardo della Regia: è un promemoria per il viaggiatore, non un documento ufficiale. Per il rimborso fa fede Trenitalia.
+- Le regole del biglietto e dei rimborsi sono un nostro riassunto: vanno confermate su trenitalia.com.
 - Nessun accesso con password: chiunque abbia il link può scegliere qualsiasi ruolo, anche la Regia. Va bene per i test, non per un uso pubblico.
 - Costo: 0 €. Le notifiche delle app installate dal sito sono gratuite.
+
+## Parte G. Il nuovo aspetto dell'app (dicembre 2026)
+
+- **Prima pagina**: si sceglie se si è Passeggero o Capotreno. La Regia è il link "Area del gruppo DE CIA" in fondo.
+- **Accesso di prova**: il passeggero crea un account (nome, email, password di almeno 8 caratteri); il capotreno entra con la matricola (da 5 a 8 cifre) o con il CID (da 6 a 12 lettere o cifre). Nel prototipo niente viene controllato da un server: i dati restano sul telefono e non costano nulla. I formati di matricola e CID sono da verificare con un capotreno vero.
+- **Passeggero, barra in basso**: Home (cerca il viaggio con il numero del treno, 16955 o 3963, oppure con un codice di biglietto di 8-14 lettere o cifre), I miei viaggi (le card dei viaggi salvati; toccandone una si apre il dettaglio con margine, avviso al capotreno, percorso, treni alternativi, prove di ritardo e validità del biglietto), Account (con le regole dei biglietti e dei rimborsi).
+- **Capotreno, barra in basso**: Il mio treno (scrive il numero del treno su cui è, nel prototipo 16955, e vede fermate, ritardo e agenda), A bordo (le richieste dei passeggeri in tempo reale; chi ha bisogno di assistenza ha l'icona viola, sta in cima ed è contato a parte; i messaggi in un'altra lingua hanno il bottone "Traduci"), Profilo (numeri utili, impostazioni, aiuto, Esci).
+- **Notifiche**: la campanella in alto a destra raccoglie tutti gli avvisi (ritardi, risposte del capotreno, messaggi inviati). Il numero rosso indica quelli non letti.
+- **Guida al primo utilizzo**: compare da sola la prima volta (in Home e la prima volta che si apre un viaggio). Si rivede da Account, "Rivedi la guida".
+- **Per ricominciare da zero su un telefono** (per esempio prima di un test con un utente): Account, poi "Elimina account" (cancella tutto da quel telefono). "Esci" invece tiene i viaggi salvati.
+- **Punto di domanda in alto a sinistra**: apre "Serve aiuto?" con Come funziona l'app (rifà la guida della pagina), Domande frequenti, Contattaci.
+- **Account / Profilo**: Impostazioni (Lingua, Aspetto chiaro/scuro/automatico, Accessibilità, Preferenze privacy), Viaggi (Regole), Aiuto (Assistenza e contatti, Reclami, La tua opinione, Domande frequenti, Rivedi la guida, Info sull'app, Elimina account), poi Esci. I messaggi di Assistenza, Reclami e La tua opinione arrivano per email come quelli del modulo del sito.
+- **Accessibilità**: dimensione del testo, grassetto, contrasto, forme dei bottoni, riduci il movimento, vibrazione, lampeggio per gli avvisi, lettura ad alta voce, e (passeggero) "Ho bisogno di assistenza per muovermi", che accende da solo l'interruttore assistenza quando si avvisa il capotreno.
+- **Viaggio**: sotto il biglietto ci sono Rimborso (riepilogo, motivo, condizioni; nel prototipo prepara solo il testo da copiare), Ricevuta e Condizioni. I numeri utili e le regole di rimborso sono da ricontrollare prima del test.
+- **Lingua (italiano / inglese)**: nella prima pagina in alto a destra (IT / EN) e in Account, "Lingua". Alla prima apertura l'app usa la lingua del telefono. Le traduzioni inglesi sono tutte in `app/testi-en.js`: se si cambia un testo italiano in `app/app.js` o `app/dati.js`, va cambiato anche lì (altrimenti in inglese quel testo resta in italiano). Il testo della prova del ritardo da copiare resta in italiano, perché va a Trenitalia. L'SMS e la richiesta al capotreno partono nella lingua del passeggero; il capotreno può toccare "Traduci" (i numeri dei treni non cambiano). In Regia, quando si copia un SMS, si sceglie la lingua e se il passeggero ha bisogno di assistenza.
+
+### G5. Quinto giro (10 dicembre 2026)
+
+1. **Più "app"**: barra in alto con il titolo che compare quando scorri, tasto "indietro" in alto a sinistra, pagine che scorrono di lato.
+2. **Lingue**: italiano, inglese, francese, tedesco, spagnolo. Si sceglie dal bottone in basso nella prima pagina o da Account → Lingua. I testi sono nei file `app/testi-en.js`, `testi-fr.js`, `testi-de.js`, `testi-es.js`: se cambiate una frase italiana, va cambiata anche lì.
+3. **SMS al capotreno**: partono nella lingua di chi li manda. Il capotreno tocca **Traduci** per leggerli nella sua lingua.
+4. **Home**: "Ciao, nome" in grande, sotto "Cerca il tuo treno".
+5. **Pagina del viaggio**: Primo treno → Cambio a Monselice (colorato) → Secondo treno. Poi "Il mio biglietto" con il prezzo (**6,90 € è un esempio da verificare**, si cambia in `app/dati.js`, voce `biglietto_viaggio`), poi Rimborso e Prove di ritardo, in fondo i treni alternativi. La ricevuta è stata tolta.
+6. **Capotreno**: appena entra, l'app chiede "Su che treno sei a bordo?" (per la prova: 16955). Poi vede: un bottone unico Richieste / Con assistenza, le 4 coincidenze a Monselice con quante richieste per ognuna, e la corsa con le fermate di coincidenza evidenziate. L'agenda è stata tolta. In "A bordo" vede solo le richieste, divise per coincidenza.
+7. **Da verificare**: i binari delle coincidenze diverse dal 3963 (treni 3960, 17076, 17017) e il prezzo del biglietto.
+
+### G6. Sesto giro (11 dicembre 2026)
+
+1. **Caricamento**: l'omino che rincorre il treno è di nuovo grande e si muove di più.
+2. **Pagina del viaggio**: i tre momenti (primo treno, cambio, secondo treno) sono uniti da un tratteggio. Il numero (1, 2) sta sulla stessa riga del titolo, così la scheda è più compatta.
+3. **Avvisa il capotreno**: il bottone è subito sotto il riquadro del cambio. È grigio finché il treno è in orario e si attiva col ritardo. Se manca internet, dopo averlo premuto compare anche **Manda un SMS**.
+4. **Prove di ritardo**: un solo bottone, sotto il biglietto. Si apre un foglio con le prove.
+5. **Fermate**: toccando il primo o il secondo treno si vedono tutte le fermate: quelle già fatte in grigio, quelle da fare in blu, e dove si trova il treno adesso. Se il treno vero non è in viaggio, l'app mostra una posizione di prova (ore 7.04, si cambia in `app/dati.js`, voce `ore_prova`).
+6. **Treni alternativi**: toccando un'alternativa l'app chiede "Che biglietto hai?" (di carta o digitale) e risponde: segno verde se vale lo stesso biglietto, oppure "Ti serve un biglietto nuovo" con i bottoni **Compralo online** e **In biglietteria**.
+7. **Biglietteria di Monselice**: orari dal sito RFI (tutti i giorni 5.45–12.45 e 13.20–20.20), indicativi e da confermare. Il testo è in `app/dati.js`, voce `biglietterie`.
+
+### G7. Settimo giro (11 dicembre 2026)
+
+1. **Viaggio**: il tratteggio unisce tutto, dal primo treno al cambio, fino al secondo treno.
+2. **Caricamento**: treno lungo e sottile; l'omino lo rincorre con un movimento continuo.
+3. **Se perdi la coincidenza**: è una zona a parte, con lo sfondo arancione chiaro e il bordo tratteggiato. Diventa più evidente quando con il ritardo il cambio salta. Ogni alternativa mostra in grande l'ora di partenza da Monselice e l'ora di arrivo a Ferrara, con in mezzo "Diretto" o "Cambio a Rovigo", e a destra quanti minuti dopo arrivi.
+4. **In biglietteria**: si apre un foglio dal basso con indirizzo e orari (mattina 5.45–12.45, pomeriggio 13.20–20.20, indicativi).
+5. **Animazioni**: le schede entrano una dopo l'altra, i fogli e i segni di spunta compaiono in modo morbido. Se in Accessibilità è attivo "Riduci le animazioni", si fermano.
+6. **Fermate**: quelle passate sono in grigio chiaro, le altre normali. Nel capotreno la corsa usa la stessa linea: le stazioni con coincidenze hanno il pallino più grande e la pillola sotto il nome; Monselice è evidenziata.
