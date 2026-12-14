@@ -198,3 +198,9 @@ Costo: 0 € per voi. Il viaggiatore paga l'SMS come un messaggio normale (spess
 6. **Se si perde la coincidenza**: la sezione è chiusa e si apre con un tocco. Si apre da sola solo quando il ritardo fa saltare il cambio.
 7. **Capotreno, Il mio treno**: sulle stazioni con coincidenze c'è una tendina che si apre verso il basso con l'elenco delle coincidenze (a Monselice è già aperta).
 8. **Capotreno, A bordo**: per ogni coincidenza si vedono i tipi di richiesta (attesa della coincidenza, attesa con assistenza) con il numero, e i comandi come bottoni: "Verifica in corso con la stazione", "Attende", "Non attende", "Non serve più: ritardo recuperato". I messaggi dei singoli passeggeri sono in una tendina chiusa.
+
+### G9. Nono giro (14 dicembre 2026)
+
+1. **Se si perde la coincidenza**: non è più un riquadro nella pagina. È una riga-tasto in fondo alla scheda "Il biglietto": toccandola si apre dal basso l'elenco dei treni alternativi. Se il ritardo fa saltare il cambio, il tasto diventa arancione.
+2. **Capotreno, Il mio treno**: sistemato l'elenco "Coincidenze a Monselice": gli orari non si sovrappongono più ai nomi dei treni.
+3. **Capotreno, A bordo**: in ogni scheda restano solo due bottoni, "Attende" e "Non attende". Le risposte meno frequenti ("Verifica in corso con la stazione", "Non serve più: ritardo recuperato") sono dentro "Altre risposte".

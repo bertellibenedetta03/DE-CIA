@@ -1235,3 +1235,34 @@ html[data-tema="scuro"] .tipo-r.assist { background: #3A2C5C; color: #D9C8FF; }
 .cambio-mid .txt-cambio { white-space: nowrap; }
 .sapevi { scroll-padding: 0 20px; }
 .sapevi-c { min-height: 120px; }
+
+/* Giro 9: "Se si perde la coincidenza" come tasto sotto il biglietto, alternative in un foglio */
+.tasto-alt { display: flex; align-items: center; gap: 12px; width: 100%; margin: 12px 0 0; padding: 12px 12px; border: 0; border-top: 1px solid var(--linea); background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; border-radius: 0; }
+.tasto-alt .ic-ta { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; background: var(--arancio-tenue); color: var(--arancio); }
+.tasto-alt .ic-ta svg { width: 20px; height: 20px; }
+.tasto-alt .t-ta { flex: 1; min-width: 0; }
+.tasto-alt .t-ta b { display: block; font-size: 16px; line-height: 21px; }
+.tasto-alt .t-ta small { display: block; font-size: 13px; line-height: 17px; color: var(--testo-2); }
+.tasto-alt .chev-ta { flex: none; color: var(--testo-3); }
+.tasto-alt .chev-ta svg { width: 20px; height: 20px; }
+.tasto-alt.attivo { margin-top: 12px; border: 1.5px solid var(--arancio); border-radius: 14px; background: var(--arancio-tenue); }
+.tasto-alt.attivo .ic-ta { background: #C77A0A; color: #fff; }
+.tasto-alt.attivo .t-ta small { color: var(--arancio); font-weight: 600; }
+.tasto-alt:active { transform: scale(0.98); }
+.foglio .icona-foglio.arancio { background: var(--arancio-tenue); color: var(--arancio); }
+.foglio-alt .card { max-height: 88vh; overflow-y: auto; }
+.foglio-alt .testo-foglio { margin: 0 0 14px; font-size: 15px; line-height: 21px; color: var(--testo-2); }
+.foglio-alt .alt-card { width: 100%; border: 1px solid var(--linea); box-shadow: none; }
+.foglio-alt .nota-pb { margin: 4px 2px 14px; font-size: 13px; line-height: 18px; color: var(--testo-3); }
+
+/* Giro 9: l'elenco coincidenze dentro la linea delle fermate non eredita lo stile delle fermate (evita sovrapposizioni) */
+.linea-f .coinc-ct li { display: grid; grid-template-columns: minmax(44px, auto) minmax(0, 1fr) auto; gap: 4px 12px; align-items: start; min-height: 0; padding: 12px 0; animation: none; }
+.linea-f .coinc-ct li:first-child { padding-top: 8px; }
+.linea-f .coinc-ct li::before { content: none; }
+.coinc-ct .dove-c { min-width: 0; }
+.coinc-ct .dove-c b, .coinc-ct .dove-c > span { overflow-wrap: anywhere; }
+.nota-sb { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 4px; color: var(--testo-2); }
+.nota-sb svg { flex: none; width: 18px; height: 18px; color: #7B4FC9; margin-top: 1px; }
+.piede-r { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 10px 0 0; }
+.piede-r .piccolo { margin: 0; min-width: 0; }
+.link-altre { flex: none; border: 0; background: none; padding: 8px 0 8px 8px; font: inherit; font-size: 15px; font-weight: 600; color: var(--blu); cursor: pointer; }

@@ -815,6 +815,16 @@ window.TESTI = {
   "Treno cancellato": "Zug ausgefallen",
   "Treno in ritardo": "Zug verspätet",
   "Come procedere": "Vorgehensweise",
+  // Giro 9
+  "Coincidenza a rischio: treni alternativi": "Anschluss gefährdet: Alternativzüge",
+  "In attesa di risposta. La risposta sarà notificata anche ad app chiusa.": "Antwort ausstehend. Die Antwort wird auch bei geschlossener App mitgeteilt.",
+  "Annulla la richiesta": "Anfrage stornieren",
+  "In attesa del passeggero": "Wartet auf den Reisenden",
+  "Richiesta in attesa: connessione assente. Sarà inviata al capotreno al ritorno del segnale.": "Anfrage zurückgehalten: keine Verbindung. Sie wird an das Zugpersonal gesendet, sobald wieder Empfang besteht.",
+  "Invia anche un SMS": "Zusätzlich eine SMS senden",
+  "Altre risposte": "Weitere Antworten",
+  "I passeggeri sono informati e vedono i treni alternativi.": "Die Reisenden sind informiert und sehen die Alternativzüge.",
+  "I passeggeri sono informati dell'arrivo in tempo.": "Die Reisenden sind über die rechtzeitige Ankunft informiert.",
 };
 
 // Frasi con numeri, orari o nomi dentro. $1, $2… = le parti tra parentesi.
@@ -822,6 +832,14 @@ window.TESTI = {
   const T = (s) => (Object.prototype.hasOwnProperty.call(window.TESTI, s) ? window.TESTI[s] : s);
   const treno = (s) => s.replace(/, binario (\S+)$/, ', Gleis $1');
   window.MODELLI = [
+    // Giro 9
+    [/^Con lo stesso biglietto è possibile proseguire con il treno delle (\S+) per (.+)\. Le alternative sono disponibili alla voce "Se si perde la coincidenza"\.$/, 'Mit demselben Ticket kann die Reise mit dem Zug um $1 nach $2 fortgesetzt werden. Alternativen unter „Falls der Anschluss verpasst wird“.'],
+    [/^Il treno delle (\S+) non può attendere\. I treni alternativi sono disponibili alla voce "Se si perde la coincidenza"\.$/, 'Der Zug um $1 kann nicht warten. Alternativzüge unter „Falls der Anschluss verpasst wird“.'],
+    [/^Nessuna risposta dopo (\d+) minuti\. La risposta può ancora arrivare; i treni alternativi sono disponibili alla voce "Se si perde la coincidenza"\.$/, 'Keine Antwort nach $1 Minuten. Eine Antwort kann noch eintreffen; Alternativzüge unter „Falls der Anschluss verpasst wird“.'],
+    [/^(\d+) treni alternativi per (.+)$/, '$1 Alternativzüge nach $2'],
+    [/^Treno (\d+)\. La risposta è inviata a tutti i passeggeri di questa coincidenza\.$/, 'Zug $1. Die Antwort geht an alle Reisenden dieses Anschlusses.'],
+    [/^SMS preparato \(treno (\S+) → (\S+)\)\. Al ritorno della connessione la richiesta sarà visibile anche nell'app\.$/, 'SMS vorbereitet (Zug $1 → $2). Sobald die Verbindung zurück ist, ist die Anfrage auch in der App sichtbar.'],
+
     // Giro 8
     [/^Preparata alle (\S+)\. L'invio è più rapido con l'app aperta\.$/, 'Vorbereitet um $1. Der Versand ist bei geöffneter App schneller.'],
     [/^(\d+) min dopo l'arrivo$/, '$1 Min. nach Ankunft'],

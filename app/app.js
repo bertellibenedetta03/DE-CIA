@@ -1027,9 +1027,10 @@
         <div class="codice-b"><span>${viaggio.codice ? 'Codice biglietto' : 'Numero dei treni'}<b translate="no">${esc(viaggio.codice || `${t1.numero} + ${t2.numero}`)}</b></span><button id="copia-codice" aria-label="Copia">${ico('copia')}</button></div>
         <div class="domande">
           ${domanda('Fino a quando è valido il biglietto?', `<p>Biglietto di carta: valido 4 ore dalla convalida. Se convalidato prima delle ${ora(t1.partenza)}, è valido fino alle ${valeFino()}.</p><p>Biglietto digitale: valido per i treni ${esc(t1.numero)} e ${esc(t2.numero)} di oggi.</p>`)}
-          ${domanda('Cosa succede se si perde il cambio?', `<p>Con lo stesso biglietto è possibile proseguire con il treno delle ${ora(altra.partenza)} per ${esc(t2.a)}. Le alternative sono indicate più sotto.</p>`)}
+          ${domanda('Cosa succede se si perde il cambio?', `<p>Con lo stesso biglietto è possibile proseguire con il treno delle ${ora(altra.partenza)} per ${esc(t2.a)}. Le alternative sono disponibili alla voce "Se si perde la coincidenza".</p>`)}
           ${domanda('Spetta un rimborso?', `<p>${esc(rimb.perche)}</p><a class="link-d" href="#rimborso">Condizioni e richiesta${ico('avanti')}</a>`)}
         </div>
+        ${tastoAlternative(rf)}
       </div>
 
       <div class="azioni-viaggio due">
@@ -1037,7 +1038,6 @@
         <button class="azione" id="vai-prove">${ico('documento')}<span>Prove di ritardo<small>${prove.length ? `${prove.length} salvate` : 'Nessun ritardo'}</small></span></button>
       </div>
 
-      ${altCards(rf)}
       <button class="btn btn-distruttivo-tenue" id="rimuovi" style="margin-top:8px">${ico('cestino')}Rimuovi dai miei viaggi</button>`);
 
     schermo.querySelector('[data-torna]').addEventListener('click', () => vai('viaggi'));
@@ -1051,7 +1051,7 @@
       el.addEventListener('click', apri);
       el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); apri(); } });
     });
-    schermo.querySelectorAll('[data-alt]').forEach((el) => el.addEventListener('click', () => apriAlternativa(Number(el.dataset.alt))));
+    $('apri-alt').addEventListener('click', () => apriListaAlternative(rf));
     $('rimuovi').addEventListener('click', async () => {
       const si = await chiediConferma({ icona: 'cestino', titolo: 'Rimuovere il viaggio?', testo: 'Gli avvisi su questo viaggio saranno interrotti. Il viaggio resta ricercabile dalla Home.', si: 'Rimuovi', classeSi: 'btn-distruttivo' });
       if (!si) return;
@@ -1110,14 +1110,29 @@
           <div class="vai-a"><span>Come procedere</span>${ico('avanti')}</div>
         </button>`;
     }).join('');
-    const chiave = 'alternative';
-    const aperta = sezioniAperte[chiave] !== undefined ? sezioniAperte[chiave] : rf.persa;
-    return `<details class="piano-b${rf.persa ? ' attivo' : ''}" data-sez="${chiave}" ${aperta ? 'open' : ''}>
-        <summary class="testa-pb">${ico('percorso')}<div><h2>Se si perde la coincidenza</h2>
-          <p>${rf.persa ? `Con il ritardo attuale la coincidenza non è garantita: arrivo a ${esc(t2.a)} alle ${esc(rf.arrivo)}, ${rf.min} min dopo.` : 'Treni alternativi, da consultare solo in caso di necessità.'}</p></div><span class="chev">${ico('avanti')}</span></summary>
-        <div class="corpo-pb">${carte}
-        <p class="nota-pb">${esc(D.nota_alternative || '')}</p></div>
-      </details>`;
+    return `<p class="testo-foglio">${rf.persa ? `Con il ritardo attuale la coincidenza non è garantita: arrivo a ${esc(t2.a)} alle ${esc(rf.arrivo)}, ${rf.min} min dopo.` : 'Treni alternativi, da consultare solo in caso di necessità.'}</p>
+      <div class="lista-alt">${carte}</div>
+      <p class="nota-pb">${esc(D.nota_alternative || '')}</p>`;
+  }
+
+  // Tasto "Se si perde la coincidenza" sotto il biglietto: apre le alternative in un foglio dal basso
+  function tastoAlternative(rf) {
+    return `<button class="tasto-alt${rf.persa ? ' attivo' : ''}" id="apri-alt">
+        <span class="ic-ta">${ico('percorso')}</span>
+        <span class="t-ta"><b>Se si perde la coincidenza</b><small>${rf.persa ? 'Coincidenza a rischio: treni alternativi' : `${D.alternative.length} treni alternativi per ${esc(D.viaggio.treni[1].a)}`}</small></span>
+        <span class="chev-ta">${ico('avanti')}</span>
+      </button>`;
+  }
+  function apriListaAlternative(rf) {
+    const { f, chiudi } = apriFoglio(`<div class="icona-foglio arancio">${ico('percorso')}</div>
+      <h2>Se si perde la coincidenza</h2>${altCards(rf)}
+      <button class="btn btn-secondario" data-chiudi>Chiudi</button>`);
+    f.classList.add('foglio-alt');
+    f.querySelector('[data-chiudi]').addEventListener('click', () => chiudi(false));
+    f.querySelectorAll('[data-alt]').forEach((el) => el.addEventListener('click', () => {
+      chiudi(false);
+      setTimeout(() => apriAlternativa(Number(el.dataset.alt)), 220);
+    }));
   }
 
   function richiestaHtml(mia, c, inRitardo) {
@@ -1155,9 +1170,9 @@
     const t2 = D.viaggio.treni[1];
     let esito = '';
     if (mia.stato === 'confermata') esito = `<div class="esito verde">${ico('spunta')}<span>Il treno delle ${ora(t2.partenza)} attenderà il passeggero${D.binari_certi ? `, al binario ${esc(t2.binario_partenza)}` : ''}.</span></div>`;
-    if (mia.stato === 'rifiutata') esito = `<div class="esito rosso">${ico('x')}<span>Il treno delle ${ora(t2.partenza)} non può attendere. I treni alternativi sono indicati più sotto.</span></div>`;
+    if (mia.stato === 'rifiutata') esito = `<div class="esito rosso">${ico('x')}<span>Il treno delle ${ora(t2.partenza)} non può attendere. I treni alternativi sono disponibili alla voce "Se si perde la coincidenza".</span></div>`;
     if (mia.stato === 'non_serve_piu') esito = `<div class="esito verde">${ico('spunta')}<span>Ritardo recuperato: arrivo in tempo per la coincidenza.</span></div>`;
-    if (mia.stato === 'nessuna_risposta') esito = `<div class="esito giallo">${ico('orologio')}<span>Nessuna risposta dopo ${stato.viaggio.minuti_timeout} minuti. La risposta può ancora arrivare; i treni alternativi sono indicati più sotto.</span></div>`;
+    if (mia.stato === 'nessuna_risposta') esito = `<div class="esito giallo">${ico('orologio')}<span>Nessuna risposta dopo ${stato.viaggio.minuti_timeout} minuti. La risposta può ancora arrivare; i treni alternativi sono disponibili alla voce "Se si perde la coincidenza".</span></div>`;
     if (mia.stato === 'inviata') esito = '<p class="piccolo" style="margin:4px 0 0">In attesa di risposta. La risposta sarà notificata anche ad app chiusa.</p>';
 
     let html = `<div class="card" data-tour="avvisa"><h2>Richiesta al capotreno</h2><ol class="passi">${li}</ol>${esito}`;
@@ -1577,14 +1592,13 @@
           ${nuove ? `<span class="pillola arancio">${nuove} ${nuove === 1 ? 'nuova' : 'nuove'}</span>` : attesa ? `<span class="pillola rossa">in attesa da molto</span>` : ''}</div>
         <div class="tipi-r">${tipi.map(([ic, t, n, cl]) => `<div class="tipo-r ${cl} ${n ? '' : 'zero'}"><span class="n-r">${n}</span><span class="t-r">${ico(ic)}${t}</span></div>`).join('')}</div>
         <p class="piccolo meta-r">${nSms ? `${nSms} via SMS · ` : ''}Lingue: ${lingue.join(', ')}</p>
-        ${nAs ? `<div class="esito blu" style="margin:0 0 10px">${ico('assistenza')}<span>Per i passeggeri con assistenza è opportuno avvisare anche la Sala Blu (numeri nel Profilo).</span></div>` : ''}
-        <div class="risposte-g" data-tour="risposte">
-          <button class="btn btn-secondario largo" data-r="stiamo_chiedendo" data-c="${esc(x.numero)}" ${conta(rr, 'stiamo_chiedendo') === rr.length ? 'disabled' : ''}>${ico('orologio')}Verifica in corso con la stazione</button>
+        ${nAs ? `<p class="piccolo nota-sb">${ico('assistenza')}<span>Per i passeggeri con assistenza è opportuno avvisare anche la Sala Blu (numeri nel Profilo).</span></p>` : ''}
+        <div class="risposte-g due" data-tour="risposte">
           <button class="btn btn-conferma" data-r="confermata" data-c="${esc(x.numero)}">${ico('spunta')}Attende</button>
           <button class="btn btn-distruttivo" data-r="rifiutata" data-c="${esc(x.numero)}">${ico('x')}Non attende</button>
-          <button class="btn btn-secondario largo" data-r="non_serve_piu" data-c="${esc(x.numero)}">${ico('orologio')}Non serve più: ritardo recuperato</button>
         </div>
-        <p class="piccolo" style="margin:8px 0 0">La risposta è inviata a ${l.length === 1 ? '1 passeggero' : `${l.length} passeggeri`} di questa coincidenza.</p>
+        <div class="piede-r"><span class="piccolo">La risposta è inviata a ${l.length === 1 ? '1 passeggero' : `${l.length} passeggeri`} di questa coincidenza.</span>
+          <button class="link-altre" data-altre="${esc(x.numero)}">Altre risposte</button></div>
         <details class="msg-r" data-sez="msg-${esc(x.numero)}" ${aperto(`msg-${x.numero}`, false)}><summary>Messaggi dei passeggeri (${l.length})${ico('avanti')}</summary>
           <ul class="persone">${l.map(([r, i]) => `<li style="align-items:flex-start"><span class="chi" style="align-items:flex-start"><span class="avatar ${assistenza(r) ? 'assist' : ''}">${ico(assistenza(r) ? 'assistenza' : 'passeggero')}</span><span style="flex:1;min-width:0">${esc(nomeRichiesta(r, i))}<br><span class="piccolo">alle ${orario(r.creata_il)}${r.fonte === 'sms' ? ' · via SMS' : ''}</span>${messaggioHtml(r)}</span></span>${pillolaStato(r.stato)}</li>`).join('')}</ul>
         </details>
@@ -1602,17 +1616,28 @@
     const messaggi = {
       stiamo_chiedendo: ['info', 'Risposta inviata', 'I passeggeri sono informati della verifica in corso con la stazione.'],
       confermata: ['ok', 'Conferma inviata', 'I passeggeri sono informati dell\'attesa del treno.'],
-      rifiutata: ['info', 'Risposta inviata', 'I passeggeri vedono le alternative.'],
-      non_serve_piu: ['ok', 'Risposta inviata', 'I passeggeri sanno che arrivano in tempo.'],
+      rifiutata: ['info', 'Risposta inviata', 'I passeggeri sono informati e vedono i treni alternativi.'],
+      non_serve_piu: ['ok', 'Risposta inviata', 'I passeggeri sono informati dell\'arrivo in tempo.'],
     };
-    schermo.querySelectorAll('[data-r]').forEach((b) => b.addEventListener('click', async (e) => {
-      const s = b.dataset.r;
-      e.currentTarget.disabled = true;
+    const rispondi = async (s, c, b) => {
+      if (b) b.disabled = true;
       try {
-        await chiama('rispondi', { stato: s, coincidenza: b.dataset.c });
+        await chiama('rispondi', { stato: s, coincidenza: c });
         notifica(...messaggi[s]);
       } catch (err) { toast('errore', 'Risposta non inviata', err.rete ? 'Connessione assente. Riprovare tra poco.' : err.message); }
       aggiorna(true);
+    };
+    schermo.querySelectorAll('[data-r]').forEach((b) => b.addEventListener('click', () => rispondi(b.dataset.r, b.dataset.c, b)));
+    // Risposte meno frequenti in un foglio dal basso, per non affollare la scheda
+    schermo.querySelectorAll('[data-altre]').forEach((b) => b.addEventListener('click', () => {
+      const c = b.dataset.altre;
+      const { f, chiudi } = apriFoglio(`<h2>Altre risposte</h2>
+        <p class="muto">Treno ${esc(c)}. La risposta è inviata a tutti i passeggeri di questa coincidenza.</p>
+        <button class="btn btn-secondario" data-s="stiamo_chiedendo">${ico('orologio')}Verifica in corso con la stazione</button>
+        <button class="btn btn-secondario" data-s="non_serve_piu">${ico('spunta')}Non serve più: ritardo recuperato</button>
+        <button class="btn btn-terziario" data-chiudi>Annulla</button>`);
+      f.querySelector('[data-chiudi]').addEventListener('click', () => chiudi(false));
+      f.querySelectorAll('[data-s]').forEach((x) => x.addEventListener('click', () => { chiudi(false); rispondi(x.dataset.s, c); }));
     }));
   }
 

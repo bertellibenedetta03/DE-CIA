@@ -887,6 +887,16 @@ window.TESTI = {
   "Treno cancellato": "Train cancelled",
   "Treno in ritardo": "Train delayed",
   "Come procedere": "How to proceed",
+  // Giro 9
+  "Coincidenza a rischio: treni alternativi": "Connection at risk: alternative trains",
+  "In attesa di risposta. La risposta sarà notificata anche ad app chiusa.": "Awaiting an answer. The answer will be notified even when the app is closed.",
+  "Annulla la richiesta": "Cancel the request",
+  "In attesa del passeggero": "Waiting for the passenger",
+  "Richiesta in attesa: connessione assente. Sarà inviata al capotreno al ritorno del segnale.": "Request on hold: no connection. It will be sent to the conductor when the signal returns.",
+  "Invia anche un SMS": "Also send an SMS",
+  "Altre risposte": "Other answers",
+  "I passeggeri sono informati e vedono i treni alternativi.": "Passengers are informed and can see the alternative trains.",
+  "I passeggeri sono informati dell'arrivo in tempo.": "Passengers are informed that they will arrive in time.",
 };
 
 // Frasi con numeri, orari o nomi dentro. $1, $2… = le parti tra parentesi.
@@ -894,6 +904,14 @@ window.TESTI = {
   const T = (s) => (Object.prototype.hasOwnProperty.call(window.TESTI, s) ? window.TESTI[s] : s);
   const treno = (s) => s.replace(/, binario (\S+)$/, ', platform $1');
   window.MODELLI = [
+    // Giro 9
+    [/^Con lo stesso biglietto è possibile proseguire con il treno delle (\S+) per (.+)\. Le alternative sono disponibili alla voce "Se si perde la coincidenza"\.$/, 'With the same ticket the journey can continue on the $1 train to $2. Alternatives are available under "If the connection is missed".'],
+    [/^Il treno delle (\S+) non può attendere\. I treni alternativi sono disponibili alla voce "Se si perde la coincidenza"\.$/, 'The $1 train cannot wait. Alternative trains are available under "If the connection is missed".'],
+    [/^Nessuna risposta dopo (\d+) minuti\. La risposta può ancora arrivare; i treni alternativi sono disponibili alla voce "Se si perde la coincidenza"\.$/, 'No answer after $1 minutes. An answer may still arrive; alternative trains are available under "If the connection is missed".'],
+    [/^(\d+) treni alternativi per (.+)$/, '$1 alternative trains to $2'],
+    [/^Treno (\d+)\. La risposta è inviata a tutti i passeggeri di questa coincidenza\.$/, 'Train $1. The answer is sent to all passengers for this connection.'],
+    [/^SMS preparato \(treno (\S+) → (\S+)\)\. Al ritorno della connessione la richiesta sarà visibile anche nell'app\.$/, 'SMS prepared (train $1 → $2). When the connection returns, the request will also be visible in the app.'],
+
     // Giro 8
     [/^Preparata alle (\S+)\. L'invio è più rapido con l'app aperta\.$/, 'Prepared at $1. Sending is faster with the app open.'],
     [/^(\d+) min dopo l'arrivo$/, '$1 min after arrival'],
