@@ -213,7 +213,7 @@
         const tipo = s === 'viaggiatore' ? (m < 0 ? 'errore' : m < 3 ? 'attenzione' : 'info') : 'info';
         const testo = s === 'viaggiatore'
           ? `Il treno delle ${ora(t1.partenza)} arriva a ${D.viaggio.cambio} alle ${piuMinuti(t1.arrivo, r1)}. Margine per il cambio: ${Math.max(m, 0)} min.`
-          : `Il tuo treno arriva a ${D.viaggio.cambio} alle ${piuMinuti(t1.arrivo, r1)}.`;
+          : `Arrivo previsto a ${D.viaggio.cambio} alle ${piuMinuti(t1.arrivo, r1)}.`;
         notifica(tipo, `Ritardo di ${r1} minuti`, testo);
       } else {
         notifica('ok', 'Treno in orario', `Il treno delle ${ora(t1.partenza)} arriva a ${D.viaggio.cambio} alle ${ora(t1.arrivo)}.`);
@@ -224,12 +224,12 @@
       const b = dopo.mia && dopo.mia.stato;
       if (b && a !== b && b !== 'inviata') {
         const testi = {
-          vista: ['info', 'Il capotreno ha letto la tua richiesta', 'Ora chiede alla stazione se la coincidenza può aspettarti.'],
-          stiamo_chiedendo: ['info', 'Il capotreno sta chiedendo', `Sta parlando con la stazione di ${D.viaggio.cambio}.`],
-          confermata: ['ok', 'Il treno ti aspetta', `Il treno delle ${ora(t2.partenza)} per ${t2.a} aspetta. Scendi e vai al binario ${t2.binario_partenza}.`],
-          rifiutata: ['errore', 'Il treno non può aspettare', 'Apri il viaggio per vedere le alternative.'],
-          non_serve_piu: ['ok', 'Il treno ha recuperato', 'Arrivi in tempo: nessuna attesa necessaria.'],
-          nessuna_risposta: ['attenzione', 'Ancora nessuna risposta', 'Il capotreno può ancora rispondere. Intanto guarda le alternative.'],
+          vista: ['info', 'Richiesta letta dal capotreno', 'Verifica in corso con la stazione sulla possibilità di attesa.'],
+          stiamo_chiedendo: ['info', 'Verifica in corso', `Il capotreno è in contatto con la stazione di ${D.viaggio.cambio}.`],
+          confermata: ['ok', 'Il treno attenderà il passeggero', `Il treno delle ${ora(t2.partenza)} per ${t2.a} attende il passeggero${D.binari_certi ? `, binario ${t2.binario_partenza}` : ''}.`],
+          rifiutata: ['errore', 'Il treno non può attendere', 'Le alternative sono disponibili nella pagina del viaggio.'],
+          non_serve_piu: ['ok', 'Il treno ha recuperato', 'Arrivo in tempo: nessuna attesa necessaria.'],
+          nessuna_risposta: ['attenzione', 'Nessuna risposta', 'La risposta può ancora arrivare. Le alternative sono disponibili nella pagina del viaggio.'],
         }[b];
         if (testi) notifica(testi[0], testi[1], testi[2]);
       }
@@ -329,7 +329,7 @@
     try {
       await chiama('richiesta', { vid, fonte: coda.sms ? 'sms' : 'app', treno: coda.treno, coincidenza: coda.coincidenza, assistenza: coda.assistenza === true, lingua: coda.lingua || window.LINGUA.attuale });
       scriviCoda(null);
-      notifica('ok', 'Messaggio inviato', 'È tornata la rete: il capotreno ha ricevuto la tua richiesta.');
+      notifica('ok', 'Messaggio inviato', 'Connessione ripristinata: richiesta ricevuta dal capotreno.');
       ultimaFirma = '';
       codaInVolo = false;
       aggiorna(true);
@@ -386,8 +386,8 @@
   function smsHtml() {
     if (!senzaRete || paginaCorrente !== 'viaggio') return '';
     return `<div class="card tinta">
-        <h2>Niente internet? Manda un SMS</h2>
-        <p class="muto">Si apre l'app Messaggi con il testo già scritto. Tu metti solo i due numeri di treno. Il messaggio arriva al gruppo DE CIA, che lo passa al capotreno.</p>
+        <h2>Senza connessione: invio tramite SMS</h2>
+        <p class="muto">Si apre l\'app Messaggi con il testo già compilato; vanno indicati solo i due numeri di treno. Il messaggio arriva al gruppo DE CIA, che lo inoltra al capotreno.</p>
         <button class="btn btn-primario" id="apri-sms">${ico('messaggio')}Prepara l'SMS</button>
       </div>`;
   }
@@ -404,7 +404,7 @@
     const { f, chiudi } = apriFoglio(`
         <div class="icona-foglio">${ico('messaggio')}</div>
         <h2>SMS per la coincidenza</h2>
-        <div class="campo"><label for="sms-treno">Numero del treno su cui sei</label>
+        <div class="campo"><label for="sms-treno">Numero del treno in corso</label>
           <input type="text" id="sms-treno" inputmode="numeric" maxlength="6" value="${esc(coda.treno || S.treno_proposto)}"></div>
         <div class="campo"><label for="sms-coinc">Numero del treno da prendere</label>
           <input type="text" id="sms-coinc" inputmode="numeric" maxlength="6" value="${esc(coda.coincidenza || S.coincidenza_proposta)}">
@@ -429,11 +429,11 @@
     prepara();
     f.querySelector('#sms-chiudi').addEventListener('click', () => chiudi());
     if (vaiSms) vaiSms.addEventListener('click', (e) => {
-      if (!pulisci(tr) || !pulisci(co)) { e.preventDefault(); toast('errore', 'Mancano i numeri', 'Scrivi i due numeri di treno.'); return; }
+      if (!pulisci(tr) || !pulisci(co)) { e.preventDefault(); toast('errore', 'Mancano i numeri', 'Inserire i due numeri di treno.'); return; }
       // La stessa richiesta resta anche in coda: quando torna internet entra nell'app
       // (se la Regia l'ha già inserita con il codice, non si crea un doppione).
       scriviCoda({ il: new Date().toISOString(), sms: true, treno: pulisci(tr), coincidenza: pulisci(co), assistenza: pref().assistenza, lingua: window.LINGUA.attuale });
-      notifica('info', 'SMS preparato', 'Quando torna internet la richiesta entra anche nell\'app.', false);
+      notifica('info', 'SMS preparato', 'Al ritorno della connessione la richiesta sarà visibile anche nell\'app.', false);
       setTimeout(() => chiudi(), 500);
     });
   }
@@ -488,7 +488,7 @@
     aggiorna(true);
   });
   function testoCaricamento(r) {
-    return { viaggio: 'Carico il tuo viaggio…', treno: 'Carico il tuo treno…', bordo: 'Carico il tuo treno…', regia: 'Apro la regia…' }[r] || 'Un attimo…';
+    return { viaggio: 'Caricamento del viaggio…', treno: 'Caricamento del treno…', bordo: 'Caricamento del treno…', regia: 'Apro la regia…' }[r] || 'Un attimo…';
   }
 
   function cornice() {
@@ -567,26 +567,26 @@
     forseGuida();
   }
 
-  // ---------- 1. Chi sei? ----------
+  // ---------- 1. Profilo di accesso ----------
   function paginaBenvenuto() {
     const L = window.LINGUA.attuale;
     mostra(`
       <div class="lingua-chip"><button type="button" id="lingua-b" aria-label="Lingua / Language">${ico('lingua')}<span translate="no">${esc(window.LINGUA.nomi[L])}</span></button></div>
       <div class="eroe">
         <div class="icona-eroe">${ico('percorso')}</div>
-        <h1>Non perdere la coincidenza</h1>
-        <p class="muto">Se il treno ritarda, avvisi il capotreno con un tocco e segui la risposta in tempo reale.</p>
+        <h1>Assistenza alle coincidenze</h1>
+        <p class="muto">In caso di ritardo il capotreno può essere avvisato con un tocco; la risposta è visibile in tempo reale.</p>
       </div>
-      <p class="sottotitolo" style="margin:18px 0 0">Chi sei?</p>
+      <p class="sottotitolo" style="margin:18px 0 0">Profilo di accesso</p>
       <div class="ruoli">
         <button class="ruolo" data-ruolo="viaggiatore">
           <span class="icona-ruolo">${ico('passeggero')}</span>
-          <span class="testi"><b>Passeggero</b><span>Vedi il margine del cambio e avvisi il capotreno</span></span>
+          <span class="testi"><b>Passeggero</b><span>Margine del cambio e avviso al capotreno</span></span>
           <span class="freccia">${ico('avanti')}</span>
         </button>
         <button class="ruolo" data-ruolo="capotreno">
           <span class="icona-ruolo">${ico('tesserino')}</span>
-          <span class="testi"><b>Capotreno</b><span>Vedi chi deve cambiare e rispondi</span></span>
+          <span class="testi"><b>Capotreno</b><span>Passeggeri in coincidenza e risposte</span></span>
           <span class="freccia">${ico('avanti')}</span>
         </button>
       </div>
@@ -648,11 +648,11 @@
     const account = leggiJson('coinc_account', null);
     mostra(`
       ${barraIndietro()}
-      <h1>${crea ? 'Crea il tuo account' : 'Bentornato'}</h1>
-      <p class="muto">${crea ? 'Ti serve per seguire le tue richieste e ricevere gli avvisi sul tuo viaggio.' : 'Entra con l\'email e la password del tuo account.'}</p>
+      <h1>${crea ? 'Creazione dell\'account' : 'Accesso'}</h1>
+      <p class="muto">${crea ? 'L\'account consente di seguire le richieste e ricevere gli avvisi sul viaggio.' : 'Accesso con email e password dell\'account.'}</p>
       <div class="segmenti" role="group" aria-label="Tipo di accesso">
         <button type="button" data-modo="crea" aria-pressed="${crea}">Nuovo account</button>
-        <button type="button" data-modo="accedi" aria-pressed="${!crea}">Ho già un account</button>
+        <button type="button" data-modo="accedi" aria-pressed="${!crea}">Account esistente</button>
       </div>
       <form id="modulo" novalidate>
         ${crea ? `<div class="campo"><label for="nome">Nome</label><input type="text" id="nome" autocomplete="given-name" maxlength="40" required></div>` : ''}
@@ -661,7 +661,7 @@
           ${crea ? '<p class="aiuto">Almeno 8 caratteri.</p>' : ''}</div>
         <button class="btn btn-primario" type="submit" style="margin-top:6px">${crea ? 'Crea account' : 'Accedi'}</button>
       </form>
-      ${notaPrototipo('Prototipo: l\'account resta solo su questo telefono e non viene inviato a nessun server. Puoi usare dati di prova.')}`);
+      ${notaPrototipo('Prototipo: l\'account resta solo su questo telefono e non viene inviato ad alcun server. È possibile usare dati di prova.')}`);
     collegaIndietro();
     collegaMostra();
     schermo.querySelectorAll('[data-modo]').forEach((b) => b.addEventListener('click', () => {
@@ -677,28 +677,28 @@
       const email = emailEl.value.trim().toLowerCase();
       const pw = pwEl.value;
       let ok = true;
-      if (nomeEl) ok = erroreCampo(nomeEl, nomeEl.value.trim().length < 2 ? 'Scrivi il tuo nome.' : '') && ok;
-      ok = erroreCampo(emailEl, emailValida(email) ? '' : 'Controlla l\'email: manca qualcosa.') && ok;
+      if (nomeEl) ok = erroreCampo(nomeEl, nomeEl.value.trim().length < 2 ? 'Inserire il nome.' : '') && ok;
+      ok = erroreCampo(emailEl, emailValida(email) ? '' : 'Indirizzo email incompleto.') && ok;
       ok = erroreCampo(pwEl, pw.length >= 8 ? '' : 'La password deve avere almeno 8 caratteri.') && ok;
       if (!ok) return;
       const imp = await impronta(`${email}|${pw}`);
       if (crea) {
         const nome = nomeEl.value.trim();
         document.activeElement.blur();
-        await mostraCaricamento(900, 'Creo il tuo account…');
+        await mostraCaricamento(900, 'Creazione dell\'account…');
         scrivi('coinc_account', JSON.stringify({ nome, email, impronta: imp, creato_il: new Date().toISOString() }));
         entra('viaggiatore');
-        notifica('ok', 'Account creato', `Benvenuto, ${nome}! Cerca il tuo treno per iniziare.`);
+        notifica('ok', 'Account creato', 'Per iniziare, cercare il treno nella Home.');
       } else {
         if (!account || account.email !== email) {
-          erroreCampo(emailEl, 'Su questo telefono non c\'è un account con questa email. Scegli "Nuovo account".');
+          erroreCampo(emailEl, 'Nessun account con questa email su questo telefono. Selezionare "Nuovo account".');
           return;
         }
-        if (account.impronta !== imp) { erroreCampo(pwEl, 'Password sbagliata. Riprova.'); return; }
+        if (account.impronta !== imp) { erroreCampo(pwEl, 'Password non corretta.'); return; }
         document.activeElement.blur();
         await mostraCaricamento(800, 'Accesso in corso…');
         entra('viaggiatore');
-        notifica('ok', 'Accesso eseguito', `Bentornato, ${account.nome}!`);
+        notifica('ok', 'Accesso eseguito', `Accesso effettuato come ${account.nome}.`);
       }
     });
   }
@@ -712,7 +712,7 @@
     mostra(`
       ${barraIndietro()}
       <h1>Accesso capotreno</h1>
-      <p class="muto">Entra con il tuo codice aziendale per vedere chi deve cambiare treno.</p>
+      <p class="muto">Accesso con codice aziendale per visualizzare i passeggeri in coincidenza.</p>
       <div class="segmenti" role="group" aria-label="Codice da usare">
         <button type="button" data-modo="matricola" aria-pressed="${mat}">Matricola</button>
         <button type="button" data-modo="cid" aria-pressed="${!mat}">CID</button>
@@ -721,7 +721,7 @@
         <div class="campo">
           <label for="codice">${mat ? 'Numero di matricola' : 'CID, codice identificativo dipendente'}</label>
           <input type="text" id="codice" ${mat ? 'inputmode="numeric" maxlength="8"' : 'autocapitalize="characters" maxlength="12"'} autocomplete="off" spellcheck="false" required>
-          <p class="aiuto">Lo trovi sul tesserino aziendale.</p>
+          <p class="aiuto">Riportato sul tesserino aziendale.</p>
         </div>
         <button class="btn btn-primario" type="submit" style="margin-top:6px">Entra</button>
       </form>
@@ -763,7 +763,7 @@
   }
 
   async function esci() {
-    const si = await chiediConferma({ icona: 'esci', titolo: 'Vuoi uscire?', testo: 'Per rientrare ti serviranno di nuovo i tuoi dati di accesso.', si: 'Esci', classeSi: 'btn-distruttivo' });
+    const si = await chiediConferma({ icona: 'esci', titolo: 'Uscire dall\'account?', testo: 'Per rientrare saranno necessari i dati di accesso.', si: 'Esci', classeSi: 'btn-distruttivo' });
     if (!si) return;
     const s = sessione();
     scrivi(chiaveNotifiche(), '[]');
@@ -771,7 +771,7 @@
     scrivi('coinc_sessione', '');
     modoAccesso = 'accedi';
     vai('benvenuto');
-    toast('info', 'Sei uscito', 'A presto!');
+    toast('info', 'Uscita effettuata', 'A presto!');
   }
 
   // ---------- 3a. Viaggiatore: i viaggi salvati ----------
@@ -809,7 +809,7 @@
     const [t1, t2] = D.viaggio.treni;
     return `<div class="tre-tempi">
         <div class="st"><b>${ora(t1.partenza)}</b><span>${esc(t1.da)}</span></div>
-        <div class="cambio-chip">${ico('percorso')}<b>Cambio a ${esc(D.viaggio.cambio)}</b><span>${D.viaggio.cambio_min} min</span></div>
+        <div class="cambio-mid" aria-label="Cambio a ${esc(D.viaggio.cambio)}"><span class="ic-cambio">${ico('percorso')}</span><span class="txt-cambio">${esc(D.viaggio.cambio)} · ${D.viaggio.cambio_min} min</span></div>
         <div class="st"><b>${ora(t2.arrivo)}</b><span>${esc(t2.a)}</span></div>
       </div>`;
   }
@@ -841,48 +841,69 @@
     else l.unshift({ id: ID_VIAGGIO, codice: codiceBiglietto || null, aggiunto_il: new Date().toISOString() });
     salvaViaggi(l);
     scrivi('coinc_viaggio_aperto', ID_VIAGGIO);
-    notifica('ok', c ? 'Viaggio aggiornato' : 'Viaggio salvato', 'Lo trovi in "I miei viaggi". Ti avvisiamo se cambia qualcosa.');
-    ricerca = null;
-    vai('viaggio');
+    notifica('ok', c ? 'Viaggio aggiornato' : 'Viaggio salvato', 'Il viaggio è disponibile in "I miei viaggi". Eventuali variazioni saranno notificate.');
+    vibra(20);
+    appenaSalvato = true;
+    disegna(true);
   }
 
   // ---------- Home: cerca il tuo viaggio ----------
   let ricerca = null;
+  const LO_SAPEVI = [
+    ['biglietto', 'Il biglietto regionale di carta, una volta convalidato, è valido 4 ore.'],
+    ['treno', 'In caso di ritardo il capotreno può chiedere alla stazione di trattenere il treno in coincidenza.'],
+    ['rimborso', 'Con un ritardo all\'arrivo di almeno 60 minuti può spettare un indennizzo, secondo il prezzo del biglietto.'],
+    ['assistenza', 'Le persone con disabilità o mobilità ridotta possono richiedere assistenza gratuita alla Sala Blu RFI.'],
+  ];
+  let appenaSalvato = false;
+  function saluto() {
+    const h = Math.floor(oraRoma() / 60);
+    return h >= 5 && h < 13 ? 'Buongiorno' : h >= 13 && h < 18 ? 'Buon pomeriggio' : 'Buonasera';
+  }
   function paginaHome() {
     const acc = leggiJson('coinc_account', {}) || {};
     const [t1, t2] = D.viaggio.treni;
     const salvati = leggiViaggi();
+    const gia = salvati.some((v) => v.id === ID_VIAGGIO);
     let risultato = '';
     if (ricerca && !ricerca.trovato) {
-      risultato = `<div class="esito giallo" style="margin:14px 0 0">${ico('attenzione')}<span>Non troviamo "${esc(ricerca.q)}". Nel prototipo puoi seguire solo il viaggio di prova: prova con il treno ${esc(t1.numero)}.</span></div>`;
+      risultato = `<div class="esito giallo" style="margin:14px 0 0">${ico('attenzione')}<span>Nessun risultato per "${esc(ricerca.q)}". Nel prototipo è disponibile solo il viaggio di prova: treno ${esc(t1.numero)}.</span></div>`;
     } else if (ricerca) {
-      const gia = salvati.some((v) => v.id === ID_VIAGGIO);
       risultato = `<div class="card risultato" style="margin-top:14px">
           <div class="numeri-t">${ricerca.trovato.tipo === 'biglietto' ? `<span class="pillola verde">Biglietto ${esc(ricerca.trovato.codice)}</span>` : ''}<span class="pillola" translate="no">${esc(t1.numero)}</span><span class="pillola" translate="no">${esc(t2.numero)}</span></div>
           <h2 style="margin:0">${esc(t1.da)} → ${esc(t2.a)}</h2>
           ${treTempi()}
           <p class="piccolo" style="margin:-4px 0 14px">${esc(t1.giorni)} · ${durataViaggio()}</p>
-          <button class="btn btn-primario" id="segui">${ico('campana')}${gia ? 'Apri il viaggio' : 'Segui questo viaggio'}</button>
+          <button class="btn ${gia ? 'btn-conferma' : 'btn-primario'} salva-b ${appenaSalvato ? 'appena' : ''}" id="segui"><span class="ic-salva">${ico('biglietto')}<i class="tick">${ico('spunta')}</i></span>${gia ? 'Viaggio salvato' : 'Salva il viaggio'}</button>
         </div>`;
     }
+    const nuovo = !salvati.length;
     mostra(`
-      <p class="saluto">Ciao${acc.nome ? `, ${esc(acc.nome)}` : ''}</p>
-      <p class="sotto-saluto">Cerca il tuo treno</p>
+      <p class="saluto">${saluto()}${acc.nome ? `, ${esc(acc.nome)}` : ''}</p>
+      <p class="sotto-saluto">Ricerca del treno</p>
       <div data-tour="cerca">
         <form class="cerca" id="cerca" role="search">
           ${ico('cerca')}
           <input type="search" id="q" enterkeyhint="search" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Treno o codice biglietto" aria-label="Numero del treno o del biglietto" value="${ricerca ? esc(ricerca.q) : ''}">
           <button class="btn btn-primario" type="submit">Cerca</button>
         </form>
-        <div class="suggerimenti"><span class="piccolo" style="align-self:center">Prova con:</span>${D.viaggio.treni.map((t) => `<button type="button" data-prova="${esc(t.numero)}">Treno ${esc(t.numero)}</button>`).join('')}</div>
+        <div class="suggerimenti"><span class="piccolo" style="align-self:center">Esempi:</span>${D.viaggio.treni.map((t) => `<button type="button" data-prova="${esc(t.numero)}">Treno ${esc(t.numero)}</button>`).join('')}</div>
       </div>
       ${risultato}
-      ${salvati.length ? `<p class="etichetta-sezione">Il viaggio che segui</p>${salvati.map(cardViaggio).join('')}` : ''}`);
+      ${salvati.length ? `<p class="etichetta-sezione" id="sezione-salvati">Il viaggio salvato</p>${salvati.map(cardViaggio).join('')}` : ''}
+      <button class="card guida-card ${nuovo ? 'in-evidenza' : ''}" id="apri-guida">
+        <span class="ic-g">${ico('percorso')}</span>
+        <span class="t-g"><b>Come funziona l'app</b><span>Una breve guida in 5 passi.</span></span>
+        <span class="freccia">${ico('avanti')}</span>
+      </button>
+      <p class="etichetta-sezione">Lo sapevi che</p>
+      <div class="sapevi" role="list">${LO_SAPEVI.map(([i, t], k) => `<div class="sapevi-c" role="listitem" style="--i:${k}"><span>${ico(i)}</span><p>${esc(t)}</p></div>`).join('')}</div>`);
     const fai = (q) => {
       const trovato = cercaViaggio(q);
       ricerca = { q: q.trim(), trovato };
+      appenaSalvato = false;
       if (document.activeElement) document.activeElement.blur();
-      mostraCaricamento(600, 'Cerco il treno…').then(() => {});
+      mostraCaricamento(600, 'Ricerca del treno…').then(() => {});
       animaPagina = true;
       verso = 'scheda';
       disegna(true);
@@ -890,7 +911,16 @@
     $('cerca').addEventListener('submit', (e) => { e.preventDefault(); const q = $('q').value; if (q.trim()) fai(q); });
     schermo.querySelectorAll('[data-prova]').forEach((b) => b.addEventListener('click', () => fai(b.dataset.prova)));
     const s = $('segui');
-    if (s) s.addEventListener('click', () => salvaViaggio(ricerca.trovato.tipo === 'biglietto' ? ricerca.trovato.codice : null));
+    if (s) s.addEventListener('click', () => {
+      if (gia) { scrivi('coinc_viaggio_aperto', ID_VIAGGIO); vai('viaggio'); return; }
+      salvaViaggio(ricerca.trovato.tipo === 'biglietto' ? ricerca.trovato.codice : null);
+    });
+    $('apri-guida').addEventListener('click', () => { scrivi('coinc_guida_viaggiatore', ''); avviaGuida('viaggiatore'); });
+    if (appenaSalvato) {
+      appenaSalvato = false;
+      const sez = $('sezione-salvati');
+      if (sez) setTimeout(() => { sez.scrollIntoView({ behavior: 'smooth', block: 'start' }); const c = schermo.querySelector('.card-viaggio'); if (c) c.classList.add('evidenzia'); }, 650);
+    }
     collegaCard();
   }
 
@@ -899,11 +929,11 @@
     const l = leggiViaggi();
     mostra(`
       <h1>I miei viaggi</h1>
-      <p class="muto">I viaggi che segui. Tocca un viaggio per vedere tutte le informazioni.</p>
+      <p class="muto">Viaggi salvati. Ogni viaggio contiene tutte le informazioni utili.</p>
       ${l.length
         ? `<div style="margin-top:16px">${l.map(cardViaggio).join('')}</div>
            <a class="btn btn-secondario" href="#home">${ico('cerca')}Aggiungi un viaggio</a>`
-        : `<div class="vuoto"><div class="icona-vuoto">${ico('biglietto')}</div><p class="sottotitolo" style="margin:0 0 4px;color:var(--testo)">Nessun viaggio salvato</p><p class="muto">Cerca il tuo treno dalla Home e tocca "Segui questo viaggio".</p></div>
+        : `<div class="vuoto"><div class="icona-vuoto">${ico('biglietto')}</div><p class="sottotitolo" style="margin:0 0 4px;color:var(--testo)">Nessun viaggio salvato</p><p class="muto">I viaggi si salvano dalla Home con "Salva il viaggio".</p></div>
            <a class="btn btn-primario" href="#home">${ico('cerca')}Cerca un viaggio</a>`}`);
     collegaCard();
   }
@@ -929,8 +959,8 @@
   function esitoRimborso() {
     const p = BV().prezzo;
     const r = ritardoFinale().min;
-    if (r >= 120 && p >= 8) return { si: true, quanto: euro(p * 0.5), perche: `Ritardo di ${r} min all'arrivo: ti spetta il 50% del biglietto.` };
-    if (r >= 60 && p >= 16) return { si: true, quanto: euro(p * 0.25), perche: `Ritardo di ${r} min all'arrivo: ti spetta il 25% del biglietto.` };
+    if (r >= 120 && p >= 8) return { si: true, quanto: euro(p * 0.5), perche: `Ritardo di ${r} min all'arrivo: spetta il 50% del prezzo del biglietto.` };
+    if (r >= 60 && p >= 16) return { si: true, quanto: euro(p * 0.25), perche: `Ritardo di ${r} min all'arrivo: spetta il 25% del prezzo del biglietto.` };
     if (r >= 60) return { si: false, perche: `Ritardo di ${r} min, ma con un biglietto da ${euro(p)} l'indennizzo non spetta (serve un biglietto da almeno 8 € e 120 minuti, o da 16 € e 60 minuti).` };
     return { si: false, perche: r ? `Ritardo previsto all'arrivo: ${r} min. L'indennizzo parte da 60 minuti.` : 'Per ora nessun ritardo all\'arrivo: l\'indennizzo parte da 60 minuti.' };
   }
@@ -943,11 +973,25 @@
     const m = v.margine_reale;
     const c = colore(m);
     const mia = stato.mia;
-    const frase = { verde: 'Ce la fai con calma', giallo: 'Cambio stretto', rosso: 'Rischi di perdere il treno' }[c];
+    const frase = { verde: 'Tempo sufficiente per il cambio', giallo: 'Margine ridotto per il cambio', rosso: 'Coincidenza a rischio' }[c];
     const prove = leggiProve();
     const rf = ritardoFinale();
     const rimb = esitoRimborso();
     const B = BV();
+    const certi = D.binari_certi === true;
+    const altra = D.alternative[0];
+    const trenoCard = (t, n, tipo, verso, extra) => `
+        <div class="momento tocca" role="button" tabindex="0" data-fermate="${esc(t.numero)}" aria-label="Fermate del treno ${esc(t.numero)}">
+          <div class="testa-m"><span class="segno">${n}</span><p class="quale">${n === 1 ? 'Primo treno' : 'Secondo treno'}</p>${extra.pill || ''}</div>
+          <p class="treno-n"><b>${tipo} ${esc(t.numero)}</b> · <span>direzione ${esc(verso)}</span></p>
+          <div class="orari3">
+            <div><b>${ora(t.partenza)}</b><span>${esc(t.da)}</span></div>
+            <div class="tratto" aria-hidden="true"><i></i></div>
+            <div class="dx">${extra.arrivo || `<b>${ora(t.arrivo)}</b>`}<span>${esc(t.a)}</span></div>
+          </div>
+          <div class="apri-fermate">${ico('percorso')}<span>Fermate del treno</span>${ico('avanti')}</div>
+        </div>`;
+    const sem = ['rosso', 'giallo', 'verde'].map((k) => `<i class="${k}${k === c ? ' acceso' : ''}"></i>`).join('');
 
     mostra(`
       <button class="indietro" data-torna>${ico('indietro')}I miei viaggi</button>
@@ -957,48 +1001,43 @@
       </div>
       ${bannerRete()}
       <div class="momenti" data-tour="margine">
-        <div class="momento tocca" role="button" tabindex="0" data-fermate="${esc(t1.numero)}">
-          <div class="testa-m"><span class="segno">1</span><p class="quale">Primo treno</p><span class="vedi-f">Fermate${ico('avanti')}</span></div>
-          <div class="orari2"><div><b>${ora(t1.partenza)}</b><span>${esc(t1.da)}</span></div><span class="fr">${ico('avanti')}</span>
-            <div class="dx">${v.ritardo_min ? `<b class="tardi"><s>${ora(t1.arrivo)}</s>${piuMinuti(t1.arrivo, v.ritardo_min)}</b>` : `<b>${ora(t1.arrivo)}</b>`}<span>${esc(t1.a)}</span></div></div>
-          <p class="treno-n"><b>Regionale ${esc(t1.numero)}</b> · <span>direzione Venezia Mestre</span></p>
-          <div class="etichette">${v.ritardo_min ? `<span class="pillola rossa">+${v.ritardo_min} min</span>` : '<span class="pillola verde">In orario</span>'}<span class="pillola">Arrivo al binario ${esc(t1.binario_arrivo)}</span></div>
-        </div>
+        ${trenoCard(t1, 1, 'Regionale', 'Venezia Mestre', {
+          pill: v.ritardo_min ? `<span class="pillola rossa">+${v.ritardo_min} min</span>` : '<span class="pillola verde">In orario</span>',
+          arrivo: v.ritardo_min ? `<b class="tardi"><s>${ora(t1.arrivo)}</s>${piuMinuti(t1.arrivo, v.ritardo_min)}</b>` : '',
+        })}
         <div class="momento cambio ${c}" role="status">
-          <div class="testa-m"><span class="segno">${ico('percorso')}</span><p class="quale">Cambio a ${esc(D.viaggio.cambio)}</p></div>
-          <div class="grande">${m >= 0 ? m : 0}<small>min per cambiare</small></div>
+          <div class="testa-m"><span class="segno">${ico('percorso')}</span><p class="quale">Cambio a ${esc(D.viaggio.cambio)}</p><span class="semaforo" aria-label="${frase}">${sem}</span></div>
+          <div class="grande">${m >= 0 ? m : 0}<small>min disponibili</small></div>
           <p class="stato-c">${frase}</p>
-          <div class="percorso-c">${ico('passeggero')}<span>Dal binario ${esc(t1.binario_arrivo)} al binario ${esc(t2.binario_partenza)}: ${v.minuti_attraversamento} min a piedi. Sulla carta hai ${v.cambio_min} min${v.ritardo_min ? `, meno ${v.ritardo_min} di ritardo` : ''}.</span></div>
+          ${certi ? `<div class="percorso-c">${ico('passeggero')}<span>Dal binario ${esc(t1.binario_arrivo)} al binario ${esc(t2.binario_partenza)}: ${v.minuti_attraversamento} min a piedi.</span></div>` : ''}
         </div>
         <div class="momento-azione">${richiestaHtml(mia, c, v.ritardo_min > 0)}</div>
-        <div class="momento tocca" role="button" tabindex="0" data-fermate="${esc(t2.numero)}">
-          <div class="testa-m"><span class="segno">2</span><p class="quale">Secondo treno</p><span class="vedi-f">Fermate${ico('avanti')}</span></div>
-          <div class="orari2"><div><b>${ora(t2.partenza)}</b><span>${esc(t2.da)}</span></div><span class="fr">${ico('avanti')}</span><div class="dx"><b>${ora(t2.arrivo)}</b><span>${esc(t2.a)}</span></div></div>
-          <p class="treno-n"><b>Regionale Veloce ${esc(t2.numero)}</b> · <span>direzione ${esc(t2.capolinea || 'Bologna Centrale')}</span></p>
-          <div class="etichette"><span class="pillola">Parte dal binario ${esc(t2.binario_partenza)}</span>${mia && mia.stato === 'confermata' ? '<span class="pillola verde">Ti aspetta</span>' : ''}</div>
-        </div>
+        ${trenoCard(t2, 2, 'Regionale Veloce', t2.capolinea || 'Bologna Centrale', {
+          pill: mia && mia.stato === 'confermata' ? '<span class="pillola verde">In attesa del passeggero</span>' : '',
+        })}
       </div>
 
-      <p class="etichetta-sezione">Il mio biglietto</p>
-      <div class="card">
-        <div class="mio-biglietto">
-          <div><div class="prezzo">${euro(B.prezzo)}</div><div class="tipo-b">${esc(B.tipo)} · ${esc(B.classe)}</div></div>
-          <span class="pillola arancio">Prezzo di esempio</span>
-          <div class="vale">
-            <div class="vale-riga">${ico('treno')}<span>Vale per i treni ${esc(t1.numero)} e ${esc(t2.numero)} di oggi, da ${esc(t1.da)} a ${esc(t2.a)}.</span></div>
-            <div class="vale-riga">${ico('orologio')}<span>Se è di carta e lo convalidi prima delle ${ora(t1.partenza)}, vale fino alle ${valeFino()}.</span></div>
-            <div class="vale-riga">${ico('percorso')}<span>Se perdi il cambio, con lo stesso biglietto puoi prendere il treno delle ${esc(D.alternative[0].dettaglio.match(/\d+\.\d+$/) ? D.alternative[0].dettaglio.match(/\d+\.\d+$/)[0] : '')} per ${esc(t2.a)}.</span></div>
-          </div>
+      <p class="etichetta-sezione">Il biglietto</p>
+      <div class="card biglietto-c">
+        <div class="riga-big">
+          <span class="ic-big">${ico('biglietto')}</span>
+          <span class="t-big"><b>Biglietto regionale</b><span>Corsa semplice · ${esc(B.classe)}</span></span>
+          <span class="prezzo-p">${euro(B.prezzo)}</span>
         </div>
         <div class="codice-b"><span>${viaggio.codice ? 'Codice biglietto' : 'Numero dei treni'}<b translate="no">${esc(viaggio.codice || `${t1.numero} + ${t2.numero}`)}</b></span><button id="copia-codice" aria-label="Copia">${ico('copia')}</button></div>
+        <div class="domande">
+          ${domanda('Fino a quando è valido il biglietto?', `<p>Biglietto di carta: valido 4 ore dalla convalida. Se convalidato prima delle ${ora(t1.partenza)}, è valido fino alle ${valeFino()}.</p><p>Biglietto digitale: valido per i treni ${esc(t1.numero)} e ${esc(t2.numero)} di oggi.</p>`)}
+          ${domanda('Cosa succede se si perde il cambio?', `<p>Con lo stesso biglietto è possibile proseguire con il treno delle ${ora(altra.partenza)} per ${esc(t2.a)}. Le alternative sono disponibili alla voce "Se si perde la coincidenza".</p>`)}
+          ${domanda('Spetta un rimborso?', `<p>${esc(rimb.perche)}</p><a class="link-d" href="#rimborso">Condizioni e richiesta${ico('avanti')}</a>`)}
+        </div>
+        ${tastoAlternative(rf)}
       </div>
 
       <div class="azioni-viaggio due">
-        <a class="azione" href="#rimborso">${ico('rimborso')}<span>Rimborso<small>${rimb.si ? `Ti spetta ${esc(rimb.quanto)}` : 'Per ora non spetta'}</small></span></a>
+        <a class="azione" href="#rimborso">${ico('rimborso')}<span>Rimborso<small>${rimb.si ? `Spettante: ${esc(rimb.quanto)}` : 'Al momento non spettante'}</small></span></a>
         <button class="azione" id="vai-prove">${ico('documento')}<span>Prove di ritardo<small>${prove.length ? `${prove.length} salvate` : 'Nessun ritardo'}</small></span></button>
       </div>
 
-      ${altCards(rf)}
       <button class="btn btn-distruttivo-tenue" id="rimuovi" style="margin-top:8px">${ico('cestino')}Rimuovi dai miei viaggi</button>`);
 
     schermo.querySelector('[data-torna]').addEventListener('click', () => vai('viaggi'));
@@ -1012,9 +1051,9 @@
       el.addEventListener('click', apri);
       el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); apri(); } });
     });
-    schermo.querySelectorAll('[data-alt]').forEach((el) => el.addEventListener('click', () => apriAlternativa(Number(el.dataset.alt))));
+    $('apri-alt').addEventListener('click', () => apriListaAlternative(rf));
     $('rimuovi').addEventListener('click', async () => {
-      const si = await chiediConferma({ icona: 'cestino', titolo: 'Rimuovere il viaggio?', testo: 'Non riceverai più gli avvisi su questo viaggio. Puoi sempre cercarlo di nuovo dalla Home.', si: 'Rimuovi', classeSi: 'btn-distruttivo' });
+      const si = await chiediConferma({ icona: 'cestino', titolo: 'Rimuovere il viaggio?', testo: 'Gli avvisi su questo viaggio saranno interrotti. Il viaggio resta ricercabile dalla Home.', si: 'Rimuovi', classeSi: 'btn-distruttivo' });
       if (!si) return;
       salvaViaggi(leggiViaggi().filter((x) => x.id !== viaggio.id));
       toast('ok', 'Viaggio rimosso');
@@ -1028,8 +1067,8 @@
       if (leggiCoda()) { scriviCoda(null); notifica('info', 'Richiesta annullata', 'Non la manderemo al capotreno.'); ultimaFirma = ''; disegna(); return; }
       try {
         await chiama('annulla', { vid });
-        notifica('info', 'Richiesta annullata', 'Il capotreno vede che non ti serve più.');
-      } catch (e) { toast('errore', 'Non riesco ad annullare', e.rete ? 'Senza rete non posso annullare: riprova tra poco.' : e.message); }
+        notifica('info', 'Richiesta annullata', 'Il capotreno è stato informato dell\'annullamento.');
+      } catch (e) { toast('errore', 'Non riesco ad annullare', e.rete ? 'Annullamento non possibile senza connessione. Riprovare tra poco.' : e.message); }
       aggiorna(true);
     });
     const bSms = $('apri-sms');
@@ -1042,6 +1081,12 @@
     return `${Math.floor(d / 60)} h ${d % 60} min`;
   }
   const sezioniAperte = {};
+  const aperto = (k, def) => ((sezioniAperte[k] !== undefined ? sezioniAperte[k] : def) ? 'open' : '');
+  function collegaSezioni() { schermo.querySelectorAll('details[data-sez]').forEach((d) => d.addEventListener('toggle', () => { sezioniAperte[d.dataset.sez] = d.open; })); }
+  function domanda(titolo, corpo) {
+    const open = sezioniAperte[titolo];
+    return `<details class="domanda" data-sez="${esc(titolo)}" ${open ? 'open' : ''}><summary><span>${esc(titolo)}</span>${ico('avanti')}</summary><div class="risposta">${corpo}</div></details>`;
+  }
   function sezione(titolo, icona, corpo, aperta, extra) {
     const open = sezioniAperte[titolo] !== undefined ? sezioniAperte[titolo] : aperta;
     return `<details class="card apri" data-sez="${esc(titolo)}" ${open ? 'open' : ''}><summary><span class="titolo-icona">${ico(icona)}${esc(titolo)} ${extra || ''}</span><span class="chevron">${ico('avanti')}</span></summary>
@@ -1062,42 +1107,58 @@
             <div class="t dx"><b>${ora(a.arrivo)}</b><span>${esc(t2.a)}</span></div>
           </div>
           <div class="info-a"><span class="nome-a">${esc(a.treni)}</span>${dopo > 0 ? `<span class="dopo-a">+${dopo} min</span>` : ''}</div>
-          <div class="vai-a"><span>Cosa devo fare?</span>${ico('avanti')}</div>
+          <div class="vai-a"><span>Come procedere</span>${ico('avanti')}</div>
         </button>`;
     }).join('');
-    return `<section class="piano-b${rf.persa ? ' attivo' : ''}" aria-labelledby="pb-titolo">
-        <div class="testa-pb">${ico('percorso')}<div><h2 id="pb-titolo">Se perdi la coincidenza</h2>
-          <p>${rf.persa ? `Con questo ritardo perdi il cambio: arrivi a ${esc(t2.a)} alle ${esc(rf.arrivo)}, ${rf.min} min dopo.` : `Ti serve solo se il treno delle ${ora(t2.partenza)} parte senza di te.`}</p></div></div>
-        ${carte}
-        <p class="nota-pb">${esc(D.nota_alternative || '')}</p>
-      </section>`;
+    return `<p class="testo-foglio">${rf.persa ? `Con il ritardo attuale la coincidenza non è garantita: arrivo a ${esc(t2.a)} alle ${esc(rf.arrivo)}, ${rf.min} min dopo.` : 'Treni alternativi, da consultare solo in caso di necessità.'}</p>
+      <div class="lista-alt">${carte}</div>
+      <p class="nota-pb">${esc(D.nota_alternative || '')}</p>`;
+  }
+
+  // Tasto "Se si perde la coincidenza" sotto il biglietto: apre le alternative in un foglio dal basso
+  function tastoAlternative(rf) {
+    return `<button class="tasto-alt${rf.persa ? ' attivo' : ''}" id="apri-alt">
+        <span class="ic-ta">${ico('percorso')}</span>
+        <span class="t-ta"><b>Se si perde la coincidenza</b><small>${rf.persa ? 'Coincidenza a rischio: treni alternativi' : `${D.alternative.length} treni alternativi per ${esc(D.viaggio.treni[1].a)}`}</small></span>
+        <span class="chev-ta">${ico('avanti')}</span>
+      </button>`;
+  }
+  function apriListaAlternative(rf) {
+    const { f, chiudi } = apriFoglio(`<div class="icona-foglio arancio">${ico('percorso')}</div>
+      <h2>Se si perde la coincidenza</h2>${altCards(rf)}
+      <button class="btn btn-secondario" data-chiudi>Chiudi</button>`);
+    f.classList.add('foglio-alt');
+    f.querySelector('[data-chiudi]').addEventListener('click', () => chiudi(false));
+    f.querySelectorAll('[data-alt]').forEach((el) => el.addEventListener('click', () => {
+      chiudi(false);
+      setTimeout(() => apriAlternativa(Number(el.dataset.alt)), 220);
+    }));
   }
 
   function richiestaHtml(mia, c, inRitardo) {
     const coda = leggiCoda();
     const attivi = ['inviata', 'vista', 'stiamo_chiedendo', 'nessuna_risposta'];
     if (coda && !(mia && attivi.includes(mia.stato))) {
-      return `<div class="card" data-tour="avvisa"><h2>La tua richiesta</h2>
-        <div class="esito giallo">${ico('orologio')}<span>${coda.sms ? `Hai preparato un SMS (treno ${esc(coda.treno)} → ${esc(coda.coincidenza)}). Appena torna internet la richiesta entra anche nell'app, così ne segui lo stato.` : 'In coda: qui non c\'è rete. La mandiamo da sola al capotreno appena torna il segnale.'}</span></div>
-        <p class="piccolo" style="margin:8px 0 12px">Preparata alle ${orario(coda.il)}. Tieni l'app aperta se puoi: si invia prima.</p>
-        ${coda.sms ? '' : `<button class="btn btn-secondario" id="apri-sms">${ico('messaggio')}Manda anche un SMS</button>`}
-        <button class="btn btn-distruttivo-tenue" id="annulla">Non mi serve più, annulla</button></div>`;
+      return `<div class="card" data-tour="avvisa"><h2>Richiesta al capotreno</h2>
+        <div class="esito giallo">${ico('orologio')}<span>${coda.sms ? `SMS preparato (treno ${esc(coda.treno)} → ${esc(coda.coincidenza)}). Al ritorno della connessione la richiesta sarà visibile anche nell'app.` : 'Richiesta in attesa: connessione assente. Sarà inviata al capotreno al ritorno del segnale.'}</span></div>
+        <p class="piccolo" style="margin:8px 0 12px">Preparata alle ${orario(coda.il)}. L'invio è più rapido con l'app aperta.</p>
+        ${coda.sms ? '' : `<button class="btn btn-secondario" id="apri-sms">${ico('messaggio')}Invia anche un SMS</button>`}
+        <button class="btn btn-distruttivo-tenue" id="annulla">Annulla la richiesta</button></div>`;
     }
     const finale = mia && ['confermata', 'rifiutata', 'non_serve_piu'].includes(mia.stato);
     if (!mia || (!finale && !attivi.includes(mia.stato))) {
       if (c === 'verde' && !inRitardo) {
-        return `<div data-tour="avvisa"><button class="btn btn-primario" disabled>${ico('invia')}Avvisa il capotreno</button>
-          <p class="piccolo" style="text-align:center;margin-top:-2px">Si attiva se il treno è in ritardo.</p></div>`;
+        return `<div data-tour="avvisa"><button class="btn btn-primario" disabled>${ico('invia')}Avvisa il capotreno</button></div>`;
       }
       return `<div data-tour="avvisa"><button class="btn btn-primario" id="avvisa">${ico('invia')}Avvisa il capotreno</button>
-        <p class="piccolo" style="text-align:center;margin-top:-2px">Chiederà alla stazione se il treno per ${esc(D.viaggio.treni[1].a)} può aspettarti.</p></div>`;
+        <p class="piccolo" style="text-align:center;margin-top:-2px">Il capotreno verifica con la stazione la possibilità di attesa del treno per ${esc(D.viaggio.treni[1].a)}.</p></div>`;
     }
     const ordine = { inviata: 0, vista: 1, nessuna_risposta: 1, stiamo_chiedendo: 2, confermata: 3, rifiutata: 3, non_serve_piu: 3 };
     const n = ordine[mia.stato];
     const passi = [
       `Richiesta inviata al capotreno del treno delle ${ora(D.viaggio.treni[0].partenza)}`,
-      'Il capotreno ha letto la tua richiesta',
-      `Il capotreno sta chiedendo alla stazione di ${D.viaggio.cambio}`,
+      'Richiesta letta dal capotreno',
+      `Verifica in corso con la stazione di ${D.viaggio.cambio}`,
       'Risposta',
     ];
     const li = passi
@@ -1108,14 +1169,14 @@
       .join('');
     const t2 = D.viaggio.treni[1];
     let esito = '';
-    if (mia.stato === 'confermata') esito = `<div class="esito verde">${ico('spunta')}<span>Il treno delle ${ora(t2.partenza)} ti aspetta. Scendi e vai al binario ${esc(t2.binario_partenza)}.</span></div>`;
-    if (mia.stato === 'rifiutata') esito = `<div class="esito rosso">${ico('x')}<span>Il treno delle ${ora(t2.partenza)} non può aspettare. Guarda i treni alternativi qui sotto.</span></div>`;
-    if (mia.stato === 'non_serve_piu') esito = `<div class="esito verde">${ico('spunta')}<span>Il treno ha recuperato: arrivi in tempo, nessuna attesa necessaria.</span></div>`;
-    if (mia.stato === 'nessuna_risposta') esito = `<div class="esito giallo">${ico('orologio')}<span>Nessuna risposta dopo ${stato.viaggio.minuti_timeout} minuti. Il capotreno può ancora rispondere; intanto guarda i treni alternativi qui sotto.</span></div>`;
-    if (mia.stato === 'inviata') esito = '<p class="piccolo" style="margin:4px 0 0">In attesa di risposta. Puoi chiudere l\'app: ti avvisiamo noi.</p>';
+    if (mia.stato === 'confermata') esito = `<div class="esito verde">${ico('spunta')}<span>Il treno delle ${ora(t2.partenza)} attenderà il passeggero${D.binari_certi ? `, al binario ${esc(t2.binario_partenza)}` : ''}.</span></div>`;
+    if (mia.stato === 'rifiutata') esito = `<div class="esito rosso">${ico('x')}<span>Il treno delle ${ora(t2.partenza)} non può attendere. I treni alternativi sono disponibili alla voce "Se si perde la coincidenza".</span></div>`;
+    if (mia.stato === 'non_serve_piu') esito = `<div class="esito verde">${ico('spunta')}<span>Ritardo recuperato: arrivo in tempo per la coincidenza.</span></div>`;
+    if (mia.stato === 'nessuna_risposta') esito = `<div class="esito giallo">${ico('orologio')}<span>Nessuna risposta dopo ${stato.viaggio.minuti_timeout} minuti. La risposta può ancora arrivare; i treni alternativi sono disponibili alla voce "Se si perde la coincidenza".</span></div>`;
+    if (mia.stato === 'inviata') esito = '<p class="piccolo" style="margin:4px 0 0">In attesa di risposta. La risposta sarà notificata anche ad app chiusa.</p>';
 
-    let html = `<div class="card" data-tour="avvisa"><h2>La tua richiesta</h2><ol class="passi">${li}</ol>${esito}`;
-    if (!finale) html += '<button class="btn btn-distruttivo-tenue" id="annulla" style="margin-top:14px">Non mi serve più, annulla</button>';
+    let html = `<div class="card" data-tour="avvisa"><h2>Richiesta al capotreno</h2><ol class="passi">${li}</ol>${esito}`;
+    if (!finale) html += '<button class="btn btn-distruttivo-tenue" id="annulla" style="margin-top:14px">Annulla la richiesta</button>';
     html += '</div>';
     return html;
   }
@@ -1162,7 +1223,7 @@
       const x = extra(i, n) || {};
       const cls = [i <= ultima ? 'fatta' : 'dafare', i === ultima ? 'qui' : '', x.classe || ''].join(' ');
       const orario2 = rit && i > 0 && i > ultima ? `<s>${ora(o)}</s> <b class="tardi">${daMinuti(orari[i])}</b>` : `<b>${ora(o)}</b>`;
-      return `<li class="${cls}" style="--i:${i}"><span class="pallino"></span><span class="nome-f"><span>${esc(n)}</span>${x.sotto ? `<span class="sotto-f">${x.sotto}</span>` : ''}</span><span class="ora-f">${orario2}</span></li>${i === ultima && i < fermate.length - 1 && orari[i] !== quando ? `<li class="treno-ora" aria-label="Il treno è qui">${ico('treno')}</li>` : ''}`;
+      return `<li class="${cls}" style="--i:${i}"><span class="pallino"></span><span class="nome-f"><span>${esc(n)}</span>${x.sotto ? `<span class="sotto-f">${x.sotto}</span>` : ''}</span><span class="ora-f">${orario2}</span></li>${x.dopo ? `<li class="dopo-f ${i <= ultima ? 'fatta' : ''}">${x.dopo}</li>` : ''}${i === ultima && i < fermate.length - 1 && orari[i] !== quando ? `<li class="treno-ora" aria-label="Il treno è qui">${ico('treno')}</li>` : ''}`;
     }).join('')}</ol>`;
   }
   function apriFermate(numero) {
@@ -1176,7 +1237,7 @@
     const scendi = fermate.findIndex(([n]) => n === t.a);
     const lista = lineaFermateHtml(st, (i) => ({
       classe: i >= sali && i <= scendi ? 'mia' : '',
-      sotto: i === sali ? '<span class="tag-f">Sali qui</span>' : i === scendi ? `<span class="tag-f">${primo ? 'Scendi e cambia' : 'Scendi qui'}</span>` : '',
+      sotto: i === sali ? '<span class="tag-f">Salita</span>' : i === scendi ? `<span class="tag-f">${primo ? 'Discesa e cambio' : 'Discesa'}</span>` : '',
     }));
     const { f, chiudi } = apriFoglio(`
         <h2 style="margin-bottom:2px">${primo ? 'Regionale' : 'Regionale Veloce'} ${esc(numero)}</h2>
@@ -1203,7 +1264,7 @@
           ${B.fasce.map(([n, da, a], i) => `<div class="fascia" style="--i:${i}"><span>${esc(n)}</span><b>${esc(da)} – ${esc(a)}</b></div>`).join('')}
         </div>
         <p class="piccolo" style="text-align:left">Orari indicativi dal sito RFI: da confermare in stazione.</p>
-        <a class="btn btn-secondario" href="${esc(B.online)}" target="_blank" rel="noopener">${ico('telefono')}Oppure compralo online</a>
+        <a class="btn btn-secondario" href="${esc(B.online)}" target="_blank" rel="noopener">${ico('telefono')}Acquisto online</a>
         <button class="btn btn-terziario" data-chiudi>Chiudi</button>`);
     f.classList.add('sopra');
     f.querySelector('[data-chiudi]').addEventListener('click', () => chiudi(false));
@@ -1220,18 +1281,18 @@
         <div class="icona-foglio">${ico('biglietto')}</div>
         <h2>${esc(a.titolo)}</h2>
         <p class="muto">${esc(a.dettaglio)}</p>
-        <p class="etichetta-sezione" style="text-align:left;margin-top:4px">Che biglietto hai?</p>
-        <div class="segmenti" role="group" aria-label="Che biglietto hai?">
+        <p class="etichetta-sezione" style="text-align:left;margin-top:4px">Tipo di biglietto</p>
+        <div class="segmenti" role="group" aria-label="Tipo di biglietto">
           <button data-tipo="carta" aria-pressed="true">Di carta</button>
           <button data-tipo="digitale" aria-pressed="false">Digitale (app o sito)</button>
         </div>
         <div id="esito-alt" style="text-align:left"></div>
         <button class="btn btn-terziario" data-chiudi>Chiudi</button>`);
     const esitoAlt = f.querySelector('#esito-alt');
-    const vale = (testo) => `<div class="esito-grande verde">${ico('spunta')}<b>Puoi prendere questo treno con lo stesso biglietto</b><span>${testo}</span></div>`;
-    const compra = (testo) => `<div class="esito-grande arancio">${ico('biglietto')}<b>Ti serve un biglietto nuovo</b><span>${testo}</span></div>
+    const vale = (testo) => `<div class="esito-grande verde">${ico('spunta')}<b>Biglietto valido per questo treno</b><span>${testo}</span></div>`;
+    const compra = (testo) => `<div class="esito-grande arancio">${ico('biglietto')}<b>Occorre un nuovo biglietto</b><span>${testo}</span></div>
         <div class="scelte-b">
-          <a class="btn btn-primario" href="${esc(D.biglietterie.online)}" target="_blank" rel="noopener">${ico('telefono')}Compralo online</a>
+          <a class="btn btn-primario" href="${esc(D.biglietterie.online)}" target="_blank" rel="noopener">${ico('telefono')}Acquisto online</a>
           <button class="btn btn-secondario" data-stazione>${ico('casa')}In biglietteria</button>
         </div>
 `;
@@ -1243,8 +1304,8 @@
           : compra(`Il biglietto di carta vale fino alle ${valeFino()}, ma questo treno arriva alle ${ora(a.arrivo)}.`);
       } else {
         esitoAlt.innerHTML = rit
-          ? vale(`Hai perso il cambio per il ritardo del primo treno: puoi continuare con il treno delle ${partenza}. Mostra il biglietto al capotreno e spiegagli che hai perso la coincidenza.`)
-          : compra('Il biglietto digitale vale solo per i treni che hai scelto. Senza un ritardo del primo treno, per un altro treno serve un biglietto nuovo.');
+          ? vale(`Coincidenza persa per il ritardo del primo treno: il viaggio può proseguire con il treno delle ${partenza}. Il biglietto va mostrato al capotreno, segnalando la coincidenza persa.`)
+          : compra('Il biglietto digitale vale solo per i treni indicati. In assenza di ritardo del primo treno, per un altro treno occorre un nuovo biglietto.');
       }
       const bS = esitoAlt.querySelector('[data-stazione]');
       if (bS) bS.addEventListener('click', apriBiglietteria);
@@ -1303,7 +1364,7 @@
 
   function provaCorpo(prove) {
     if (!prove.length) {
-      return '<p class="muto" style="margin:0">Nessun ritardo finora. Se il tuo treno è in ritardo, qui salviamo da soli data, treno, orario previsto e orario reale: ti serve per un eventuale rimborso.</p>';
+      return '<p class="muto" style="margin:0">Nessun ritardo registrato. In caso di ritardo l\'app salva automaticamente data, treno, orario previsto e orario reale, utili per un eventuale rimborso.</p>';
     }
     return `${prove.map((p, i) => `<div class="prova">
           <b>${esc(dataIt(p.data))}</b><br>
@@ -1318,7 +1379,7 @@
     const prove = leggiProve();
     radice.querySelectorAll('[data-copia]').forEach((b) => b.addEventListener('click', async () => {
       const t = testoProva(prove[Number(b.dataset.copia)]);
-      try { await navigator.clipboard.writeText(t); toast('ok', 'Testo copiato', 'Puoi incollarlo in una mail o in un messaggio.'); }
+      try { await navigator.clipboard.writeText(t); toast('ok', 'Testo copiato', 'Il testo può essere incollato in una email o in un messaggio.'); }
       catch (e) { window.prompt('Copia questo testo:', t); }
     }));
     radice.querySelectorAll('[data-condividi]').forEach((b) => b.addEventListener('click', () => {
@@ -1332,13 +1393,13 @@
     const t2 = D.viaggio.treni[1];
     const { f, chiudi } = apriFoglio(`
         <div class="icona-foglio">${ico('invia')}</div>
-        <h2>Avvisiamo il capotreno?</h2>
-        <p class="muto">Diciamo al capotreno del treno delle ${ora(t1.partenza)} che devi cambiare a ${esc(D.viaggio.cambio)} per il treno delle ${ora(t2.partenza)} per ${esc(t2.a)}. Lui chiede alla stazione se il treno può aspettarti.</p>
-        <label class="voce-switch" style="text-align:left;margin:0 0 12px;border-top:1px solid var(--linea);border-bottom:1px solid var(--linea)">${ico('assistenza')}<span class="testi-s"><b>Ho bisogno di assistenza</b><span>Disabilità o difficoltà motorie: il capotreno lo sa e avvisa chi deve aiutarti.</span></span>
+        <h2>Avvisare il capotreno?</h2>
+        <p class="muto">Il capotreno del treno delle ${ora(t1.partenza)} riceve la richiesta di cambio a ${esc(D.viaggio.cambio)} per il treno delle ${ora(t2.partenza)} per ${esc(t2.a)} e verifica con la stazione la possibilità di attesa.</p>
+        <label class="voce-switch" style="text-align:left;margin:0 0 12px;border-top:1px solid var(--linea);border-bottom:1px solid var(--linea)">${ico('assistenza')}<span class="testi-s"><b>Assistenza necessaria</b><span>Disabilità o mobilità ridotta: il capotreno ne è informato e attiva l\'assistenza.</span></span>
           <span class="switch"><input type="checkbox" role="switch" id="assist-c" ${pref().assistenza ? 'checked' : ''}><i></i></span></label>
         <button class="btn btn-conferma" id="conferma">${ico('spunta')}Sì, avvisa il capotreno</button>
-        ${senzaRete ? `<div class="esito giallo" style="margin:4px 0 10px;text-align:left">${ico('wifi')}<span>Qui non c'è internet: la richiesta parte da sola quando torna il segnale. Se è urgente, manda un SMS.</span></div>
-        <button class="btn btn-secondario" id="sms-c">${ico('messaggio')}Manda un SMS</button>` : ''}
+        ${senzaRete ? `<div class="esito giallo" style="margin:4px 0 10px;text-align:left">${ico('wifi')}<span>Connessione assente: la richiesta sarà inviata al ritorno del segnale. In caso di urgenza è disponibile l'invio tramite SMS.</span></div>
+        <button class="btn btn-secondario" id="sms-c">${ico('messaggio')}Invia SMS</button>` : ''}
         <button class="btn btn-terziario" id="chiudi">Non ora</button>`);
     f.querySelector('#chiudi').addEventListener('click', () => chiudi());
     const bSmsC = f.querySelector('#sms-c');
@@ -1348,12 +1409,12 @@
       const extra = { assistenza: f.querySelector('#assist-c').checked, lingua: window.LINGUA.attuale };
       try {
         await chiama('richiesta', { vid, ...extra });
-        notifica('ok', 'Messaggio inviato', `Il capotreno del treno delle ${ora(t1.partenza)} ha ricevuto la tua richiesta.`);
+        notifica('ok', 'Messaggio inviato', `Il capotreno del treno delle ${ora(t1.partenza)} ha ricevuto la richiesta.`);
       } catch (err) {
         if (err.rete) {
           scriviCoda({ il: new Date().toISOString(), ...extra });
           senzaRete = true;
-          notifica('attenzione', 'Richiesta in coda', 'Qui non c\'è rete: la mandiamo appena torna il segnale.');
+          notifica('attenzione', 'Richiesta in coda', 'Connessione assente: l\'invio avverrà al ritorno del segnale.');
         } else toast('errore', 'Richiesta non inviata', err.message);
       }
       ultimaFirma = '';
@@ -1391,17 +1452,17 @@
     const [t1] = D.viaggio.treni;
     if (!n) {
       mostra(`
-        <h1>Su che treno sei a bordo?</h1>
-        <p class="muto">Scrivi il numero del treno che stai facendo oggi: l'app si collega alla tua corsa e ti mostra le richieste dei passeggeri.</p>
+        <h1>Treno in servizio</h1>
+        <p class="muto">Inserire il numero del treno in servizio oggi: l\'app si collega alla corsa e mostra le richieste dei passeggeri.</p>
         <div data-tour="treno-ct">
           <form class="cerca" id="cerca-ct" role="search">
             ${ico('treno')}
             <input type="search" id="q-ct" inputmode="numeric" enterkeyhint="go" autocomplete="off" placeholder="Numero del treno" aria-label="Numero del treno">
             <button class="btn btn-primario" type="submit">Collega</button>
           </form>
-          <div class="suggerimenti"><span class="piccolo" style="align-self:center">Prova con:</span><button type="button" data-prova="${esc(t1.numero)}">Treno ${esc(t1.numero)}</button></div>
+          <div class="suggerimenti"><span class="piccolo" style="align-self:center">Esempi:</span><button type="button" data-prova="${esc(t1.numero)}">Treno ${esc(t1.numero)}</button></div>
         </div>
-        ${ricercaCt && ricercaCt !== t1.numero ? `<div class="esito giallo" style="margin:14px 0 0">${ico('attenzione')}<span>Il treno ${esc(ricercaCt)} non è nel prototipo. Per la prova usa il treno ${esc(t1.numero)}.</span></div>` : ''}`);
+        ${ricercaCt && ricercaCt !== t1.numero ? `<div class="esito giallo" style="margin:14px 0 0">${ico('attenzione')}<span>Il treno ${esc(ricercaCt)} non è nel prototipo. Per la prova è disponibile il treno ${esc(t1.numero)}.</span></div>` : ''}`);
       const collega = async (q) => {
         const num = q.replace(/\D/g, '');
         if (!num) return;
@@ -1410,7 +1471,7 @@
         ricercaCt = '';
         await mostraCaricamento(900, 'Mi collego al treno…');
         scrivi('coinc_treno_ct', num);
-        notifica('ok', 'Treno collegato', `Sei sul ${num}. Le richieste dei passeggeri arrivano in "A bordo".`);
+        notifica('ok', 'Treno collegato', `Treno ${num} collegato. Le richieste dei passeggeri compaiono in "A bordo".`);
         animaPagina = true;
         verso = 'scheda';
         disegna(true);
@@ -1428,38 +1489,40 @@
       <h1>Treno ${esc(n)}</h1>
       <p class="muto">Regionale Mantova → Venezia Mestre · ${v.ritardo_min ? `<span class="pillola rossa">+${v.ritardo_min} min</span>` : '<span class="pillola verde">In orario</span>'}</p>
       ${bottoneRichieste(rich)}
-      <p class="etichetta-sezione">Coincidenze a ${esc(D.viaggio.cambio)} · arrivo ${esc(arrivo)}</p>
+      <p class="etichetta-sezione">La corsa di oggi</p>
       <div class="card" data-tour="treno-ct">
-        <ul class="coinc-ct">
-          ${COINC().map((x) => {
-            const k = contaPer(rich, x.numero);
-            const margine = minuti(x.partenza) - minuti(arrivo);
-            return `<li>
-              <span class="ora-c">${esc(x.partenza)}</span>
-              <span class="dove-c"><b>${esc(x.verso)}</b><span>${esc(x.tipo)} ${esc(x.numero)}${x.binario ? ` · binario ${esc(x.binario)}` : ''}</span>
-                <span class="margine-c ${margine < 0 ? 'rosso' : margine < 5 ? 'giallo' : ''}">${margine < 0 ? 'Già partito all\'arrivo' : `${margine} min dopo il tuo arrivo`}</span></span>
-              <span class="conta-c">
-                <span class="conta ${k.tutte - k.assist ? '' : 'zero'}">${ico('passeggero')}${k.tutte - k.assist}</span>
-                <span class="conta assist ${k.assist ? '' : 'zero'}">${ico('assistenza')}${k.assist}</span>
-              </span></li>`;
-          }).join('')}
-        </ul>
-        <p class="piccolo" style="margin:8px 0 0">Per ogni coincidenza: quante richieste (blu) e quante con assistenza (viola). Binari da verificare.</p>
-      </div>
-      <p class="etichetta-sezione">La tua corsa di oggi</p>
-      <div class="card">
-        <div class="dove-ora" style="margin-bottom:6px">${ico('treno')}<span><b>Dove si trova adesso</b>${esc(stCt.dove)}</span></div>
+        <div class="dove-ora" style="margin-bottom:6px">${ico('treno')}<span><b>Posizione attuale</b>${esc(stCt.dove)}</span></div>
         ${stCt.inCorsa ? '' : `<p class="piccolo" style="margin:0 0 4px">Posizione di prova alle ${ora(D.ore_prova || '07:04')}.</p>`}
         ${lineaFermateHtml(stCt, (i, nome) => {
           const tipo = (D.corsa_capotreno.find(([n]) => n === nome) || [])[2];
-          if (tipo === 'coincidenze') return { classe: 'nodo forte', sotto: `<span class="tag-f pieno">${COINC().length} coincidenze · ${rich.length} ${rich.length === 1 ? 'richiesta' : 'richieste'}</span>` };
-          if (tipo === 'nodo') return { classe: 'nodo', sotto: '<span class="tag-f">coincidenze</span>' };
+          if (tipo === 'coincidenze') {
+            return {
+              classe: 'nodo forte',
+              sotto: `<span class="tag-f pieno">${COINC().length} coincidenze · ${rich.length} ${rich.length === 1 ? 'richiesta' : 'richieste'}</span>`,
+              dopo: `<details class="coinc-f" data-sez="ct-${esc(nome)}" ${aperto(`ct-${nome}`, true)}><summary>Coincidenze a ${esc(nome)} · arrivo ${esc(arrivo)}${ico('avanti')}</summary>
+                <ul class="coinc-ct">${COINC().map((x) => {
+                  const k = contaPer(rich, x.numero);
+                  const margine = minuti(x.partenza) - minuti(arrivo);
+                  return `<li>
+                    <span class="ora-c">${esc(x.partenza)}</span>
+                    <span class="dove-c"><b>${esc(x.verso)}</b><span>${esc(x.tipo)} ${esc(x.numero)}</span>
+                      <span class="margine-c ${margine < 0 ? 'rosso' : margine < 5 ? 'giallo' : ''}">${margine < 0 ? 'Già partito all\'arrivo' : `${margine} min dopo l'arrivo`}</span></span>
+                    <span class="conta-c">
+                      <span class="conta ${k.tutte - k.assist ? '' : 'zero'}">${ico('passeggero')}${k.tutte - k.assist}</span>
+                      <span class="conta assist ${k.assist ? '' : 'zero'}">${ico('assistenza')}${k.assist}</span>
+                    </span></li>`;
+                }).join('')}</ul>
+                <p class="piccolo" style="margin:6px 0 0">Richieste (blu) e richieste con assistenza (viola) per ogni coincidenza.</p></details>`,
+            };
+          }
+          if (tipo === 'nodo') return { classe: 'nodo', sotto: '<span class="tag-f">coincidenze</span>', dopo: `<details class="coinc-f" data-sez="ct-${esc(nome)}" ${aperto(`ct-${nome}`, false)}><summary>Coincidenze a ${esc(nome)}${ico('avanti')}</summary><p class="piccolo" style="margin:6px 0 0">Elenco non disponibile nel prototipo.</p></details>` };
           return {};
         })}
-        <p class="piccolo" style="margin:8px 0 0">In evidenza le stazioni dove i passeggeri possono cambiare treno. Orari: ${esc(D.fonte)}.</p>
+        <p class="piccolo" style="margin:8px 0 0">In evidenza le stazioni con coincidenze. Orari: ${esc(D.fonte)}.</p>
       </div>
       <button class="btn btn-terziario" id="cambia-treno">${ico('treno')}Cambia treno</button>`);
     $('cambia-treno').addEventListener('click', () => { scrivi('coinc_treno_ct', ''); animaPagina = true; disegna(true); });
+    collegaSezioni();
     schermo.querySelectorAll('[data-filtro]').forEach((a) => a.addEventListener('click', () => { filtroBordo = a.dataset.filtro; }));
   }
   let ricercaCt = '';
@@ -1491,7 +1554,7 @@
     const n = trenoCt();
     if (!n) {
       mostra(`<h1>A bordo</h1>
-        <div class="vuoto"><div class="icona-vuoto">${ico('treno')}</div><p class="sottotitolo" style="margin:0 0 4px;color:var(--testo)">Nessun treno collegato</p><p class="muto">Prima scrivi il numero del treno su cui sei, in "Il mio treno".</p></div>
+        <div class="vuoto"><div class="icona-vuoto">${ico('treno')}</div><p class="sottotitolo" style="margin:0 0 4px;color:var(--testo)">Nessun treno collegato</p><p class="muto">Occorre prima collegare il treno in servizio, in "Il mio treno".</p></div>
         <a class="btn btn-primario" href="#treno">${ico('treno')}Collega il treno</a>`);
       return;
     }
@@ -1506,7 +1569,7 @@
         <button type="button" data-f="assistenza" aria-pressed="${filtroBordo === 'assistenza'}">Assistenza (${nAssist})</button>
       </div>`;
     if (!rich.length) {
-      html += `<div class="vuoto" data-tour="richieste"><div class="icona-vuoto">${ico(filtroBordo === 'assistenza' ? 'assistenza' : 'passeggero')}</div><p class="sottotitolo" style="margin:0 0 4px;color:var(--testo)">Nessuna richiesta</p><p class="muto">Quando un passeggero preme "Avvisa il capotreno", lo vedi qui e ricevi una notifica.</p></div>`;
+      html += `<div class="vuoto" data-tour="richieste"><div class="icona-vuoto">${ico(filtroBordo === 'assistenza' ? 'assistenza' : 'passeggero')}</div><p class="sottotitolo" style="margin:0 0 4px;color:var(--testo)">Nessuna richiesta</p><p class="muto">Le richieste dei passeggeri compaiono qui, con una notifica per ciascuna.</p></div>`;
     }
     // Una scheda per ogni coincidenza che ha richieste; chi ha bisogno di assistenza in cima
     COINC().forEach((x) => {
@@ -1514,20 +1577,35 @@
         .map((r) => [r, tutte.indexOf(r)])
         .sort((p, q) => Number(assistenza(q[0])) - Number(assistenza(p[0])) || p[1] - q[1]);
       if (!l.length) return;
-      html += `<div class="card gruppo-ct" data-tour="richieste">
-        <div class="testa-g"><span class="ora-c">${esc(x.partenza)}</span><span><b>${esc(x.verso)}</b><br><span class="piccolo">${esc(x.tipo)} ${esc(x.numero)}${x.binario ? ` · binario ${esc(x.binario)}` : ''}</span></span></div>
-        <ul class="persone">${l.map(([r, i]) => `<li style="align-items:flex-start"><span class="chi" style="align-items:flex-start"><span class="avatar ${assistenza(r) ? 'assist' : ''}" ${assistenza(r) ? 'aria-label="Ha bisogno di assistenza"' : ''}>${ico(assistenza(r) ? 'assistenza' : 'passeggero')}</span><span style="flex:1;min-width:0">${esc(nomeRichiesta(r, i))}${assistenza(r) ? ' <span class="pillola" style="background:#EFE7FC;color:#5B34B0">Assistenza</span>' : ''}<br><span class="piccolo">alle ${orario(r.creata_il)}${r.fonte === 'sms' ? ' · via SMS' : ''}</span>${messaggioHtml(r)}</span></span>${pillolaStato(r.stato)}</li>`).join('')}</ul>
-        ${l.some(([r]) => assistenza(r)) ? `<div class="esito blu" style="margin:0 0 4px">${ico('assistenza')}<span>Chi ha bisogno di assistenza ha tempi più lunghi: avvisa anche la Sala Blu, i numeri sono nel Profilo.</span></div>` : ''}
-        <div class="risposte-g" data-tour="risposte">
-          <button class="btn btn-secondario largo" data-r="stiamo_chiedendo" data-c="${esc(x.numero)}" ${conta(l.map((p) => p[0]), 'stiamo_chiedendo') === l.length ? 'disabled' : ''}>${ico('orologio')}Sto chiedendo al capostazione</button>
-          <button class="btn btn-conferma" data-r="confermata" data-c="${esc(x.numero)}">${ico('spunta')}Aspetta</button>
-          <button class="btn btn-distruttivo" data-r="rifiutata" data-c="${esc(x.numero)}">${ico('x')}Non aspetta</button>
-          <button class="btn btn-terziario largo" data-r="non_serve_piu" data-c="${esc(x.numero)}">Non serve più: abbiamo recuperato</button>
+      const rr = l.map((p) => p[0]);
+      const nAs = rr.filter(assistenza).length;
+      const nSms = rr.filter((r) => r.fonte === 'sms').length;
+      const lingue = [...new Set(rr.map((r) => (r.lingua || 'it').toUpperCase()))];
+      const nuove = rr.filter((r) => r.stato === 'inviata').length;
+      const attesa = rr.filter((r) => r.stato === 'nessuna_risposta').length;
+      const tipi = [
+        ['passeggero', 'Attesa della coincidenza', rr.length - nAs, ''],
+        ['assistenza', 'Attesa con assistenza', nAs, 'assist'],
+      ];
+      html += `<div class="card gruppo-ct" data-tour="richieste" style="--i:${x.numero.length}">
+        <div class="testa-g"><span class="ora-c">${esc(x.partenza)}</span><span><b>${esc(x.verso)}</b><br><span class="piccolo">${esc(x.tipo)} ${esc(x.numero)}</span></span>
+          ${nuove ? `<span class="pillola arancio">${nuove} ${nuove === 1 ? 'nuova' : 'nuove'}</span>` : attesa ? `<span class="pillola rossa">in attesa da molto</span>` : ''}</div>
+        <div class="tipi-r">${tipi.map(([ic, t, n, cl]) => `<div class="tipo-r ${cl} ${n ? '' : 'zero'}"><span class="n-r">${n}</span><span class="t-r">${ico(ic)}${t}</span></div>`).join('')}</div>
+        <p class="piccolo meta-r">${nSms ? `${nSms} via SMS · ` : ''}Lingue: ${lingue.join(', ')}</p>
+        ${nAs ? `<p class="piccolo nota-sb">${ico('assistenza')}<span>Per i passeggeri con assistenza è opportuno avvisare anche la Sala Blu (numeri nel Profilo).</span></p>` : ''}
+        <div class="risposte-g due" data-tour="risposte">
+          <button class="btn btn-conferma" data-r="confermata" data-c="${esc(x.numero)}">${ico('spunta')}Attende</button>
+          <button class="btn btn-distruttivo" data-r="rifiutata" data-c="${esc(x.numero)}">${ico('x')}Non attende</button>
         </div>
-        <p class="piccolo" style="margin:8px 0 0">La risposta arriva a ${l.length === 1 ? 'questo passeggero' : `tutti i ${l.length} passeggeri di questa coincidenza`}.</p>
+        <div class="piede-r"><span class="piccolo">La risposta è inviata a ${l.length === 1 ? '1 passeggero' : `${l.length} passeggeri`} di questa coincidenza.</span>
+          <button class="link-altre" data-altre="${esc(x.numero)}">Altre risposte</button></div>
+        <details class="msg-r" data-sez="msg-${esc(x.numero)}" ${aperto(`msg-${x.numero}`, false)}><summary>Messaggi dei passeggeri (${l.length})${ico('avanti')}</summary>
+          <ul class="persone">${l.map(([r, i]) => `<li style="align-items:flex-start"><span class="chi" style="align-items:flex-start"><span class="avatar ${assistenza(r) ? 'assist' : ''}">${ico(assistenza(r) ? 'assistenza' : 'passeggero')}</span><span style="flex:1;min-width:0">${esc(nomeRichiesta(r, i))}<br><span class="piccolo">alle ${orario(r.creata_il)}${r.fonte === 'sms' ? ' · via SMS' : ''}</span>${messaggioHtml(r)}</span></span>${pillolaStato(r.stato)}</li>`).join('')}</ul>
+        </details>
       </div>`;
     });
     mostra(html);
+    collegaSezioni();
 
     schermo.querySelectorAll('[data-f]').forEach((b) => b.addEventListener('click', () => { filtroBordo = b.dataset.f; ultimaFirma = ''; disegna(true); }));
     schermo.querySelectorAll('[data-traduci]').forEach((b) => b.addEventListener('click', () => {
@@ -1536,19 +1614,30 @@
       disegna();
     }));
     const messaggi = {
-      stiamo_chiedendo: ['info', 'Risposta inviata', 'I passeggeri sanno che stai chiedendo alla stazione.'],
-      confermata: ['ok', 'Conferma inviata', 'I passeggeri sanno che il treno li aspetta.'],
-      rifiutata: ['info', 'Risposta inviata', 'I passeggeri vedono le alternative.'],
-      non_serve_piu: ['ok', 'Risposta inviata', 'I passeggeri sanno che arrivano in tempo.'],
+      stiamo_chiedendo: ['info', 'Risposta inviata', 'I passeggeri sono informati della verifica in corso con la stazione.'],
+      confermata: ['ok', 'Conferma inviata', 'I passeggeri sono informati dell\'attesa del treno.'],
+      rifiutata: ['info', 'Risposta inviata', 'I passeggeri sono informati e vedono i treni alternativi.'],
+      non_serve_piu: ['ok', 'Risposta inviata', 'I passeggeri sono informati dell\'arrivo in tempo.'],
     };
-    schermo.querySelectorAll('[data-r]').forEach((b) => b.addEventListener('click', async (e) => {
-      const s = b.dataset.r;
-      e.currentTarget.disabled = true;
+    const rispondi = async (s, c, b) => {
+      if (b) b.disabled = true;
       try {
-        await chiama('rispondi', { stato: s, coincidenza: b.dataset.c });
+        await chiama('rispondi', { stato: s, coincidenza: c });
         notifica(...messaggi[s]);
-      } catch (err) { toast('errore', 'Risposta non inviata', err.rete ? 'Non c\'è rete: riprova tra poco.' : err.message); }
+      } catch (err) { toast('errore', 'Risposta non inviata', err.rete ? 'Connessione assente. Riprovare tra poco.' : err.message); }
       aggiorna(true);
+    };
+    schermo.querySelectorAll('[data-r]').forEach((b) => b.addEventListener('click', () => rispondi(b.dataset.r, b.dataset.c, b)));
+    // Risposte meno frequenti in un foglio dal basso, per non affollare la scheda
+    schermo.querySelectorAll('[data-altre]').forEach((b) => b.addEventListener('click', () => {
+      const c = b.dataset.altre;
+      const { f, chiudi } = apriFoglio(`<h2>Altre risposte</h2>
+        <p class="muto">Treno ${esc(c)}. La risposta è inviata a tutti i passeggeri di questa coincidenza.</p>
+        <button class="btn btn-secondario" data-s="stiamo_chiedendo">${ico('orologio')}Verifica in corso con la stazione</button>
+        <button class="btn btn-secondario" data-s="non_serve_piu">${ico('spunta')}Non serve più: ritardo recuperato</button>
+        <button class="btn btn-terziario" data-chiudi>Annulla</button>`);
+      f.querySelector('[data-chiudi]').addEventListener('click', () => chiudi(false));
+      f.querySelectorAll('[data-s]').forEach((x) => x.addEventListener('click', () => { chiudi(false); rispondi(x.dataset.s, c); }));
     }));
   }
 
@@ -1557,7 +1646,7 @@
     return `${r.fonte === 'sms' ? ' · via SMS' : ''}${treni}`;
   }
   function etichetta(s) {
-    return { inviata: 'nuova', vista: 'letta', stiamo_chiedendo: 'stai chiedendo', nessuna_risposta: 'aspetta da molto' }[s] || s;
+    return { inviata: 'nuova', vista: 'letta', stiamo_chiedendo: 'verifica in corso', nessuna_risposta: 'in attesa da molto' }[s] || s;
   }
   function pillolaStato(s) {
     const cls = { inviata: 'arancio', vista: '', stiamo_chiedendo: '', nessuna_risposta: 'rossa' }[s] || '';
@@ -1598,7 +1687,7 @@
             </div>`).join('')}
         </div>
         <button class="btn btn-distruttivo-tenue" id="svuota">${ico('cestino')}Cancella tutte le notifiche</button>`
-      : `<div class="vuoto"><div class="icona-vuoto">${ico('campana')}</div><p class="sottotitolo" style="margin:0 0 4px;color:var(--testo)">Nessuna notifica</p><p class="muto">Qui troverai ritardi, risposte del capotreno e conferme delle tue azioni.</p></div>`}`);
+      : `<div class="vuoto"><div class="icona-vuoto">${ico('campana')}</div><p class="sottotitolo" style="margin:0 0 4px;color:var(--testo)">Nessuna notifica</p><p class="muto">Qui compaiono ritardi, risposte del capotreno e conferme delle operazioni.</p></div>`}`);
     schermo.querySelector('[data-torna]').addEventListener('click', () => { if (history.length > 1) history.back(); else vai(casa()); });
     // Aperta la pagina, le notifiche sono lette
     if (lista.some((n) => !n.letta)) salvaNotifiche(lista.map((n) => ({ ...n, letta: true })));
@@ -1643,7 +1732,7 @@
         ${voce('aspetto', 'luna', 'Aspetto', valore(NOMI_TEMA[p.tema] || 'Automatica'))}
         ${voce('#accessibilita', 'occhio', 'Accessibilità')}
         ${voce('#privacy', 'scudo', 'Preferenze privacy')}
-        ${voce('installa', 'home', 'Metti l\'app sulla schermata Home')}
+        ${voce('installa', 'home', 'Aggiungere l\'app alla schermata Home')}
       </ul></div>
       ${s === 'viaggiatore' ? `<p class="titolo-gruppo">Viaggi</p>
       <div class="card" style="padding-top:4px;padding-bottom:4px"><ul class="voci">
@@ -1653,7 +1742,7 @@
       <div class="card" style="padding-top:4px;padding-bottom:4px"><ul class="voci">
         ${voce('#assistenza', 'assistenza', 'Assistenza e contatti')}
         ${voce('#reclami', 'documento', 'Reclami')}
-        ${voce('#opinione', 'stella', 'La tua opinione')}
+        ${voce('#opinione', 'stella', 'Valutazione dell\'app')}
         ${voce('#faq', 'aiuto', 'Domande frequenti')}
         ${voce('rivedi-guida', 'percorso', 'Rivedi la guida')}
         ${voce('#info', 'info', 'Info sull\'app')}
@@ -1688,7 +1777,7 @@
         ${n.map(([i, t, v, tel]) => `<li><a href="tel:${tel}">${ico(i)}<span>${esc(t)}</span><span class="tel" translate="no">${esc(v)}</span></a></li>`).join('')}
         <li><a>${ico('telefono')}<span>Capostazione di ${esc(D.viaggio.cambio)}</span><span class="tel" style="color:var(--testo-3)">da inserire</span></a></li>
       </ul></div>
-      <p class="piccolo" style="margin:6px 2px 0">Numeri pubblici da ricontrollare prima del test. Nel servizio vero qui ci sarebbero i numeri interni.</p>`;
+      <p class="piccolo" style="margin:6px 2px 0">Numeri pubblici da ricontrollare prima del test. Nel servizio reale saranno presenti i numeri interni.</p>`;
   }
 
   // ---------- Aspetto e accessibilità ----------
@@ -1721,7 +1810,7 @@
     return `<div class="scelte" role="group" aria-label="Aspetto">${['chiaro', 'scuro', 'auto'].map((k) => `
       <button type="button" class="scelta" data-tema="${k}" aria-pressed="${t === k}">
         <span class="anteprima ${k === 'chiaro' ? 'chiara' : k === 'scuro' ? 'scura' : 'auto'}"><i></i><i></i><i></i><i></i></span>${NOMI_TEMA[k]}</button>`).join('')}</div>
-      <p class="piccolo" style="margin:10px 0 0">Automatica segue l'impostazione del telefono (chiara di giorno, scura di sera se l'hai scelto).</p>`;
+      <p class="piccolo" style="margin:10px 0 0">Automatica segue l'impostazione del telefono.</p>`;
   }
   function collegaTema(radice, dopo) {
     radice.querySelectorAll('[data-tema]').forEach((b) => b.addEventListener('click', () => {
@@ -1750,7 +1839,7 @@
     mostra(`
       <button class="indietro" data-torna>${ico('indietro')}${sessione() === 'capotreno' ? 'Profilo' : 'Account'}</button>
       <h1>Accessibilità</h1>
-      <p class="muto">Adatta l'app a come vedi, senti e ti muovi. Le scelte restano su questo telefono.</p>
+      <p class="muto">Impostazioni per vista, udito e mobilità. Le scelte restano su questo telefono.</p>
       <p class="titolo-gruppo">Aspetto</p>
       <div class="card">${scelteTemaHtml()}</div>
       <p class="titolo-gruppo">Vista</p>
@@ -1770,12 +1859,12 @@
       <p class="titolo-gruppo">Udito e avvisi</p>
       <div class="card" style="padding-top:4px;padding-bottom:4px">
         ${interruttore('vibrazione', 'telefono', 'Vibrazione', 'Il telefono vibra quando arriva un avviso.')}
-        ${interruttore('lampo', 'attenzione', 'Lampeggio per gli avvisi', 'Lo schermo lampeggia per ritardi e risposte importanti: utile se non senti la suoneria.')}
-        ${interruttore('voce', 'messaggio', 'Leggi gli avvisi ad alta voce', 'Il telefono legge gli avvisi con la sua voce.', 'speechSynthesis' in window ? '' : 'disabled')}
+        ${interruttore('lampo', 'attenzione', 'Lampeggio per gli avvisi', 'Lo schermo lampeggia per ritardi e risposte importanti: utile se la suoneria non è udibile.')}
+        ${interruttore('voce', 'messaggio', 'Lettura degli avvisi ad alta voce', 'Il telefono legge gli avvisi con la sua voce.', 'speechSynthesis' in window ? '' : 'disabled')}
       </div>
       ${sessione() === 'viaggiatore' ? `<p class="titolo-gruppo">Mobilità</p>
       <div class="card" style="padding-top:4px;padding-bottom:4px">
-        ${interruttore('assistenza', 'assistenza', 'Ho bisogno di assistenza per muovermi', 'Quando avvisi il capotreno, gli diciamo che hai una disabilità o difficoltà motorie: ti servirà più tempo per cambiare treno.')}
+        ${interruttore('assistenza', 'assistenza', 'Assistenza per la mobilità', 'Nella richiesta al capotreno viene indicata la necessità di assistenza, che richiede più tempo per il cambio.')}
       </div>` : ''}
       <p class="piccolo">Funzionano anche le impostazioni di accessibilità del telefono: VoiceOver o TalkBack, dimensione del testo e riduzione del movimento.</p>`);
     schermo.querySelector('[data-torna]').addEventListener('click', () => vai('account'));
@@ -1815,10 +1904,10 @@
 
   // ---------- Preferenze privacy ----------
   const PRIVACY = [
-    ['statistiche', 'Statistiche anonime', 'Contiamo quante volte si usa ogni funzione, senza sapere chi sei. Ci aiuta a migliorare l\'app.'],
-    ['personalizzazione', 'Personalizzazione', 'Ricordiamo i tuoi viaggi abituali per suggerirteli in Home.'],
-    ['posizione', 'Posizione', 'Capiamo su quale treno sei e quando arrivi in stazione, senza doverlo scrivere.'],
-    ['comunicazioni', 'Notizie dal progetto', 'Ogni tanto ti scriviamo per raccontarti le novità del progetto DE CIA.'],
+    ['statistiche', 'Statistiche anonime', 'Conteggio anonimo dell\'uso delle funzioni, per migliorare l\'app.'],
+    ['personalizzazione', 'Personalizzazione', 'Memorizzazione dei viaggi abituali, proposti in Home.'],
+    ['posizione', 'Posizione', 'Rilevamento del treno e dell\'arrivo in stazione, senza inserimento manuale.'],
+    ['comunicazioni', 'Notizie dal progetto', 'Comunicazioni periodiche sulle novità del progetto DE CIA.'],
   ];
   const leggiPrivacy = () => leggiJson('coinc_privacy', null);
   function salvaPrivacy(v) { scrivi('coinc_privacy', JSON.stringify({ ...v, il: new Date().toISOString() })); }
@@ -1829,23 +1918,23 @@
     mostra(`
       <button class="indietro" data-torna>${ico('indietro')}${sessione() === 'capotreno' ? 'Profilo' : 'Account'}</button>
       <h1>Preferenze privacy</h1>
-      <p class="muto">Scegli quali dati possiamo usare. Quelli necessari servono a far funzionare l'app: senza, non potresti seguire il viaggio né avvisare il capotreno. Gli altri sono facoltativi e puoi cambiarli quando vuoi.</p>
+      <p class="muto">Scelta dei dati utilizzabili. I dati necessari servono al funzionamento dell\'app (seguire il viaggio, avvisare il capotreno). Gli altri sono facoltativi e modificabili in qualsiasi momento.</p>
       <div class="fila-bottoni" style="margin:14px 0 4px">
         <button class="btn btn-primario" id="tutti-si">Consenti tutti</button>
         <button class="btn btn-secondario" id="tutti-no">Rifiuta tutti</button>
       </div>
       <p class="titolo-gruppo">Gestisci i servizi</p>
       <div class="card" style="padding-top:4px;padding-bottom:4px">
-        <label class="voce-switch">${ico('scudo')}<span class="testi-s"><b>Necessari</b><span>Il tuo accesso, i viaggi che segui e le richieste al capotreno. Sempre attivi.</span></span>
+        <label class="voce-switch">${ico('scudo')}<span class="testi-s"><b>Necessari</b><span>Accesso, viaggi salvati e richieste al capotreno. Sempre attivi.</span></span>
           <span class="switch"><input type="checkbox" role="switch" checked disabled aria-label="Necessari"><i></i></span></label>
         ${PRIVACY.map(([k, t, s]) => `<label class="voce-switch">${ico({ statistiche: 'regia', personalizzazione: 'utente', posizione: 'percorso', comunicazioni: 'messaggio' }[k])}<span class="testi-s"><b>${t}</b><span>${s}</span></span>
           <span class="switch"><input type="checkbox" role="switch" data-privacy="${k}" ${pv[k] ? 'checked' : ''}><i></i></span></label>`).join('')}
       </div>
-      <p class="titolo-gruppo">Il tuo ID utente</p>
+      <p class="titolo-gruppo">ID utente</p>
       <div class="card">
         <div class="codice" style="display:flex;align-items:center;gap:10px"><span class="id-utente" translate="no" style="flex:1">${esc(vid)}</span>
           <button class="btn btn-secondario btn-piccolo" id="copia-id" style="margin:0;width:auto">${ico('copia')}Copia</button></div>
-        <p class="piccolo" style="margin:10px 0 0">${quando ? `Consenso aggiornato il ${esc(quando)}.` : 'Non hai ancora scelto: valgono solo i dati necessari.'} Se ci scrivi per i tuoi dati, indica questo ID.</p>
+        <p class="piccolo" style="margin:10px 0 0">${quando ? `Consenso aggiornato il ${esc(quando)}.` : 'Nessuna scelta effettuata: sono utilizzati solo i dati necessari.'} Per richieste sui dati personali indicare questo ID.</p>
       </div>
       <p class="piccolo">Prototipo: oggi l'app non raccoglie statistiche, posizione o contatti. Le scelte servono a provare la pagina con gli utenti.</p>`);
     schermo.querySelector('[data-torna]').addEventListener('click', () => vai('account'));
@@ -1853,7 +1942,7 @@
       const o = {};
       PRIVACY.forEach(([k]) => { o[k] = v; });
       salvaPrivacy(o);
-      toast('ok', v ? 'Hai consentito tutto' : 'Hai rifiutato tutto', 'Puoi cambiare idea quando vuoi.');
+      toast('ok', v ? 'Tutti i consensi accettati' : 'Tutti i consensi rifiutati', 'La scelta è modificabile in qualsiasi momento.');
       ultimaFirma = '';
       disegna(true);
     };
@@ -1893,7 +1982,7 @@
         consenso: true,
       }),
     }).catch(() => null);
-    if (!r) throw new Error('Non c\'è rete: riprova tra poco.');
+    if (!r) throw new Error('Connessione assente. Riprovare tra poco.');
     let j = {};
     try { j = await r.json(); } catch (e) { /* niente */ }
     if (!r.ok || !j.ok) throw new Error(j.errore || `Errore ${r.status}`);
@@ -1901,7 +1990,7 @@
 
   function campoEmail() {
     const acc = leggiJson('coinc_account', {}) || {};
-    return `<div class="campo"><label for="email-c">La tua email, per risponderti (facoltativa)</label>
+    return `<div class="campo"><label for="email-c">Email per la risposta (facoltativa)</label>
       <input type="email" id="email-c" autocomplete="email" value="${esc(sessione() === 'viaggiatore' ? acc.email || '' : '')}"></div>`;
   }
   function inviato(titolo, testo) {
@@ -1934,10 +2023,10 @@
   function paginaAssistenza() {
     mostra(`${tornaAccount()}
       <h1>Assistenza e contatti</h1>
-      <p class="muto">Hai un problema con l'app o una domanda sul servizio? Scrivici: risponde il gruppo DE CIA.</p>
+      <p class="muto">Per problemi con l\'app o domande sul servizio è possibile scrivere al gruppo DE CIA.</p>
       <div class="card" style="margin-top:14px">
-        <h2>Scrivici</h2>
-        <div class="campo"><label for="testo-c">Come possiamo aiutarti?</label><textarea id="testo-c" maxlength="2000" placeholder="Per esempio: non vedo il mio treno"></textarea></div>
+        <h2>Contatta il gruppo DE CIA</h2>
+        <div class="campo"><label for="testo-c">Descrizione della richiesta</label><textarea id="testo-c" maxlength="2000" placeholder="Per esempio: il treno non compare"></textarea></div>
         ${campoEmail()}
         <button class="btn btn-primario" id="invia-c">${ico('invia')}Invia il messaggio</button>
       </div>
@@ -1947,48 +2036,48 @@
         <li><a href="tel:800906060">${ico('assistenza')}<span>Sala Blu RFI, assistenza per persone con disabilità</span><span class="tel" translate="no">800 90 60 60</span></a></li>
         <li><a href="#faq">${ico('aiuto')}<span>Domande frequenti</span><span class="freccia" style="margin-left:auto;color:var(--testo-3)">${ico('avanti')}</span></a></li>
       </ul></div>
-      <p class="piccolo">Numeri pubblici da ricontrollare. Per un'emergenza chiama il 112.</p>`);
+      <p class="piccolo">Numeri pubblici da ricontrollare. In caso di emergenza: 112.</p>`);
     collegaTorna();
     collegaInvio('invia-c', () => {
       const t = $('testo-c');
-      if (!erroreCampo(t, t.value.trim().length < 5 ? 'Scrivi almeno qualche parola.' : '')) return null;
+      if (!erroreCampo(t, t.value.trim().length < 5 ? 'Inserire almeno qualche parola.' : '')) return null;
       return { testo: t.value.trim() };
-    }, 'domanda', 'Assistenza', 'Messaggio inviato', 'Ti rispondiamo appena possibile.');
+    }, 'domanda', 'Assistenza', 'Messaggio inviato', 'La risposta arriverà appena possibile.');
   }
 
-  const MOTIVI_RECLAMO = ['Il capotreno non ha risposto', 'Ho perso la coincidenza', 'Informazioni sbagliate (orari, binari, ritardo)', 'L\'app non funzionava', 'Altro'];
+  const MOTIVI_RECLAMO = ['Il capotreno non ha risposto', 'Coincidenza persa', 'Informazioni sbagliate (orari, binari, ritardo)', 'L\'app non funzionava', 'Altro'];
   let voto = 0;
   function paginaModulo(tipo) {
     if (tipo === 'reclami') {
       mostra(`${tornaAccount()}
         <h1>Reclami</h1>
-        <p class="muto">Raccontaci cosa è andato storto. Leggiamo ogni reclamo: ci serve per migliorare il servizio.</p>
+        <p class="muto">Descrizione del problema riscontrato. Ogni reclamo viene letto e serve a migliorare il servizio.</p>
         <div class="card" style="margin-top:14px">
           <div class="campo"><label for="motivo-c">Di cosa si tratta?</label>
-            <select id="motivo-c"><option value="">Scegli…</option>${MOTIVI_RECLAMO.map((m) => `<option>${esc(m)}</option>`).join('')}</select></div>
+            <select id="motivo-c"><option value="">Selezionare…</option>${MOTIVI_RECLAMO.map((m) => `<option>${esc(m)}</option>`).join('')}</select></div>
           <div class="campo"><label for="testo-c">Cosa è successo?</label><textarea id="testo-c" maxlength="3000" placeholder="Giorno, treno e cosa è successo"></textarea></div>
           ${campoEmail()}
           <button class="btn btn-primario" id="invia-c">${ico('invia')}Invia il reclamo</button>
         </div>
-        <p class="piccolo">Questo reclamo arriva al gruppo DE CIA, non a Trenitalia. Per un reclamo ufficiale a Trenitalia usa il modulo sul sito trenitalia.com.</p>`);
+        <p class="piccolo">Il reclamo è inviato al gruppo DE CIA, non a Trenitalia. Per un reclamo ufficiale a Trenitalia è disponibile il modulo su trenitalia.com.</p>`);
       collegaTorna();
       collegaInvio('invia-c', () => {
         const m = $('motivo-c');
         const t = $('testo-c');
-        if (!erroreCampo(m, m.value ? '' : 'Scegli un motivo.')) return null;
-        if (!erroreCampo(t, t.value.trim().length < 5 ? 'Scrivi almeno qualche parola.' : '')) return null;
+        if (!erroreCampo(m, m.value ? '' : 'Selezionare un motivo.')) return null;
+        if (!erroreCampo(t, t.value.trim().length < 5 ? 'Inserire almeno qualche parola.' : '')) return null;
         return { testo: `Motivo: ${m.value}\n\n${t.value.trim()}`, tratta: `Reclamo: ${m.value}` };
-      }, 'altro', 'Reclamo', 'Reclamo inviato', 'Grazie: lo leggiamo e ti rispondiamo se ci hai lasciato l\'email.');
+      }, 'altro', 'Reclamo', 'Reclamo inviato', 'Grazie. In presenza di un indirizzo email seguirà una risposta.');
       return;
     }
     const nomiVoto = ['', 'Pessima', 'Così così', 'Buona', 'Molto buona', 'Ottima'];
     mostra(`${tornaAccount()}
-      <h1>La tua opinione</h1>
-      <p class="muto">Com'è stata la tua esperienza con l'app? Bastano pochi secondi.</p>
+      <h1>Valutazione dell\'app</h1>
+      <p class="muto">Valutazione dell\'esperienza con l\'app. Richiede pochi secondi.</p>
       <div class="card" style="margin-top:14px;text-align:center">
         <div class="stelle" role="radiogroup" aria-label="Voto">${[1, 2, 3, 4, 5].map((n) => `<button type="button" role="radio" aria-checked="${voto === n}" aria-label="${n} su 5" data-voto="${n}" class="${n <= voto ? 'si' : ''}">${ico('stella')}</button>`).join('')}</div>
-        <p class="sottotitolo" id="nome-voto" style="margin:0 0 12px;min-height:24px">${nomiVoto[voto] || 'Tocca le stelle'}</p>
-        <div class="campo" style="text-align:left"><label for="testo-c">Cosa ti è piaciuto e cosa cambieresti? (facoltativo)</label><textarea id="testo-c" maxlength="2000"></textarea></div>
+        <p class="sottotitolo" id="nome-voto" style="margin:0 0 12px;min-height:24px">${nomiVoto[voto] || 'Selezionare le stelle'}</p>
+        <div class="campo" style="text-align:left"><label for="testo-c">Aspetti positivi e da migliorare (facoltativo)</label><textarea id="testo-c" maxlength="2000"></textarea></div>
         <button class="btn btn-primario" id="invia-c">${ico('invia')}Invia</button>
       </div>`);
     collegaTorna();
@@ -2002,12 +2091,12 @@
       vibra(8);
     }));
     collegaInvio('invia-c', () => {
-      if (!voto) { toast('attenzione', 'Manca il voto', 'Tocca le stelle per dare un voto da 1 a 5.'); return null; }
+      if (!voto) { toast('attenzione', 'Manca il voto', 'Selezionare le stelle per un voto da 1 a 5.'); return null; }
       const t = $('testo-c').value.trim();
       const r = { testo: `Voto: ${voto} su 5 (${nomiVoto[voto]})${t ? `\n\n${t}` : ''}`, tratta: `Opinione: ${voto}/5` };
       voto = 0;
       return r;
-    }, 'testimonianza', 'Opinione', 'Grazie per la tua opinione', 'Ci aiuta a migliorare l\'app.');
+    }, 'testimonianza', 'Opinione', 'Grazie per la valutazione', 'Ci aiuta a migliorare l\'app.');
   }
 
   function paginaInfo() {
@@ -2043,28 +2132,28 @@
   function paginaFaq() {
     const s = sessione();
     const domande = s === 'capotreno' ? [
-      ['Come collego il mio treno?', 'Vai in "Il mio treno", scrivi il numero del treno su cui sei e tocca "Collega". Nel prototipo funziona il treno 16955.'],
-      ['Dove vedo le richieste dei passeggeri?', 'In "A bordo". Ti arriva anche una notifica per ogni nuova richiesta.'],
-      ['Cosa vuol dire l\'icona viola?', 'Il passeggero ha una disabilità o difficoltà motorie: gli serve più tempo per cambiare treno. Le trovi in cima alla lista e contate a parte.'],
-      ['Un messaggio è in un\'altra lingua', 'Tocca "Traduci" sotto il messaggio. I numeri dei treni restano uguali.'],
-      ['Come rispondo ai passeggeri?', 'Dopo aver sentito il capostazione tocca una delle risposte: arriva a tutti i passeggeri insieme.'],
+      ['Come collego il mio treno?', 'In "Il mio treno" si inserisce il numero del treno in servizio e si seleziona "Collega". Nel prototipo è disponibile il treno 16955.'],
+      ['Dove vedo le richieste dei passeggeri?', 'In "A bordo", con una notifica per ogni nuova richiesta.'],
+      ['Cosa vuol dire l\'icona viola?', 'Passeggero con disabilità o mobilità ridotta: richiede più tempo per il cambio. Queste richieste sono conteggiate a parte.'],
+      ['Un messaggio è in un\'altra lingua', 'Il comando "Traduci" sotto il messaggio lo traduce. I numeri dei treni restano invariati.'],
+      ['Come rispondo ai passeggeri?', 'Dopo il contatto con il capostazione si seleziona una risposta, inviata a tutti i passeggeri della coincidenza.'],
     ] : [
-      ['Come seguo il mio viaggio?', 'Dalla Home scrivi il numero del treno (è sul biglietto e sui tabelloni) o il codice del biglietto, poi tocca "Segui questo viaggio".'],
-      ['Quando posso avvisare il capotreno?', 'Quando il margine per cambiare diventa giallo o rosso compare il bottone "Avvisa il capotreno". Basta un tocco.'],
-      ['Cosa succede dopo che ho avvisato?', 'Il capotreno legge la richiesta e chiede alla stazione. Vedi ogni passo nella pagina del viaggio e ricevi una notifica con la risposta.'],
-      ['Ho una disabilità o difficoltà motorie', 'Quando avvisi il capotreno attiva "Ho bisogno di assistenza". Puoi lasciarlo sempre attivo da Account, Accessibilità.'],
-      ['E se non c\'è internet?', 'La richiesta resta in coda e parte da sola quando torna il segnale. Puoi anche mandare un SMS già scritto.'],
-      ['Ho diritto a un rimborso?', 'Apri il viaggio e tocca "Rimborso": trovi le condizioni e la prova del ritardo salvata dall\'app.'],
+      ['Come seguo il mio viaggio?', 'Dalla Home si inserisce il numero del treno (riportato sul biglietto e sui tabelloni) o il codice del biglietto, quindi "Salva il viaggio".'],
+      ['Quando posso avvisare il capotreno?', 'In caso di ritardo si attiva il bottone "Avvisa il capotreno". È sufficiente un tocco.'],
+      ['Cosa succede dopo che ho avvisato?', 'Il capotreno legge la richiesta e verifica con la stazione. Ogni passaggio è visibile nella pagina del viaggio e la risposta arriva con una notifica.'],
+      ['Passeggeri con disabilità o difficoltà motorie', 'Nella richiesta al capotreno è possibile attivare "Assistenza necessaria", anche in modo permanente da Account, Accessibilità.'],
+      ['E se non c\'è internet?', 'La richiesta resta in attesa e viene inviata al ritorno del segnale. È disponibile anche un SMS già compilato.'],
+      ['Quando spetta un rimborso?', 'Nella pagina del viaggio, alla voce "Rimborso", sono indicate le condizioni e la prova del ritardo salvata dall\'app.'],
     ];
     mostra(`${tornaAccount()}
       <h1>Domande frequenti</h1>
       <div style="margin-top:14px">${domande.map(([q, a]) => `<details class="card apri"><summary><span class="titolo-icona">${ico('aiuto')}${esc(q)}</span><span class="chevron">${ico('avanti')}</span></summary><div class="corpo"><p class="muto" style="margin:0">${esc(a)}</p></div></details>`).join('')}</div>
-      <a class="btn btn-secondario" href="#assistenza">${ico('messaggio')}Non trovi la risposta? Scrivici</a>`);
+      <a class="btn btn-secondario" href="#assistenza">${ico('messaggio')}Altre domande: contattare il gruppo DE CIA</a>`);
     collegaTorna();
   }
 
   async function eliminaAccount() {
-    const si = await chiediConferma({ icona: 'cestino', titolo: 'Eliminare l\'account?', testo: 'Cancelliamo da questo telefono il tuo account, i viaggi che segui, le notifiche e le preferenze privacy. Non si può annullare.', si: 'Elimina account', classeSi: 'btn-distruttivo' });
+    const si = await chiediConferma({ icona: 'cestino', titolo: 'Eliminare l\'account?', testo: 'Saranno cancellati da questo telefono account, viaggi salvati, notifiche e preferenze privacy. L\'operazione non è reversibile.', si: 'Elimina account', classeSi: 'btn-distruttivo' });
     if (!si) return;
     const tieni = ['coinc_lingua', 'coinc_pref'];
     try {
@@ -2075,7 +2164,7 @@
     scrivi('coinc_vid', vid);
     stato = null;
     vai('benvenuto');
-    toast('ok', 'Account eliminato', 'I tuoi dati sono stati cancellati da questo telefono.');
+    toast('ok', 'Account eliminato', 'I dati sono stati cancellati da questo telefono.');
   }
 
   // ---------- Il punto di domanda in alto a sinistra ----------
@@ -2110,13 +2199,13 @@
 
   // ---------- Rimborso (dal dettaglio del viaggio) ----------
   const MOTIVI_RIMBORSO = {
-    disagi: ['Ho cambiato programma per disagi annunciati (sciopero, lavori)',
-      'Se rinunci al viaggio per uno sciopero o un disagio annunciato prima della partenza, di solito il biglietto regionale si rimborsa per intero. Va chiesto prima di partire, dove hai comprato il biglietto.'],
-    cancellato: ['Il treno è stato cancellato',
-      'Se il treno è cancellato puoi rinunciare al viaggio e avere indietro tutto il prezzo, oppure partire con il primo treno utile con lo stesso biglietto.'],
-    ritardo: ['Il treno era in ritardo', D.biglietto.rimborso[0]],
-    coincidenza: ['Ho perso la coincidenza',
-      `Se perdi la coincidenza per il ritardo del primo treno conta il ritardo all'arrivo a ${D.viaggio.treni[1].a}. Puoi continuare con il treno successivo con lo stesso biglietto.`],
+    disagi: ['Rinuncia per disagi annunciati (sciopero, lavori)',
+      'In caso di rinuncia al viaggio per sciopero o disagio annunciato prima della partenza, il biglietto regionale è di norma rimborsato per intero. La richiesta va presentata prima della partenza, nel canale di acquisto.'],
+    cancellato: ['Treno cancellato',
+      'In caso di cancellazione del treno è possibile rinunciare al viaggio con rimborso integrale, oppure partire con il primo treno utile con lo stesso biglietto.'],
+    ritardo: ['Treno in ritardo', D.biglietto.rimborso[0]],
+    coincidenza: ['Coincidenza persa',
+      `Se si perde la coincidenza per il ritardo del primo treno conta il ritardo all'arrivo a ${D.viaggio.treni[1].a}. Il viaggio può proseguire con il treno successivo, con lo stesso biglietto.`],
   };
   let motivoRimborso = '';
   function paginaRimborso() {
@@ -2126,11 +2215,11 @@
     const p = prove[0];
     const m = MOTIVI_RIMBORSO[motivoRimborso];
     mostra(`
-      <button class="indietro" data-torna>${ico('indietro')}Il tuo viaggio</button>
+      <button class="indietro" data-torna>${ico('indietro')}Viaggio</button>
       <h1>Rimborso</h1>
-      <p class="muto">Il rimborso per il tuo viaggio di oggi, con il tuo biglietto.</p>
+      <p class="muto">Rimborso per il viaggio di oggi.</p>
       <div class="riepilogo card">
-        <h2>Il tuo viaggio</h2>
+        <h2>Viaggio</h2>
         <div class="riga-b" style="border:0;padding-top:0">${ico('percorso')}${esc(t1.da)} → ${esc(t2.a)}<span class="val">${esc(dataBreve())}</span></div>
         <div class="riga-b">${ico('treno')}Treni<span class="val" translate="no">${esc(t1.numero)} + ${esc(t2.numero)}</span></div>
         <div class="riga-b">${ico('biglietto')}Prezzo del biglietto<span class="val">${euro(BV().prezzo)}</span></div>
@@ -2139,13 +2228,13 @@
       </div>
       <p class="titolo-gruppo">Altre opzioni</p>
       <div class="card">
-        <div class="campo" style="margin:0"><label for="motivo-r">Perché richiedi un rimborso?</label>
-          <select id="motivo-r"><option value="">Scegli…</option>${Object.entries(MOTIVI_RIMBORSO).map(([k, [t]]) => `<option value="${k}" ${k === motivoRimborso ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></div>
+        <div class="campo" style="margin:0"><label for="motivo-r">Motivo della richiesta di rimborso</label>
+          <select id="motivo-r"><option value="">Selezionare…</option>${Object.entries(MOTIVI_RIMBORSO).map(([k, [t]]) => `<option value="${k}" ${k === motivoRimborso ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></div>
         ${m ? `<div class="esito blu" style="margin:14px 0 0">${ico('info')}<span>${esc(m[1])}</span></div>
-          ${(motivoRimborso === 'ritardo' || motivoRimborso === 'coincidenza') ? `<div class="esito ${esitoRimborso().si ? 'verde' : 'giallo'}" style="margin:10px 0 0">${ico(esitoRimborso().si ? 'spunta' : 'attenzione')}<span><b>Il tuo biglietto:</b> ${esc(esitoRimborso().perche)}</span></div>` : ''}
-          ${(motivoRimborso === 'ritardo' || motivoRimborso === 'coincidenza') ? `<p class="piccolo" style="margin:10px 0 0">${p ? 'Alleghiamo la prova del ritardo salvata dall\'app.' : 'Non abbiamo ancora una prova del ritardo per questo viaggio.'}</p>` : ''}` : ''}
+          ${(motivoRimborso === 'ritardo' || motivoRimborso === 'coincidenza') ? `<div class="esito ${esitoRimborso().si ? 'verde' : 'giallo'}" style="margin:10px 0 0">${ico(esitoRimborso().si ? 'spunta' : 'attenzione')}<span><b>Esito:</b> ${esc(esitoRimborso().perche)}</span></div>` : ''}
+          ${(motivoRimborso === 'ritardo' || motivoRimborso === 'coincidenza') ? `<p class="piccolo" style="margin:10px 0 0">${p ? 'La prova del ritardo salvata dall\'app è allegata.' : 'Nessuna prova del ritardo registrata per questo viaggio.'}</p>` : ''}` : ''}
       </div>
-      <p class="titolo-gruppo">Leggi le condizioni</p>
+      <p class="titolo-gruppo">Condizioni</p>
       <div class="card">
         <ul class="elenco">${D.biglietto.rimborso.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
         <p class="piccolo" style="margin:0">${esc(D.biglietto.avvertenza)} <a href="${esc(D.biglietto.link)}" target="_blank" rel="noopener">Condizioni sul sito Trenitalia</a></p>
@@ -2157,7 +2246,7 @@
       let testo = `Richiesta di rimborso\nViaggio: ${t1.da} → ${t2.a}, ${oggiTesto()}\nTreni: ${t1.numero} + ${t2.numero}${viaggio.codice ? `\nBiglietto: ${viaggio.codice}` : ''}\nMotivo: ${m[0]}`;
       if (p && (motivoRimborso === 'ritardo' || motivoRimborso === 'coincidenza')) testo += `\n\n${testoProva(p)}`;
       const { f, chiudi } = apriFoglio(`<div class="icona-foglio">${ico('rimborso')}</div><h2>Richiesta pronta</h2>
-        <p class="muto">Nel prototipo la richiesta non parte davvero. Copia il testo e incollalo nel modulo Trenitalia.</p>
+        <p class="muto">Nel prototipo la richiesta non viene inviata. Il testo va copiato nel modulo Trenitalia.</p>
         <p class="piccolo" style="white-space:pre-wrap;padding:10px 12px;border-radius:12px;background:var(--sfondo);color:var(--testo-2)">${esc(testo)}</p>
         <button class="btn btn-primario" data-copia-r>${ico('copia')}Copia il testo</button>
         <a class="btn btn-secondario" href="${esc(D.biglietto.link)}" target="_blank" rel="noopener">Apri il sito Trenitalia</a>
@@ -2186,10 +2275,10 @@
 
   function istruzioniHome() {
     let testo;
-    if (eStandalone()) testo = '<p class="muto">L\'app è già sulla schermata Home: la stai usando da lì.</p>';
-    else if (eIOS()) testo = '<ol class="elenco"><li>Tocca il tasto <b>Condividi</b> (il quadrato con la freccia in su).</li><li>Scorri e tocca <b>Aggiungi alla schermata Home</b>.</li><li>Tocca <b>Aggiungi</b>.</li><li>Riapri l\'app dall\'icona: su iPhone le notifiche funzionano solo così.</li></ol>';
-    else testo = '<ol class="elenco"><li>Tocca i tre puntini in alto a destra di Chrome.</li><li>Tocca <b>Aggiungi a schermata Home</b> (o <b>Installa app</b>).</li><li>Conferma.</li></ol>';
-    const { f, chiudi } = apriFoglio(`<div class="icona-foglio">${ico('home')}</div><h2>Metti l'app sulla schermata Home</h2>${testo}<button class="btn btn-primario" data-ok>Ho capito</button>`);
+    if (eStandalone()) testo = '<p class="muto">L\'app è già sulla schermata Home: è già in uso da lì.</p>';
+    else if (eIOS()) testo = '<ol class="elenco"><li>Toccare il tasto <b>Condividi</b> (il quadrato con la freccia in su).</li><li>Scorrere e toccare <b>Aggiungi alla schermata Home</b>.</li><li>Toccare <b>Aggiungi</b>.</li><li>Riaprire l\'app dall\'icona: su iPhone le notifiche funzionano solo in questo modo.</li></ol>';
+    else testo = '<ol class="elenco"><li>Toccare i tre puntini in alto a destra di Chrome.</li><li>Toccare <b>Aggiungi a schermata Home</b> (o <b>Installa app</b>).</li><li>Confermare.</li></ol>';
+    const { f, chiudi } = apriFoglio(`<div class="icona-foglio">${ico('home')}</div><h2>Aggiungere l'app alla schermata Home</h2>${testo}<button class="btn btn-primario" data-ok>Chiudi</button>`);
     f.querySelector('[data-ok]').addEventListener('click', () => chiudi());
   }
 
@@ -2199,7 +2288,7 @@
     const scelte = [0, 2, 4, 6, 8, 12];
     mostra(`
       <h1>Regia</h1>
-      <p class="muto">Solo per i test. Quello che scegli qui lo vedono subito passeggeri e capotreno, e arriva una notifica ai passeggeri.</p>
+      <p class="muto">Solo per i test. Le scelte effettuate qui sono visibili subito a passeggeri e capotreno; i passeggeri ricevono una notifica.</p>
       <div class="card">
         <h2>Ritardo previsto a ${esc(D.viaggio.cambio)}</h2>
         <div class="griglia">${scelte.map((s) => `<button class="btn btn-secondario ${s === v.ritardo_min ? 'scelto' : ''}" data-ritardo="${s}">${s} min</button>`).join('')}</div>
@@ -2222,7 +2311,7 @@
       </div>
       <div class="card">
         <h2>È arrivato un SMS?</h2>
-        <p class="muto">Copia qui i dati del messaggio: la richiesta entra nella lista del capotreno insieme a quelle dell'app.</p>
+        <p class="muto">Inserire qui i dati del messaggio: la richiesta entra nella lista del capotreno insieme a quelle dell'app.</p>
         <div class="riga">
           <div class="campo"><label for="sms-r-treno">Treno su cui è</label><input type="text" id="sms-r-treno" inputmode="numeric" maxlength="6"></div>
           <div class="campo"><label for="sms-r-coinc">Treno da prendere</label><input type="text" id="sms-r-coinc" inputmode="numeric" maxlength="6"></div>
@@ -2282,23 +2371,23 @@
   // ---------- Guida del primo utilizzo ----------
   const PASSI_GUIDA = {
     viaggiatore: [
-      { sel: '[data-tour="cerca"]', titolo: 'Cerca il tuo treno', testo: 'Scrivi il numero del treno (lo trovi sul biglietto e sui tabelloni) o il codice del biglietto, poi tocca "Segui questo viaggio".' },
-      { sel: '[data-tour="tab-viaggi"]', titolo: 'I miei viaggi', testo: 'Qui trovi i viaggi che segui. Toccane uno per vedere orari, margine per il cambio, treni alternativi e validità del biglietto.' },
-      { sel: '[data-tour="campanella"]', titolo: 'Le notifiche', testo: 'Ritardi, risposte del capotreno e conferme restano qui, anche quelli che ti sei perso.' },
-      { sel: '[data-tour="tab-account"]', titolo: 'Il tuo account', testo: 'Lingua, aspetto chiaro o scuro, accessibilità, privacy, regole dei biglietti e aiuto.' },
-      { sel: '#tasto-aiuto', titolo: 'Serve aiuto?', testo: 'Tocca il punto di domanda in alto a sinistra quando hai un dubbio su come funziona l\'app.' },
+      { sel: '[data-tour="cerca"]', titolo: 'Ricerca del treno', testo: 'Inserire il numero del treno (riportato sul biglietto e sui tabelloni) o il codice del biglietto, quindi "Salva il viaggio".' },
+      { sel: '[data-tour="tab-viaggi"]', titolo: 'I miei viaggi', testo: 'Elenco dei viaggi salvati. Per ciascuno: orari, margine per il cambio, treni alternativi e validità del biglietto.' },
+      { sel: '[data-tour="campanella"]', titolo: 'Le notifiche', testo: 'Ritardi, risposte del capotreno e conferme restano disponibili qui.' },
+      { sel: '[data-tour="tab-account"]', titolo: 'Account', testo: 'Lingua, aspetto chiaro o scuro, accessibilità, privacy, regole dei biglietti e aiuto.' },
+      { sel: '#tasto-aiuto', titolo: 'Serve aiuto?', testo: 'Il punto di domanda in alto a sinistra apre l\'aiuto sul funzionamento dell\'app.' },
     ],
     dettaglio: [
-      { sel: '[data-tour="margine"]', titolo: 'Il tuo margine per cambiare', testo: 'Quanti minuti hai davvero per prendere la coincidenza a Monselice. Verde: tranquillo. Giallo: stretto. Rosso: rischi di perderla.' },
-      { sel: '[data-tour="avvisa"]', titolo: 'Avvisa il capotreno', testo: 'Se il treno ritarda, qui compare il bottone: con un tocco il capotreno sa che devi cambiare e chiede alla stazione di aspettarti.' },
-      { sel: '[data-tour="sezioni"]', titolo: 'Tutto sul tuo viaggio', testo: 'Treni alternativi, prove di ritardo per il rimborso e validità del tuo biglietto.' },
+      { sel: '[data-tour="margine"]', titolo: 'Margine per il cambio', testo: 'Minuti effettivamente disponibili per la coincidenza a Monselice. Verde: sufficiente. Giallo: ridotto. Rosso: a rischio.' },
+      { sel: '[data-tour="avvisa"]', titolo: 'Avvisa il capotreno', testo: 'In caso di ritardo il bottone si attiva: il capotreno viene informato del cambio e verifica con la stazione la possibilità di attesa.' },
+      { sel: '[data-tour="sezioni"]', titolo: 'Informazioni sul viaggio', testo: 'Validità del biglietto, rimborso, prove di ritardo e treni alternativi.' },
     ],
     capotreno: [
-      { sel: '[data-tour="treno-ct"]', titolo: 'Il tuo treno', testo: 'Scrivi il numero del treno su cui sei: l\'app si collega alla corsa e ti mostra fermate, ritardo e quanti passeggeri devono cambiare.' },
+      { sel: '[data-tour="treno-ct"]', titolo: 'Treno in corso', testo: 'Inserendo il numero del treno in servizio l\'app mostra fermate, ritardo e passeggeri in coincidenza.' },
       { sel: '[data-tour="tab-bordo"]', titolo: 'A bordo', testo: 'Qui arrivano in tempo reale le richieste dei passeggeri. Chi ha bisogno di assistenza ha un\'icona viola ed è contato a parte.' },
-      { sel: '[data-tour="campanella"]', titolo: 'Le notifiche', testo: 'Nuove richieste e ritardi restano qui, in alto a destra, anche quelli che ti sei perso.' },
-      { sel: '[data-tour="tab-account"]', titolo: 'Il tuo profilo', testo: 'Numeri utili, aspetto, accessibilità e uscita.' },
-      { sel: '#tasto-aiuto', titolo: 'Serve aiuto?', testo: 'Tocca il punto di domanda in alto a sinistra quando hai un dubbio.' },
+      { sel: '[data-tour="campanella"]', titolo: 'Le notifiche', testo: 'Nuove richieste e ritardi restano disponibili qui, in alto a destra.' },
+      { sel: '[data-tour="tab-account"]', titolo: 'Profilo', testo: 'Numeri utili, aspetto, accessibilità e uscita.' },
+      { sel: '#tasto-aiuto', titolo: 'Serve aiuto?', testo: 'Il punto di domanda in alto a sinistra apre l\'aiuto.' },
     ],
   };
 
@@ -2397,14 +2486,14 @@
     const box = (testo, bottone) => `<div class="card tinta"><h2>Avvisi anche ad app chiusa</h2><p class="muto">${testo}</p>${bottone || ''}</div>`;
     if (!stato || !stato.notifiche || !stato.notifiche.pronte) return '';
     if (pushSupportato() && Notification.permission === 'granted' && leggi('coinc_push') === '1') {
-      return `<div class="esito verde" style="margin:0 0 14px">${ico('spunta')}<span>Notifiche attive su questo telefono. <a href="#" id="prova-notifica">Mandami una prova</a></span></div>`;
+      return `<div class="esito verde" style="margin:0 0 14px">${ico('spunta')}<span>Notifiche attive su questo telefono. <a href="#" id="prova-notifica">Invia una notifica di prova</a></span></div>`;
     }
     if (!pushSupportato()) {
-      if (eIOS() && !eStandalone()) return box('Su iPhone prima metti l\'app sulla schermata Home: tasto <b>Condividi</b>, poi <b>Aggiungi alla schermata Home</b>. Poi riaprila dall\'icona.');
+      if (eIOS() && !eStandalone()) return box('Su iPhone occorre prima aggiungere l\'app alla schermata Home: tasto <b>Condividi</b>, poi <b>Aggiungi alla schermata Home</b>. Quindi riaprire l\'app dall\'icona.');
       return '<p class="piccolo">Questo browser non può ricevere notifiche ad app chiusa.</p>';
     }
     if (Notification.permission === 'denied') return box('Le notifiche sono bloccate per questo sito. Si riattivano dalle impostazioni del browser.');
-    return box('Ti avvisiamo dei ritardi e delle risposte del capotreno anche quando il telefono è in tasca.', `<button class="btn btn-primario" id="attiva-notifiche">${ico('campana')}Attiva le notifiche</button>`);
+    return box('Ritardi e risposte del capotreno vengono notificati anche ad app chiusa.', `<button class="btn btn-primario" id="attiva-notifiche">${ico('campana')}Attiva le notifiche</button>`);
   }
 
   function collegaNotifiche(ruolo) {
@@ -2413,7 +2502,7 @@
       b.disabled = true;
       try {
         const ok = await iscrivi(ruolo, true);
-        if (ok) toast('ok', 'Notifiche attivate', 'Ti abbiamo mandato una notifica di prova.');
+        if (ok) toast('ok', 'Notifiche attivate', 'Notifica di prova inviata.');
         else toast('errore', 'Notifiche non attivate', 'Serve il permesso del telefono.');
       } catch (e) {
         toast('errore', 'Notifiche non attivate', e.message);
