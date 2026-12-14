@@ -185,3 +185,16 @@ Costo: 0 € per voi. Il viaggiatore paga l'SMS come un messaggio normale (spess
 4. **In biglietteria**: si apre un foglio dal basso con indirizzo e orari (mattina 5.45–12.45, pomeriggio 13.20–20.20, indicativi).
 5. **Animazioni**: le schede entrano una dopo l'altra, i fogli e i segni di spunta compaiono in modo morbido. Se in Accessibilità è attivo "Riduci le animazioni", si fermano.
 6. **Fermate**: quelle passate sono in grigio chiaro, le altre normali. Nel capotreno la corsa usa la stessa linea: le stazioni con coincidenze hanno il pallino più grande e la pillola sotto il nome; Monselice è evidenziata.
+
+### G8. Ottavo giro (14 dicembre 2026)
+
+**Tono dei testi.** Tutti i testi dell'app, in tutte e 5 le lingue, sono in terza persona o impersonali, con tono istituzionale e sobrio (per esempio "Inserire il numero del treno", "Il capotreno verifica con la stazione"). I messaggi che il passeggero manda al capotreno (anche via SMS) restano in prima persona, perché sono parole del passeggero. Chi aggiunge un testo nuovo deve seguire la stessa regola e aggiungerlo anche in `app/testi-en.js`, `testi-fr.js`, `testi-de.js`, `testi-es.js`.
+
+1. **Home**: saluto in base all'ora, scheda "Come funziona l'app" ben visibile (apre la guida), e in fondo "Lo sapevi che" con 4 informazioni utili che si scorrono. La guida iniziale ha più contrasto, anche in modalità scura.
+2. **Risultato della ricerca**: l'icona del cambio è più semplice. Il bottone "Salva il viaggio" ha l'icona del biglietto con una spunta animata; dopo il salvataggio la pagina scende alla sezione "Il viaggio salvato".
+3. **Pagina del viaggio**: ogni treno mostra "Primo treno", poi numero e nome, poi gli orari uniti da una linea tratteggiata con due pallini grigi. "Fermate del treno" è una riga ben visibile.
+4. **Cambio**: c'è un semaforo (verde = tempo sufficiente, giallo = margine ridotto, rosso = coincidenza a rischio). La frase "Dal binario X al binario Y" compare solo quando i binari sono sicuri: per mostrarla, in `app/dati.js` mettere `binari_certi: true`. La scritta "Si attiva se il treno è in ritardo" sotto il bottone è stata tolta.
+5. **Il biglietto**: meno testo, niente "Prezzo di esempio", e tre domande che si aprono con un tocco: "Fino a quando è valido il biglietto?", "Cosa succede se si perde il cambio?", "Spetta un rimborso?".
+6. **Se si perde la coincidenza**: la sezione è chiusa e si apre con un tocco. Si apre da sola solo quando il ritardo fa saltare il cambio.
+7. **Capotreno, Il mio treno**: sulle stazioni con coincidenze c'è una tendina che si apre verso il basso con l'elenco delle coincidenze (a Monselice è già aperta).
+8. **Capotreno, A bordo**: per ogni coincidenza si vedono i tipi di richiesta (attesa della coincidenza, attesa con assistenza) con il numero, e i comandi come bottoni: "Verifica in corso con la stazione", "Attende", "Non attende", "Non serve più: ritardo recuperato". I messaggi dei singoli passeggeri sono in una tendina chiusa.
