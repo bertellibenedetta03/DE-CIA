@@ -240,3 +240,11 @@ Per ora solo la tratta **Bevilacqua – Monselice – Ferrara**.
    - **Una volta sola, su Supabase**: eseguire il file `008_promemoria.sql` (parte A, passo 16). Crea la tabella degli avvisi e un "timer" che ogni minuto chiede al sito di mandare gli avvisi arrivati all'ora giusta. Senza il file la prova funziona, gli avvisi a orario no.
    - **Su iPhone** gli avvisi arrivano solo se l'app è sulla schermata Home (iOS 16.4 o successivo): in Safari **Condividi** → **Aggiungi alla schermata Home** → aprire l'app dall'icona. L'app lo spiega da sola.
    - Il riquadro fisso sulla schermata di blocco e in alto sullo schermo (Attività in tempo reale, allegati 4 e 5) è possibile **solo con un'app vera dell'App Store** (account Apple Developer, 99 € l'anno, e un'app scritta per iPhone). Con l'app web arrivano i banner delle notifiche.
+
+### H4. Quarto giro (17 dicembre 2026)
+
+1. **Fermate del treno** (nel viaggio salvato, tocco sul treno): tolte le due schede delle stazioni in alto.
+2. **Cambio come nel caso studio**: "8 min per il cambio" con il binario di arrivo, "Dal binario 6 al binario 1", poi "Partenza tra N min" (oppure "Treno partito") con il binario della coincidenza. Sotto, "Partenze successive per Ferrara": i treni dopo, se si perde la coincidenza.
+3. **Arrivo in azzurro**: riquadro "Arrivo a Ferrara · Arrivo tra N min" con il binario, prima della scheda della stazione di arrivo (anche nel viaggio di prova).
+4. **Binari**: riquadri più grandi, solo il numero, come nel caso studio. Restano indicativi (vedi H3).
+5. **Dati ricontrollati** sull'orario ufficiale Trenitalia più recente (dati aperti, versione del 14/12/2026): orari invariati. Le fermate dei due treni del viaggio di prova ora vengono direttamente dall'orario ufficiale (prima erano scritte a mano, con qualche minuto di differenza a Padova e Mantova Frassine). Il 16955 non circola nei festivi (25 e 26 dicembre).

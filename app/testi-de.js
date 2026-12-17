@@ -415,7 +415,7 @@ window.TESTI = {
   "Cos'è": "Was ist das",
   "Un prototipo del progetto DE CIA per non perdere la coincidenza: il passeggero avvisa il capotreno, il capotreno chiede alla stazione e la risposta torna al passeggero. Serve per i test con gli utenti: il viaggio di prova è Bevilacqua → Monselice → Ferrara.": "Ein Prototyp des Projekts DE CIA, damit du deinen Anschluss nicht verpasst: Der Fahrgast informiert den Zugbegleiter, der Zugbegleiter fragt am Bahnhof nach und die Antwort geht zurück an den Fahrgast. Er dient für Tests mit Nutzern: Die Testreise ist Bevilacqua → Monselice → Ferrara.",
   "Da dove vengono i dati": "Woher die Daten kommen",
-  "Orari: Orario ufficiale Trenitalia (dati aperti GTFS), aggiornato al 20/11/2026.": "Fahrplan: offizieller Trenitalia-Fahrplan (offene GTFS-Daten), Stand 20.11.2026.",
+  "Orari: Orario ufficiale Trenitalia (dati aperti GTFS), aggiornato al 14/12/2026.": "Fahrplan: offizieller Trenitalia-Fahrplan (offene GTFS-Daten), Stand 20.11.2026.",
   "Binari e tempi di cambio: la nostra ricerca a Monselice.": "Gleise und Umsteigezeiten: unsere Erhebung in Monselice.",
   "Ritardi: nel prototipo li imposta il gruppo dalla Regia.": "Verspätungen: Im Prototyp stellt das Team sie in der Leitstelle ein.",
   "Riconoscimenti": "Danksagungen",
@@ -512,7 +512,7 @@ window.TESTI = {
   "Lingua dell'SMS": "Sprache der SMS",
   "Inglese": "Englisch",
   "Disabilità o difficoltà motorie": "Behinderung oder eingeschränkte Mobilität",
-  "Orario ufficiale Trenitalia (dati aperti GTFS), aggiornato al 20/11/2026": "Offizieller Trenitalia-Fahrplan (offene GTFS-Daten), Stand 20.11.2026",
+  "Orario ufficiale Trenitalia (dati aperti GTFS), aggiornato al 14/12/2026": "Offizieller Trenitalia-Fahrplan (offene GTFS-Daten), Stand 20.11.2026",
   "Nessuna richiesta": "Keine Anfragen",
   "Primo treno": "Erster Zug",
   "Secondo treno": "Zweiter Zug",
@@ -1185,5 +1185,17 @@ window.TESTI = {
     [/^([\d.,]+ k?m) dalla posizione attuale$/, "$1 vom aktuellen Standort"],
     [/^Dal binario (\S+) al binario (\S+): (\d+) min a piedi \(binari indicativi\)\.$/, "Von Gleis $1 zu Gleis $2: $3 Min. zu Fuß (Gleise als Richtwerte)."],
     [/^Dal binario (\S+) al binario (\S+): (\d+) min a piedi\.$/, "Von Gleis $1 zu Gleis $2: $3 Min. zu Fuß."]
+  );
+})();
+
+// ---------- Giro 4 (17/12/2026): cambio come nel caso studio ----------
+(function () {
+  Object.assign(window.TESTI, {"Margine ridotto": "Knapper Puffer"});
+  window.MODELLI.unshift(
+    [/^(\d+) min per il cambio$/, "$1 Min. zum Umsteigen"],
+    [/^Partenza alle (\S+)$/, "Abfahrt um $1"],
+    [/^Dal binario (\S+) al binario (\S+)$/, "Von Gleis $1 zu Gleis $2"],
+    [/^Partenze successive per (.+)$/, "Spätere Abfahrten nach $1"],
+    [/^Binario (\S+)$/, "Gleis $1"]
   );
 })();

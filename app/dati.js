@@ -4,8 +4,9 @@
 //
 // ORARI VERI. Fonte: orario ufficiale Trenitalia pubblicato sul National Access
 // Point italiano (CCISS), convertito in formato GTFS da github.com/deryclem/trenitalia-gtfs
-// (licenza CC BY 4.0), versione del 20 novembre 2026, valida fino all'11 dicembre 2027.
-// Controllato anche su orario-treni.it (stazione di Bevilacqua).
+// (licenza CC BY 4.0), versione del 14 dicembre 2026, valida dal 13 dicembre 2026 al 12 giugno 2027.
+// Ricontrollati treno per treno il 17/12/2026 (16955, 3963, 3965, 17017, 3960, 17076).
+// Le fermate dei due treni (percorsi) l'app le prende direttamente da app/orari-tratta.js.
 //
 // Attenzione: dal 13 dicembre 2026 cambia l'orario invernale. Il treno per Bologna
 // parte da Monselice alle 7.29 invece che alle 7.30, quindi il cambio passa da 9 a 8 minuti.
@@ -19,7 +20,7 @@
   const nuovoOrario = oggi >= new Date('2026-12-13T00:00:00+01:00');
 
   window.DATI = {
-    fonte: 'Orario ufficiale Trenitalia (dati aperti GTFS), aggiornato al 20/11/2026',
+    fonte: 'Orario ufficiale Trenitalia (dati aperti GTFS), aggiornato al 14/12/2026',
     viaggio: {
       titolo: 'Bevilacqua → Monselice → Ferrara',
       treni: [
@@ -31,7 +32,7 @@
           a: 'Monselice',
           arrivo: '07:21',
           fermate: 'Montagnana 6.50 · Saletto 7.01 · Ospedaletto Euganeo 7.07 · Este 7.13',
-          giorni: 'Dal lunedì al sabato',
+          giorni: 'Dal lunedì al sabato', // non circola nei festivi (es. 25 e 26 dicembre): lo dice l'orario ufficiale
           binario_arrivo: '6', // DA VERIFICARE: dalla nostra ricerca, non è nei dati ufficiali
         },
         {

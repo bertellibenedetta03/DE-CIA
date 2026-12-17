@@ -1626,3 +1626,36 @@ html[data-tema="scuro"] .nome-sp { color: #fff; text-shadow: 0 0 3px #000, 0 0 6
 .riga-tab .bin { min-width: 40px; padding: 2px 6px 3px; }
 .riga-tab .bin b { font-size: 17px; line-height: 19px; }
 .riga-tab .bin small { font-size: 9px; }
+
+/* ---------- Giro 4: binari grandi, cambio come nel caso studio, arrivo azzurro ---------- */
+.bin, .punto-tc span.bin, .orari3 span.bin, .bin.indicativo, .punto-tc span.bin.indicativo, .orari3 span.bin.indicativo {
+  display: inline-grid; place-items: center; flex: none; min-width: 52px; height: 52px; padding: 0 10px;
+  border-radius: 12px; border: 2.5px solid #5B6576; border-style: solid; color: var(--testo); background: var(--card); margin: 0;
+}
+html[data-tema="scuro"] .bin { border-color: #A7B1C0; }
+.bin b, .orari3 .bin b, .punto-tc .bin b { display: block; font-size: 32px; line-height: 1; font-weight: 500; margin: 0; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.riga-tab .bin { min-width: 42px; height: 42px; padding: 0 8px; border-radius: 10px; }
+.riga-tab .bin b { font-size: 24px; }
+.riga-dopo .bin { min-width: 38px; height: 38px; padding: 0 6px; border-radius: 9px; border-width: 2px; }
+.riga-dopo .bin b { font-size: 22px; }
+.cambio-cc .titolo-cc { color: var(--testo-2); font-weight: 500; }
+.cambio-cc .riga-bin { margin-top: 14px; padding-top: 0; border-top: 0; }
+.grande-cc { margin: 0; font-size: 21px; font-weight: 600; letter-spacing: -0.01em; }
+.grande-cc small { display: block; font-size: 14px; font-weight: 500; color: var(--arancio); }
+.grande-cc.spento { color: var(--testo-3); }
+.passaggio-cc { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; font-size: 15px; color: var(--testo-2); }
+.passaggio-cc svg { width: 18px; height: 18px; flex: none; }
+.passaggio-cc span { flex: 1; }
+.dopo-cc { margin-top: 14px; border-top: 1px solid var(--linea); padding-top: 10px; }
+.dopo-cc summary { display: flex; align-items: center; gap: 8px; list-style: none; cursor: pointer; font-size: 15px; color: var(--testo-2); padding: 4px 0; }
+.dopo-cc summary::-webkit-details-marker { display: none; }
+.dopo-cc summary svg { width: 18px; height: 18px; transition: transform 0.2s; }
+.dopo-cc[open] summary svg { transform: rotate(180deg); }
+.riga-dopo { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
+.riga-dopo b { font-size: 18px; margin-left: auto; }
+.riga-dopo > span:not(.sigla-t):not(.bin) { color: var(--testo-2); font-size: 15px; }
+/* Arrivo in azzurro, come nel caso studio */
+.arrivo-blu { background: #2E8BD6; color: #fff; box-shadow: 0 8px 22px rgba(46, 139, 214, 0.35); }
+.arrivo-blu p.muto, .arrivo-blu p.muto svg, .arrivo-tc.arrivo-blu p.muto svg { color: rgba(255, 255, 255, 0.92); }
+.arrivo-blu .grande-tc { color: #fff; font-size: 22px; }
+.arrivo-blu .bin { background: #fff; border-color: #fff; color: #2E8BD6; }

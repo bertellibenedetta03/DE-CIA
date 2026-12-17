@@ -415,7 +415,7 @@ window.TESTI = {
   "Cos'è": "Qu'est-ce que c'est",
   "Un prototipo del progetto DE CIA per non perdere la coincidenza: il passeggero avvisa il capotreno, il capotreno chiede alla stazione e la risposta torna al passeggero. Serve per i test con gli utenti: il viaggio di prova è Bevilacqua → Monselice → Ferrara.": "Un prototype du projet DE CIA pour ne pas rater sa correspondance : le passager prévient le chef de bord, le chef de bord se renseigne auprès de la gare et la réponse revient au passager. Il sert aux tests avec les utilisateurs : le voyage d'essai est Bevilacqua → Monselice → Ferrara.",
   "Da dove vengono i dati": "D'où viennent les données",
-  "Orari: Orario ufficiale Trenitalia (dati aperti GTFS), aggiornato al 20/11/2026.": "Horaires : horaire officiel Trenitalia (données ouvertes GTFS), mis à jour le 20/11/2026.",
+  "Orari: Orario ufficiale Trenitalia (dati aperti GTFS), aggiornato al 14/12/2026.": "Horaires : horaire officiel Trenitalia (données ouvertes GTFS), mis à jour le 14/12/2026.",
   "Binari e tempi di cambio: la nostra ricerca a Monselice.": "Quais et temps de correspondance : notre enquête à Monselice.",
   "Ritardi: nel prototipo li imposta il gruppo dalla Regia.": "Retards : dans le prototype, l'équipe les règle depuis la régie.",
   "Riconoscimenti": "Crédits",
@@ -512,7 +512,7 @@ window.TESTI = {
   "Lingua dell'SMS": "Langue du SMS",
   "Inglese": "Anglais",
   "Disabilità o difficoltà motorie": "Handicap ou mobilité réduite",
-  "Orario ufficiale Trenitalia (dati aperti GTFS), aggiornato al 20/11/2026": "Horaire officiel Trenitalia (données ouvertes GTFS), mis à jour le 20/11/2026",
+  "Orario ufficiale Trenitalia (dati aperti GTFS), aggiornato al 14/12/2026": "Horaire officiel Trenitalia (données ouvertes GTFS), mis à jour le 14/12/2026",
   "Nessuna richiesta": "Aucune demande",
   "Primo treno": "Premier train",
   "Secondo treno": "Deuxième train",
@@ -865,7 +865,7 @@ window.TESTI = {
     [/^Nessun risultato per \"(.+)\"\. Nel prototipo è disponibile solo il viaggio di prova: treno (\d+)\.$/, 'Aucun résultat pour « $1 ». Seul le trajet de test est disponible dans le prototype : train $2.'],
     [/^Treno (\d+) collegato\. Le richieste dei passeggeri compaiono in \"A bordo\"\.$/, 'Train $1 connecté. Les demandes des passagers apparaissent dans « À bord ».'],
     [/^Arrivo previsto a (.+) alle (\S+)\.$/, 'Arrivée prévue à $1 à $2.'],
-    [/^In evidenza le stazioni con coincidenze\. Orari: (.+)\.$/, () => 'Les gares avec correspondances sont mises en évidence. Horaires : horaire officiel Trenitalia (données ouvertes GTFS), mis à jour le 20/11/2026.'],
+    [/^In evidenza le stazioni con coincidenze\. Orari: (.+)\.$/, () => 'Les gares avec correspondances sont mises en évidence. Horaires : horaire officiel Trenitalia (données ouvertes GTFS), mis à jour le 14/12/2026.'],
     [/^Il capotreno è in contatto con la stazione di (.+)\.$/, 'Le chef de bord est en contact avec la gare de $1.'],
     [/^Il treno delle (\S+) per (.+) attende il passeggero(?:, binario (\S+))?\.$/, (a, b, c) => `Le train de ${a} pour ${b} attend le passager${c ? `, voie ${c}` : ''}.`],
     [/^Il treno delle (\S+) attenderà il passeggero(?:, al binario (\S+))?\.$/, (a, c) => `Le train de ${a} attendra le passager${c ? ` voie ${c}` : ''}.`],
@@ -900,7 +900,7 @@ window.TESTI = {
     [/^(Regionale(?: Veloce)?) (\d+) · binario (\S+)$/, "$1 $2 · quai $3"],
     [/^(\d+) min dopo il tuo arrivo$/, "$1 min après votre arrivée"],
     [/^(\d+) coincidenze · (\d+) richiest[ae]$/, (a, b) => `${a} correspondances · ${b} ${b === '1' ? 'demande' : 'demandes'}`],
-    [/^In evidenza le stazioni dove i passeggeri possono cambiare treno\. Orari: (.+)\.$/, () => 'En évidence : les gares où les passagers peuvent changer de train. Horaires : horaire officiel Trenitalia (données ouvertes GTFS), mis à jour le 20/11/2026.'],
+    [/^In evidenza le stazioni dove i passeggeri possono cambiare treno\. Orari: (.+)\.$/, () => 'En évidence : les gares où les passagers peuvent changer de train. Horaires : horaire officiel Trenitalia (données ouvertes GTFS), mis à jour le 14/12/2026.'],
     [/^Tutte \((\d+)\)$/, "Toutes ($1)"],
     [/^Richieste \((\d+)\)$/, "Demandes ($1)"],
     [/^Assistenza \((\d+)\)$/, "Assistance ($1)"],
@@ -1185,5 +1185,17 @@ window.TESTI = {
     [/^([\d.,]+ k?m) dalla posizione attuale$/, "à $1 de la position actuelle"],
     [/^Dal binario (\S+) al binario (\S+): (\d+) min a piedi \(binari indicativi\)\.$/, "De la voie $1 à la voie $2 : $3 min à pied (voies indicatives)."],
     [/^Dal binario (\S+) al binario (\S+): (\d+) min a piedi\.$/, "De la voie $1 à la voie $2 : $3 min à pied."]
+  );
+})();
+
+// ---------- Giro 4 (17/12/2026): cambio come nel caso studio ----------
+(function () {
+  Object.assign(window.TESTI, {"Margine ridotto": "Marge réduite"});
+  window.MODELLI.unshift(
+    [/^(\d+) min per il cambio$/, "$1 min pour changer"],
+    [/^Partenza alle (\S+)$/, "Départ à $1"],
+    [/^Dal binario (\S+) al binario (\S+)$/, "De la voie $1 à la voie $2"],
+    [/^Partenze successive per (.+)$/, "Départs suivants pour $1"],
+    [/^Binario (\S+)$/, "Voie $1"]
   );
 })();

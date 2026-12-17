@@ -11,6 +11,19 @@
   'use strict';
 
   const D = window.DATI;
+  // Fermate dei treni del viaggio di prova: dall'orario ufficiale (app/orari-tratta.js),
+  // così coincidono sempre con i dati Trenitalia. Orario di arrivo a ogni fermata,
+  // di partenza alla prima e alla stazione dove sale il passeggero.
+  (function fermateUfficiali() {
+    const O = window.ORARI;
+    if (!O || !D.percorsi) return;
+    const hm = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+    D.viaggio.treni.forEach((t) => {
+      const c = O.corse.find((x) => x.n === t.numero);
+      if (!c) return;
+      D.percorsi[t.numero] = c.f.map(([st, ar, pa], k) => [O.nomi[st], hm(k === 0 || O.nomi[st] === t.da ? pa : ar)]);
+    });
+  }());
   const LOC = window.LINGUA.locale; // formato di date e ore nella lingua scelta
   const API = '/api/app';
   const OGNI_MS = 4000;
@@ -1126,7 +1139,7 @@
     return r ? r.binario : null;
   }
   // Riquadro del binario, come sui monitor di stazione (bordo tratteggiato = indicativo)
-  const boxBin = (b) => (b ? `<span class="bin ${D.binari_certi ? '' : 'indicativo'}"><small>Binario</small><b translate="no">${esc(b)}</b></span>` : '');
+  const boxBin = (b) => (b ? `<span class="bin" role="img" aria-label="Binario ${esc(b)}"><b translate="no">${esc(b)}</b></span>` : '');
   // Quanto manca a un orario (minuti dalla mezzanotte), solo se il viaggio è oggi
   const traQuanto = (data, min) => (data === isoOggi() ? min - oraRoma() : null);
 
@@ -1392,15 +1405,22 @@
       const bA = binarioDi(prima.numero, c.stazione);
       const bP = binarioDi(dopo.numero, c.stazione);
       const manca = traQuanto(data, dopo.partenza);
+      const statoC = manca === null || manca > 240 ? `Partenza alle ${daMinuti(dopo.partenza)}`
+        : manca > 0 ? `Partenza tra ${durataTesto(manca)}` : 'Treno partito';
+      // Le partenze successive dalla stazione di cambio verso la destinazione (orario ufficiale)
+      const dest = ultimo.a;
+      const successive = TR && TR.inOrario(daIso(data))
+        ? TR.giornata(c.stazione, dest, daIso(data), { cambioMin: 3 }).filter((x) => x.partenza > dopo.partenza).slice(0, 3) : [];
       return `
-        <div class="card cambio-tc ${c.minuti < 6 ? 'stretto' : ''}">
+        <div class="card cambio-tc cambio-cc ${c.minuti < 6 ? 'stretto' : ''}">
           <p class="titolo-cc">${ico('scambia')}<span>Cambio a ${esc(c.stazione)}</span></p>
-          <p class="muto" style="margin:4px 0 0">${c.minuti} minuti per cambiare treno${c.minuti < 6 ? ' · margine ridotto' : ''}</p>
-          <div class="riga-bin">
-            <span class="testo-bin">${manca !== null && manca > 0 && manca <= 240 ? `<b>Coincidenza tra ${durataTesto(manca)}</b>` : `<b>Coincidenza alle ${daMinuti(dopo.partenza)}</b>`}
-              ${bA && bP ? `<small>${bA === bP ? 'Stesso binario di arrivo' : `Arrivo al binario ${bA}, partenza dal binario ${bP}`}</small>` : ''}</span>
-            ${boxBin(bP)}
-          </div>
+          <div class="riga-bin"><p class="grande-cc">${c.minuti} min per il cambio${c.minuti < 6 ? '<small>Margine ridotto</small>' : ''}</p>${boxBin(bA)}</div>
+          ${bA && bP && bA !== bP ? `<p class="passaggio-cc">${ico('passeggero')}<span>Dal binario ${esc(bA)} al binario ${esc(bP)}</span>${ico('giu')}</p>` : ''}
+          <div class="riga-bin"><p class="grande-cc ${manca !== null && manca <= 0 ? 'spento' : ''}">${statoC}</p>${boxBin(bP)}</div>
+          ${successive.length ? `<details class="dopo-cc">
+            <summary>${ico('giu')}<span>Partenze successive per ${esc(dest)}</span></summary>
+            ${successive.map((x) => `<div class="riga-dopo">${x.tratti.map(sigla).join(' ')}<b>${daMinuti(x.partenza)}</b><span>→ ${daMinuti(x.arrivo)}</span>${boxBin(binarioDi(x.tratti[0].numero, c.stazione))}</div>`).join('')}
+          </details>` : ''}
           ${chiaveStazione(c.stazione) ? `<button class="link-d" data-stazione="${esc(chiaveStazione(c.stazione))}">Stazione, mappa e tabellone${ico('avanti')}</button>` : ''}
         </div>`;
     };
@@ -1427,7 +1447,7 @@
         <div class="riga-bin"><p class="grande-tc">${statoPartenza}</p>${boxBin(binarioDi(primo.numero, primo.da))}</div>
       </div>
       ${corpo}
-      <div class="card partenza-tc arrivo-tc">
+      <div class="card partenza-tc arrivo-tc arrivo-blu">
         <p class="muto">${ico('arrivo')}<span>Arrivo a ${esc(ultimo.a)}</span></p>
         <div class="riga-bin"><p class="grande-tc">${statoArrivo}</p>${boxBin(binarioDi(ultimo.numero, ultimo.a))}</div>
       </div>
@@ -1555,7 +1575,6 @@
     const { f, chiudi } = apriFoglio(`
         <h2 style="margin-bottom:2px" translate="no">${esc(t.nome_categoria)} ${esc(t.numero)}</h2>
         <p class="muto" style="margin:0 0 10px"><span translate="no">${esc(t.origine)}</span> → <span translate="no">${esc(t.capolinea)}</span></p>
-        ${schedeStazioni([t.da, t.a], ['Salita', 'Discesa'])}
         <div class="scorri-f">${lista}</div>
         <p class="piccolo" style="text-align:left">Orario ufficiale Trenitalia (dati aperti).</p>
         <button class="btn btn-terziario" data-chiudi>Chiudi</button>`);
@@ -1773,6 +1792,19 @@
           pill: mia && mia.stato === 'confermata' ? '<span class="pillola verde">In attesa del passeggero</span>' : '',
         })}
       </div>
+      ${(() => {
+        const arr = minuti(t2.arrivo) + (rf.persa ? rf.min : 0);
+        const mA = arr - oraRoma();
+        const kA = chiaveStazione(t2.a);
+        return `<div class="card partenza-tc arrivo-tc arrivo-blu" style="margin-top:14px">
+          <p class="muto">${ico('arrivo')}<span>Arrivo a ${esc(t2.a)}</span></p>
+          <div class="riga-bin"><p class="grande-tc">${mA > 0 && mA <= 240 ? `Arrivo tra ${durataTesto(mA)}` : `Arrivo alle ${daMinuti(arr)}`}</p>${boxBin(binarioDi(t2.numero, t2.a))}</div>
+        </div>
+        ${kA ? `<button class="testa-st" data-stazione="${esc(kA)}">
+          <span class="nome-ts"><small>Arrivo</small><b translate="no">${esc(t2.a)}</b>${ico('avanti')}</span>
+          ${fotoStazione(kA, 'sfumata')}
+        </button>` : ''}`;
+      })()}
 
       <p class="etichetta-sezione">Il biglietto</p>
       <div class="card biglietto-c">
@@ -1805,6 +1837,7 @@
       try { await navigator.clipboard.writeText(t); toast('ok', 'Copiato', t); } catch (e) { window.prompt('Copia:', t); }
     });
     $('vai-prove').addEventListener('click', () => apriProve());
+    collegaStazioni(schermo);
     collegaAzioniViaggio(soluzioneProva(isoOggi()), isoOggi(), viaggio.id);
     schermo.querySelectorAll('[data-fermate]').forEach((el) => {
       const apri = () => apriFermate(el.dataset.fermate);
@@ -2003,11 +2036,10 @@
     const { f, chiudi } = apriFoglio(`
         <h2 style="margin-bottom:2px">${primo ? 'Regionale' : 'Regionale Veloce'} ${esc(numero)}</h2>
         <p class="muto" style="margin:0 0 10px">${esc(fermate[0][0])} → ${esc(fermate[fermate.length - 1][0])}</p>
-        ${schedeStazioni([t.da, t.a], ['Salita', primo ? 'Discesa e cambio' : 'Discesa'])}
         <div class="dove-ora">${ico('treno')}<span><b>Dove si trova adesso</b>${esc(st.dove)}</span></div>
         ${st.inCorsa ? '' : `<p class="piccolo" style="margin:6px 0 0">Posizione di prova alle ${ora(D.ore_prova || '07:04')}: il treno vero adesso non è in viaggio.</p>`}
         <div class="scorri-f">${lista}</div>
-        <p class="piccolo" style="text-align:left">Orario ufficiale Trenitalia (dati aperti GTFS), aggiornato al 20/11/2026</p>
+        <p class="piccolo" style="text-align:left">Orario ufficiale Trenitalia (dati aperti GTFS), aggiornato al 14/12/2026</p>
         <button class="btn btn-terziario" data-chiudi>Chiudi</button>`);
     f.querySelector('[data-chiudi]').addEventListener('click', () => chiudi(false));
     collegaStazioni(f, () => chiudi(false));
