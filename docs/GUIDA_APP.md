@@ -256,3 +256,11 @@ Una sola scala per tutta l'app, come nel caso studio: titolo della pagina (34), 
 ### H6. Sesto giro (17 dicembre 2026): misure uguali al caso studio
 
 Le misure delle scritte sono state prese dagli screenshot del caso studio (altezza delle lettere su iPhone) e riportate nell'app: titolo della pagina 34, nome della stazione nella scheda con la foto 26, nome della stazione nel treno 18, stati, orari e titoli delle schede 16, etichette e dettagli 14, note 12. Riquadro del binario 25 × 27 con la cifra a 20. Variabili in fondo a `app/app.css`.
+
+### H7. Settimo giro (17 dicembre 2026): ricerca del treno come il caso studio
+
+1. **Aggiungi un treno**: X in alto per chiudere, titolo grande, campi a pillola Da / A, tasto "+ Via" (stazione intermedia, si toglie con la X) e tasto per invertire tra i due campi, campo "Quando" solo bordato, tre filtri (numero di cambi, minuti per il cambio, tipo di treni), grande bottone "Trova treni", sotto le ricerche recenti. In questa schermata non compaiono guida e "Lo sapevi che".
+2. **Risultati**: scheda in alto con la tratta e la freccia azzurra, data/ora e filtri; pillole per ordinare (Arriva prima, Più tranquillo, Più veloce); "Prima" e "Dopo" per gli altri orari.
+3. **Ogni soluzione**: etichette colorate (Diretto viola, Più veloce arancione, Più tranquillo verde, Assistenza al cambio blu), orari con la durata a destra, sigle dei treni, "via" la stazione di cambio, e il blocco **indice di tranquillità** (versione nostra del punteggio del caso studio).
+4. **Indice di tranquillità**: da 10 a 95, calcolato solo dall'orario: diretto 95; con un cambio dipende dai minuti per cambiare (15 o più = 90, 10 = 80, 7 = 68, 5 = 52, meno = 35), meno punti con più cambi. Verde da 80, arancione da 50, rosso sotto. **Non** usa i ritardi reali: i dati storici sui ritardi non sono pubblici e gratuiti. La nota in fondo alla pagina lo dice.
+5. **Prezzo**: non mostrato. Trenitalia non pubblica i prezzi nei dati aperti; inventarlo sarebbe sbagliato.
