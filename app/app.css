@@ -1816,3 +1816,106 @@ h2, .titolo-sezione { font-size: 20px; line-height: 25px; }
 .campo-p .testo-p small { font-size: var(--t-6); }
 .etichetta-sezione { font-size: var(--t-6); }
 .sotto-saluto { font-size: 20px; }
+
+/* =========================================================================
+   Giro 7 (17/12/2026): "Aggiungi un treno" e risultati come il caso studio
+   ========================================================================= */
+.chiudi-p {
+  display: grid; place-items: center; width: 40px; height: 40px; margin: 2px 0 10px -6px; padding: 0;
+  border: 0; border-radius: 50%; background: transparent; color: var(--testo); cursor: pointer;
+}
+.chiudi-p svg { width: 24px; height: 24px; }
+.titolo-p { font-size: 34px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; margin: 0 0 18px; }
+.pianifica .coppia-p { gap: 8px; margin-bottom: 8px; }
+.pianifica .campo-p {
+  min-height: 64px; padding: 10px 20px; border-radius: 36px; box-shadow: none; border: 1px solid var(--linea); background: var(--card);
+}
+.pianifica .campo-p.contorno { background: transparent; border: 1.5px solid var(--linea); margin: 0 0 14px; }
+.pianifica .campo-p .testo-p small { font-size: 13px; }
+.pianifica .campo-p .testo-p b { font-size: 18px; font-weight: 600; }
+.tasti-p {
+  position: absolute; right: 14px; top: 64px; transform: translateY(-50%); z-index: 2;
+  display: flex; align-items: center; gap: 8px;
+}
+.tasti-p .tondo-p { position: static; transform: none; width: 40px; height: 40px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+.tasti-p .tondo-p svg { width: 19px; height: 19px; }
+.tasti-p .tondo-p:active { transform: rotate(180deg); }
+.via-p {
+  display: inline-flex; align-items: center; gap: 4px; height: 40px; padding: 0 14px 0 10px; border-radius: 20px;
+  border: 1px solid var(--linea); background: var(--card); color: var(--testo); font: inherit; font-size: 15px; font-weight: 600;
+  box-shadow: 0 2px 8px rgba(0,0,0,.08); cursor: pointer;
+}
+.via-p svg { width: 17px; height: 17px; }
+.campo-via {
+  display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 6px 10px 6px 20px; border-radius: 36px;
+  border: 1px dashed var(--linea); background: var(--card);
+}
+.campo-via .ic-p { width: 30px; display: grid; place-items: center; color: var(--testo-3); }
+.campo-via .ic-p svg { width: 22px; height: 22px; }
+.campo-via .testo-p { flex: 1; min-width: 0; border: 0; background: none; padding: 0; font: inherit; color: var(--testo); text-align: left; cursor: pointer; }
+.campo-via .testo-p small { display: block; font-size: 13px; color: var(--testo-3); }
+.campo-via .testo-p b { display: block; font-size: 17px; font-weight: 600; }
+.togli-via { width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--sfondo); color: var(--testo-2); display: grid; place-items: center; cursor: pointer; }
+.togli-via svg { width: 16px; height: 16px; }
+/* con la stazione "via" i tasti restano tra Da e Via */
+.coppia-p:has(.campo-via) .tasti-p { top: 68px; }
+.filtri-p { justify-content: flex-start; gap: 8px; margin: 0 0 18px; }
+.chip-p { min-height: 36px; padding: 0 10px 0 12px; border: 1px solid var(--linea); gap: 2px; }
+.chip-p select { font-size: 14px; font-weight: 500; color: var(--testo); padding: 6px 0; }
+.chip-p > svg:last-child { width: 15px; height: 15px; color: var(--testo-3); pointer-events: none; }
+.pianifica .btn-primario#p-trova { min-height: 58px; border-radius: 29px; font-size: 17px; font-weight: 600; }
+.recenti { margin: 18px 0 8px; }
+.recente { padding: 14px 2px; }
+.recente .rotta-r { font-size: 17px; font-weight: 600; }
+.recente .rotta-r svg { color: var(--azzurro); }
+.recente small { font-size: 14px; }
+
+/* Risultati */
+.testa-ris { padding: 16px 18px 14px; margin: 0 0 14px; }
+.rotta-t { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 26px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; margin: 0 0 10px; }
+.freccia-rotta { display: inline-grid; color: var(--azzurro); }
+.freccia-rotta svg { width: 24px; height: 24px; }
+.via-ris { margin: -4px 0 10px; font-size: 14px; }
+.chip-quando { cursor: pointer; font: inherit; font-size: 14px; font-weight: 500; color: var(--testo); margin: 0 0 10px; background: var(--card); }
+.chip-quando svg:first-child { width: 16px; height: 16px; color: var(--testo-2); }
+.testa-ris .filtri-p { margin: 0; }
+.ordini { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px 10px; padding: 2px 16px 4px; scrollbar-width: none; }
+.ordini::-webkit-scrollbar { display: none; }
+.ordine {
+  flex: none; display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 14px; border-radius: 19px;
+  border: 1px solid var(--linea); background: var(--card); color: var(--testo); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.ordine svg { width: 16px; height: 16px; }
+.ordine.attivo { background: var(--testo); color: var(--card); border-color: var(--testo); }
+.altri-t.centro { justify-content: center; font-size: 15px; font-weight: 600; color: var(--testo-2); }
+.altri-t.centro svg { width: 18px; height: 18px; }
+.card-sol { grid-template-columns: 1fr; border-left: 0; border: 1px solid var(--linea); padding: 14px 16px; gap: 8px; border-radius: 20px; }
+.card-sol > * { grid-column: 1; }
+.tag-riga { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag-sol { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 9px; border-radius: 12px; font-size: 12px; font-weight: 700; color: #fff; }
+.tag-sol svg { width: 13px; height: 13px; }
+.tag-sol.viola { background: #7B4FD6; }
+.tag-sol.arancio { background: #E8792B; }
+.tag-sol.verde { background: var(--verde, #1E9E5A); }
+.tag-sol.blu { background: var(--blu); }
+.tag-sol.grigio { background: var(--sfondo); color: var(--testo-2); }
+.card-sol .orari-sol { gap: 8px; font-size: 18px; }
+.card-sol .orari-sol b { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.card-sol .orari-sol > svg { width: 18px; height: 18px; color: var(--testo-3); }
+.dur-sol { margin-left: auto; font-size: 15px; font-weight: 500; color: var(--testo-2); }
+.via-sol { font-size: 14px; color: var(--testo-2); }
+.indice-sol { display: flex; align-items: stretch; margin-top: 4px; border-radius: 14px; overflow: hidden; border: 1.5px solid var(--c-ind); --c-ind: var(--verde, #1E9E5A); }
+.indice-sol.arancio { --c-ind: #E8792B; }
+.indice-sol.rosso { --c-ind: var(--rosso, #D23B3B); }
+.voto { display: flex; flex-direction: column; justify-content: center; align-items: center; min-width: 84px; padding: 8px 10px; background: var(--c-ind); color: #fff; text-align: center; }
+.voto b { font-size: 24px; font-weight: 800; line-height: 1; }
+.voto small { font-size: 10px; font-weight: 600; line-height: 1.15; margin-top: 3px; opacity: .95; }
+.metriche { flex: 1; display: flex; }
+.met { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 8px 6px; text-align: center; }
+.met + .met { border-left: 1px solid var(--linea); }
+.met b { font-size: 16px; font-weight: 700; }
+.met small { font-size: 12px; color: var(--testo-3); }
+.filtri-p { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-left: -2px; padding-left: 2px; }
+.filtri-p::-webkit-scrollbar { display: none; }
+.chip-p { flex: none; }
+.chip-quando { gap: 6px; }

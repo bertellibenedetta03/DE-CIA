@@ -81,6 +81,7 @@
     posizione: '<path d="M20 10c0 4.99-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 14.99 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
     trenino: '<path d="M3 17V9.5A3.5 3.5 0 0 1 6.5 6H13c3.6 0 6.7 2.4 7.7 5.9l.6 2.2A2.3 2.3 0 0 1 19.1 17Z" fill="currentColor" stroke="none"/><path d="M3 12.5h17.6" stroke="#fff" stroke-width="1.6"/>',
     navigazione: '<path d="M3 11 22 2l-9 19-2-8Z" fill="currentColor"/>',
+    fulmine: '<path d="M13 2 4.5 13.5H12L11 22l8.5-11.5H12Z"/>',
     condividi: '<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/>',
     wifi: '<path d="M12 20h.01M8.5 16.43a5 5 0 0 1 7 0M5 12.86a10 10 0 0 1 5.17-2.69M19 12.86a10 10 0 0 0-2.01-1.52M2 8.82a15 15 0 0 1 4.18-2.65M22 8.82a15 15 0 0 0-11.29-3.76M2 2l20 20"/>',
   };
@@ -565,7 +566,9 @@
       $('tasto-aiuto').hidden = !sessione() || paginaCorrente === 'regia';
     }
     const t = schermo.querySelector('h1, .saluto');
-    $('titolo-barra').textContent = t ? t.textContent.trim() : '';
+    const tt = t && t.dataset.titolo;
+    $('titolo-barra').textContent = tt || (t ? t.textContent.trim() : '');
+    if (tt) $('titolo-barra').setAttribute('translate', 'no'); else $('titolo-barra').removeAttribute('translate');
   }
 
   function disegna(nuovaPagina) {
@@ -916,24 +919,27 @@
     const rt = leggiRicercaTreni();
     const recenti = leggiRecenti();
     mostra(`
-      <p class="saluto">${saluto()}${acc.nome ? `, ${esc(acc.nome)}` : ''}</p>
-      <p class="sotto-saluto">Aggiungi un treno</p>
+      ${rt.scelta
+        ? `<button class="chiudi-p" id="chiudi-p" aria-label="Chiudi">${ico('x')}</button><h1 class="titolo-p">Aggiungi un treno</h1>`
+        : `<p class="saluto">${saluto()}${acc.nome ? `, ${esc(acc.nome)}` : ''}</p>
+      <p class="sotto-saluto">Aggiungi un treno</p>`}
       ${rt.scelta ? pianificaHtml(rt) : cercaGrandeHtml()}
       ${recenti.length ? `<div class="recenti">${recenti.map((x, i) => `
         <button class="recente" data-recente="${i}">
           <span class="rotta-r"><span translate="no">${esc(x.da)}</span>${ico('frecciadx')}<span translate="no">${esc(x.a)}</span></span>
           <small>${esc(quandoTesto({ ...x, data: x.data < isoOggi() ? isoOggi() : x.data }))}</small>
         </button>`).join('')}</div>` : ''}
-      ${salvati.length ? `<p class="etichetta-sezione" id="sezione-salvati">Il viaggio salvato</p>${salvati.map(cardViaggio).join('')}` : ''}
+      ${rt.scelta ? '' : `${salvati.length ? `<p class="etichetta-sezione" id="sezione-salvati">Il viaggio salvato</p>${salvati.map(cardViaggio).join('')}` : ''}
       <button class="card guida-card ${nuovo ? 'in-evidenza' : ''}" id="apri-guida">
         <span class="ic-g">${ico('percorso')}</span>
         <span class="t-g"><b>Come funziona l'app</b><span>Una breve guida in 5 passi.</span></span>
         <span class="freccia">${ico('avanti')}</span>
       </button>
       <p class="etichetta-sezione">Lo sapevi che</p>
-      <div class="sapevi" role="list">${LO_SAPEVI.map(([i, t], k) => `<div class="sapevi-c" role="listitem" style="--i:${k}"><span>${ico(i)}</span><p>${esc(t)}</p></div>`).join('')}</div>`);
-    $('apri-guida').addEventListener('click', () => { scrivi('coinc_guida_viaggiatore', ''); avviaGuida('viaggiatore'); });
+      <div class="sapevi" role="list">${LO_SAPEVI.map(([i, t], k) => `<div class="sapevi-c" role="listitem" style="--i:${k}"><span>${ico(i)}</span><p>${esc(t)}</p></div>`).join('')}</div>`}`);
+    if ($('apri-guida')) $('apri-guida').addEventListener('click', () => { scrivi('coinc_guida_viaggiatore', ''); avviaGuida('viaggiatore'); });
     if (rt.scelta) collegaPianifica(); else collegaCercaGrande();
+    if ($('chiudi-p')) $('chiudi-p').addEventListener('click', () => { salvaRicercaTreni({ ...leggiRicercaTreni(), scelta: false }); ultimaFirma = ''; disegna(true); });
     collegaRecenti();
     collegaStazioni(schermo);
     if (appenaSalvato) {
@@ -1113,7 +1119,8 @@
   }
   const giornoTitolo = (iso) => { const g = giornoTesto(iso); return g.charAt(0).toUpperCase() + g.slice(1); };
   const durataTesto = (min) => (min >= 60 ? `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, '0')} min` : `${min} min`);
-  const quandoTesto = (r) => `${r.arrivo ? 'Arrivo' : 'Partenza'} ${giornoTesto(r.data)} ${r.arrivo ? 'entro le' : 'alle'} ${ora(r.ora)}`;
+  const quandoTesto = (r) => (!r.arrivo && r.data === isoOggi() && Math.abs(minuti(r.ora) - oraRoma()) <= 2 ? 'Partenza ora'
+    : `${r.arrivo ? 'Arrivo' : 'Partenza'} ${giornoTesto(r.data)} ${r.arrivo ? 'entro le' : 'alle'} ${ora(r.ora)}`);
   // Sigla del treno con il segno dei treni regionali (due strisce verde e rossa, disegno stilizzato:
   // il logo ufficiale Trenitalia è un marchio registrato e non va copiato senza permesso)
   const SEGNO_TRENO = '<svg class="segno-fs" viewBox="0 0 26 16" aria-hidden="true"><path d="M7 15 13.2 3.6C14.3 1.7 15.9 1 18 1h7.5l-1.6 3h-5.6c-1 0-1.6.4-2.1 1.3L10.6 15Z" fill="#00866B"/><path d="M1 15 7.2 3.6C8.3 1.7 9.9 1 12 1h1.6l-1.6 3h-.1c-1 0-1.6.4-2.1 1.3L4.6 15Z" fill="#E2231A"/></svg>';
@@ -1144,7 +1151,7 @@
   const traQuanto = (data, min) => (data === isoOggi() ? min - oraRoma() : null);
 
   function leggiRicercaTreni() {
-    const base = { da: 'Bevilacqua', a: 'Ferrara', data: isoOggi(), ora: oraAdesso(), arrivo: false, cambio: 5, treni: 'tutti' };
+    const base = { da: 'Bevilacqua', a: 'Ferrara', data: isoOggi(), ora: oraAdesso(), arrivo: false, cambio: 5, treni: 'tutti', max: 1, via: '', ordine: 'arrivo' };
     const r = { ...base, ...(leggiJson('coinc_ricerca_treni', {}) || {}) };
     if (r.data < isoOggi()) { r.data = base.data; r.ora = base.ora; }
     if (!chiaveStazione(r.da)) r.da = base.da;
@@ -1192,9 +1199,27 @@
     }));
   }
 
+  // Filtri a pillola (cambi, minuti per il cambio, tipo di treni): nella ricerca e nei risultati
+  function filtriHtml(r) {
+    const chip = (id, icona, etichetta, opzioni, valore) => `<label class="chip-p">${ico(icona)}<select data-filtro="${id}" aria-label="${etichetta}">${opzioni.map(([v, t]) => `<option value="${v}" ${String(valore) === String(v) ? 'selected' : ''}>${t}</option>`).join('')}</select>${ico('giu')}</label>`;
+    return `<div class="filtri-p">
+        ${chip('max', 'scambia', 'Numero massimo di cambi', [[0, 'Diretti'], [1, 'Max 1']], r.max)}
+        ${chip('cambio', 'orologio', 'Tempo minimo per il cambio', [3, 5, 8, 10, 15].map((m) => [m, `${m} min`]), r.cambio)}
+        ${chip('treni', 'treno', 'Tipo di treni', [['tutti', 'Tutti'], ['reg', 'Regionali']], r.treni)}
+      </div>`;
+  }
+  function collegaFiltri(radice, dopo) {
+    radice.querySelectorAll('[data-filtro]').forEach((sel) => sel.addEventListener('change', () => {
+      const k = sel.dataset.filtro;
+      salvaRicercaTreni({ ...leggiRicercaTreni(), [k]: k === 'treni' ? sel.value : +sel.value });
+      vibra(4);
+      if (dopo) dopo();
+    }));
+  }
+
   function pianificaHtml(r) {
     const campo = (id, icona, pieno, etichetta, valore, freccia) => `
-        <button type="button" class="campo-p" id="${id}">
+        <button type="button" class="campo-p ${id === 'p-quando' ? 'contorno' : ''}" id="${id}">
           <span class="ic-p ${pieno ? 'pieno' : ''}">${ico(icona)}</span>
           <span class="testo-p"><small>${etichetta}</small><b ${id === 'p-quando' ? '' : 'translate="no"'}>${esc(valore)}</b></span>
           ${freccia ? `<span class="freccia">${ico('avanti')}</span>` : ''}
@@ -1202,14 +1227,15 @@
     return `<div class="pianifica" data-tour="cerca">
         <div class="coppia-p">
           ${campo('p-da', 'partenza', false, 'Da', r.da)}
-          <button type="button" class="tondo-p" id="p-scambia" aria-label="Inverti partenza e arrivo">${ico('scambia')}</button>
+          <div class="tasti-p">
+            ${r.via ? '' : `<button type="button" class="via-p" id="p-via">${ico('piu')}Via</button>`}
+            <button type="button" class="tondo-p" id="p-scambia" aria-label="Inverti partenza e arrivo">${ico('scambia')}</button>
+          </div>
+          ${r.via ? `<div class="campo-via"><span class="ic-p">${ico('percorso')}</span><button type="button" class="testo-p" id="p-via"><small>Via</small><b translate="no">${esc(r.via)}</b></button><button type="button" class="togli-via" id="p-togli-via" aria-label="Togli la stazione intermedia">${ico('x')}</button></div>` : ''}
           ${campo('p-a', 'arrivo', true, 'A', r.a)}
         </div>
         ${campo('p-quando', 'orologio', false, 'Quando', quandoTesto(r), true)}
-        <div class="filtri-p">
-          <label class="chip-p">${ico('orologio')}<select id="p-cambio" aria-label="Tempo minimo per il cambio">${[3, 5, 8, 10, 15].map((m) => `<option value="${m}" ${+r.cambio === m ? 'selected' : ''}>Cambio ${m} min</option>`).join('')}</select></label>
-          <label class="chip-p">${ico('treno')}<select id="p-treni" aria-label="Tipo di treni"><option value="tutti" ${r.treni !== 'reg' ? 'selected' : ''}>Tutti i treni</option><option value="reg" ${r.treni === 'reg' ? 'selected' : ''}>Solo regionali</option></select></label>
-        </div>
+        ${filtriHtml(r)}
         <button type="button" class="btn btn-primario" id="p-trova">${ico('frecciadx')}Trova treni</button>
       </div>`;
   }
@@ -1220,9 +1246,10 @@
     $('p-scambia').addEventListener('click', () => { vibra(6); salva({ ...r, da: r.a, a: r.da }); });
     $('p-da').addEventListener('click', () => scegliStazione('da'));
     $('p-a').addEventListener('click', () => scegliStazione('a'));
+    $('p-via').addEventListener('click', () => scegliStazione('via'));
+    if ($('p-togli-via')) $('p-togli-via').addEventListener('click', () => salva({ ...r, via: '' }));
     $('p-quando').addEventListener('click', () => scegliQuando());
-    $('p-cambio').addEventListener('change', (e) => salvaRicercaTreni({ ...leggiRicercaTreni(), cambio: +e.target.value }));
-    $('p-treni').addEventListener('change', (e) => salvaRicercaTreni({ ...leggiRicercaTreni(), treni: e.target.value }));
+    collegaFiltri(schermo);
     $('p-trova').addEventListener('click', () => {
       const x = leggiRicercaTreni();
       aggiungiRecente(x);
@@ -1235,9 +1262,9 @@
     const r = leggiRicercaTreni();
     const attuale = r[lato];
     const { f, chiudi } = apriFoglio(`
-        <h2 style="margin-bottom:4px">${lato === 'da' ? 'Stazione di partenza' : 'Stazione di arrivo'}</h2>
+        <h2 style="margin-bottom:4px">${lato === 'da' ? 'Stazione di partenza' : lato === 'via' ? 'Passando da' : 'Stazione di arrivo'}</h2>
         <p class="muto" style="margin:0 0 12px">Stazioni della tratta Bevilacqua – Monselice – Ferrara.</p>
-        <div class="lista-st">${Object.entries(STAZ()).map(([k, s]) => `
+        <div class="lista-st">${Object.entries(STAZ()).filter(([, s]) => lato !== 'via' || (s.nome !== r.da && s.nome !== r.a)).map(([k, s]) => `
           <button class="voce-st ${s.nome === attuale ? 'scelta' : ''}" data-k="${esc(k)}">
             ${fotoStazione(k, 'mini')}
             <span class="testo-st"><b translate="no">${esc(s.nome)}</b><small>${esc(s.ruolo)}</small></span>
@@ -1250,7 +1277,8 @@
       const nome = STAZ()[b.dataset.k].nome;
       const altro = lato === 'da' ? 'a' : 'da';
       const x = { ...r, [lato]: nome };
-      if (x[altro] === nome) x[altro] = r[lato];
+      if (lato !== 'via' && x[altro] === nome) x[altro] = r[lato];
+      if (lato !== 'via' && (x.via === x.da || x.via === x.a)) x.via = '';
       salvaRicercaTreni(x);
       vibra(6);
       chiudi();
@@ -1311,6 +1339,20 @@
   const IDS_PROVA = () => D.viaggio.treni.map((t) => t.numero).join('+');
   const eProva = (s) => s.tratti.map((t) => t.numero).join('+') === IDS_PROVA();
 
+  // Indice di tranquillità (nostro, da 0 a 100): quanto è comodo il viaggio, calcolato
+  // solo dall'orario ufficiale (cambi e minuti per cambiare). NON usa dati di puntualità:
+  // Trenitalia non pubblica gratis lo storico dei ritardi.
+  function indiceTranquillita(s) {
+    if (!s.cambi.length) return s.tratti.every((t) => t.regionale) ? 95 : 90;
+    const m = Math.min(...s.cambi.map((c) => c.minuti));
+    let v = m >= 15 ? 90 : m >= 10 ? 80 : m >= 7 ? 68 : m >= 5 ? 52 : 35;
+    if (s.cambi.length > 1) v -= 10;
+    if (!s.tratti.every((t) => t.regionale)) v -= 5;
+    return Math.max(10, v);
+  }
+  const coloreIndice = (v) => (v >= 80 ? 'verde' : v >= 50 ? 'arancio' : 'rosso');
+  const ORDINI = [['arrivo', 'arrivo', 'Arriva prima'], ['tranquillo', 'scudo', 'Più tranquillo'], ['veloce', 'fulmine', 'Più veloce']];
+
   function paginaSoluzioni() {
     const r = leggiRicercaTreni();
     const giorno = daIso(r.data);
@@ -1321,34 +1363,59 @@
     if (!TR) corpo = `<div class="esito giallo">${ico('attenzione')}<span>Orari non disponibili.</span></div>`;
     else if (!TR.inOrario(giorno)) corpo = `<div class="esito giallo">${ico('calendario')}<span>Orario disponibile dal ${esc(giornoTesto(isoDaYmd(TR.dal)))} al ${esc(daIso(isoDaYmd(TR.al)).toLocaleDateString(LOC, { day: 'numeric', month: 'long', year: 'numeric' }))}. Scegliere un'altra data.</span></div>`;
     else {
-      tutte = TR.giornata(r.da, r.a, giorno, { cambioMin: +r.cambio || 5, soloRegionali: r.treni === 'reg' });
+      tutte = TR.giornata(r.da, r.a, giorno, { cambioMin: +r.cambio || 5, soloRegionali: r.treni === 'reg' })
+        .filter((x) => x.cambi.length <= (r.max === 0 ? 0 : 1))
+        .filter((x) => !r.via || x.tratti.some((t) => t.fermate.some((f) => f.mia && f.nome === r.via)));
       const rif = minuti(r.ora);
       const salvato = leggi('coinc_inizio_soluzioni');
       if (salvato !== null && salvato !== '') inizio = +salvato;
-      else if (r.arrivo) { const k = tutte.filter((s) => s.arrivo <= rif).length; inizio = Math.max(0, k - N); }
-      else { inizio = tutte.findIndex((s) => s.partenza >= rif); if (inizio < 0) inizio = tutte.length; }
+      else if (r.arrivo) { const k = tutte.filter((x) => x.arrivo <= rif).length; inizio = Math.max(0, k - N); }
+      else { inizio = tutte.findIndex((x) => x.partenza >= rif); if (inizio < 0) inizio = tutte.length; }
       inizio = Math.max(0, Math.min(inizio, Math.max(0, tutte.length - 1)));
       soluzioniViste = tutte.slice(inizio, inizio + N);
+      // etichette: il più veloce e il più tranquillo tra quelli mostrati
+      const minDur = Math.min(...soluzioniViste.map((x) => x.durata));
+      const maxInd = Math.max(...soluzioniViste.map(indiceTranquillita));
+      // una sola etichetta per tipo (la prima in ordine di arrivo), e solo se le soluzioni sono diverse tra loro
+      const diverse = (f) => new Set(soluzioniViste.map(f)).size > 1;
+      soluzioniViste.forEach((x) => { x.veloce = false; x.tranquillo = false; });
+      if (diverse((x) => x.durata)) soluzioniViste.find((x) => x.durata === minDur).veloce = true;
+      if (diverse(indiceTranquillita)) soluzioniViste.find((x) => indiceTranquillita(x) === maxInd).tranquillo = true;
+      const ordina = { arrivo: (x, y) => x.arrivo - y.arrivo, tranquillo: (x, y) => indiceTranquillita(y) - indiceTranquillita(x) || x.arrivo - y.arrivo, veloce: (x, y) => x.durata - y.durata || x.arrivo - y.arrivo };
+      soluzioniViste.sort(ordina[r.ordine] || ordina.arrivo);
       const salvati = leggiViaggi();
-      if (!tutte.length) corpo = `<div class="vuoto"><div class="icona-vuoto">${ico('treno')}</div><p class="sottotitolo" style="margin:0 0 4px;color:var(--testo)">Nessun treno trovato</p><p class="muto">Nessun collegamento in questa data. Provare un altro giorno o "Tutti i treni".</p></div>`;
+      if (!tutte.length) corpo = `<div class="vuoto"><div class="icona-vuoto">${ico('treno')}</div><p class="sottotitolo" style="margin:0 0 4px;color:var(--testo)">Nessun treno trovato</p><p class="muto">Nessun collegamento con questi filtri. Provare un altro giorno o cambiare i filtri.</p></div>`;
       else if (!soluzioniViste.length) corpo = `<div class="vuoto"><div class="icona-vuoto">${ico('orologio')}</div><p class="sottotitolo" style="margin:0 0 4px;color:var(--testo)">Nessun treno dopo quest'ora</p><p class="muto">Gli ultimi treni della giornata sono nei treni precedenti.</p></div>`;
-      else corpo = soluzioniViste.map((s, i) => cardSoluzione(s, i, r.data, salvati)).join('');
+      else corpo = soluzioniViste.map((x, i) => cardSoluzione(x, i, r.data, salvati)).join('');
     }
     mostra(`
       <button class="indietro" data-torna>${ico('indietro')}Home</button>
-      <h1 class="rotta-t">${esc(r.da)} → ${esc(r.a)}</h1>
-      <p class="muto" style="margin:0 0 14px">${esc(giornoTitolo(r.data))} · ${r.arrivo ? `arrivo entro le ${ora(r.ora)}` : `partenza dalle ${ora(r.ora)}`}</p>
-      ${tutte.length && inizio > 0 ? `<button class="altri-t" id="prima">${ico('su')}Treni precedenti</button>` : ''}
+      <div class="card testa-ris">
+        <h1 class="rotta-t" data-titolo="${esc(r.da)} → ${esc(r.a)}"><span translate="no">${esc(r.da)}</span><span class="freccia-rotta">${ico('frecciadx')}</span><span translate="no">${esc(r.a)}</span></h1>
+        ${r.via ? `<p class="muto via-ris">Via <span translate="no">${esc(r.via)}</span></p>` : ''}
+        <button class="chip-p chip-quando" id="ris-quando">${ico('orologio')}<span>${esc(quandoTesto(r))}</span>${ico('giu')}</button>
+        ${filtriHtml(r)}
+      </div>
+      <div class="ordini" role="group" aria-label="Ordina">${ORDINI.map(([k, i, t]) => `<button type="button" class="ordine ${(r.ordine || 'arrivo') === k ? 'attivo' : ''}" data-ordine="${k}">${ico(i)}<span>${t}</span></button>`).join('')}</div>
+      ${tutte.length && inizio > 0 ? `<button class="altri-t centro" id="prima">${ico('su')}Prima</button>` : ''}
       <div class="lista-sol">${corpo}</div>
-      ${tutte.length && inizio + N < tutte.length ? `<button class="altri-t" id="dopo">${ico('giu')}Treni successivi</button>` : ''}
-      <p class="piccolo" style="text-align:left;margin-top:14px">Orario ufficiale Trenitalia (dati aperti). Ritardi in tempo reale non inclusi nella ricerca.</p>`);
+      ${tutte.length && inizio + N < tutte.length ? `<button class="altri-t centro" id="dopo">${ico('giu')}Dopo</button>` : ''}
+      <p class="piccolo" style="text-align:left;margin-top:14px">Orario ufficiale Trenitalia (dati aperti). Indice di tranquillità: calcolato dall'app con i cambi e i minuti per cambiare, non con i ritardi reali. Prezzi non disponibili nei dati aperti.</p>`);
     schermo.querySelector('[data-torna]').addEventListener('click', () => vai('home'));
+    const ridisegna = () => { ultimaFirma = ''; disegna(true); };
     const sposta = (d) => { scrivi('coinc_inizio_soluzioni', String(Math.max(0, inizio + d))); animaPagina = true; verso = 'scheda'; disegna(true); };
     if ($('prima')) $('prima').addEventListener('click', () => sposta(-N));
     if ($('dopo')) $('dopo').addEventListener('click', () => sposta(N));
+    $('ris-quando').addEventListener('click', () => { scrivi('coinc_inizio_soluzioni', ''); scegliQuando(); });
+    collegaFiltri(schermo, () => { scrivi('coinc_inizio_soluzioni', ''); ridisegna(); });
+    schermo.querySelectorAll('[data-ordine]').forEach((b) => b.addEventListener('click', () => {
+      salvaRicercaTreni({ ...leggiRicercaTreni(), ordine: b.dataset.ordine });
+      vibra(4);
+      ridisegna();
+    }));
     schermo.querySelectorAll('[data-sol]').forEach((b) => b.addEventListener('click', () => {
-      const s = soluzioniViste[+b.dataset.sol];
-      scrivi('coinc_soluzione', JSON.stringify({ soluzione: s, data: r.data }));
+      const x = soluzioniViste[+b.dataset.sol];
+      scrivi('coinc_soluzione', JSON.stringify({ soluzione: x, data: r.data }));
       vai('soluzione');
     }));
   }
@@ -1356,14 +1423,26 @@
   function cardSoluzione(s, i, data, salvati) {
     const prova = eProva(s);
     const gia = salvati.some((v) => v.id === idSoluzione(s, data)) || (prova && salvati.some((v) => v.id === ID_VIAGGIO));
+    const ind = indiceTranquillita(s);
     const cambio = s.cambi[0];
+    const fermate = s.tratti.reduce((n, t) => n + t.intermedie, 0);
+    const tag = [
+      !s.cambi.length ? `<span class="tag-sol viola">${ico('frecciadx')}Diretto</span>` : '',
+      s.veloce ? `<span class="tag-sol arancio">${ico('fulmine')}Più veloce</span>` : '',
+      s.tranquillo ? `<span class="tag-sol verde">${ico('scudo')}Più tranquillo</span>` : '',
+      prova ? `<span class="tag-sol blu">${ico('scudo')}Assistenza al cambio</span>` : '',
+      gia ? `<span class="tag-sol grigio">${ico('spunta')}Salvato</span>` : '',
+    ].join('');
+    const metrica = (v, t) => `<span class="met"><b>${v}</b><small>${t}</small></span>`;
     return `<button class="card-sol" data-sol="${i}" style="--i:${i}">
-        <span class="orari-sol"><b>${daMinuti(s.partenza)}</b>${frecciaDurata(s.durata)}<b>${daMinuti(s.arrivo)}</b></span>
-        <span class="info-sol">${s.cambi.length ? (s.cambi.length === 1 ? '1 cambio' : `${s.cambi.length} cambi`) : 'Diretto'}</span>
-        <span class="treni-sol">${s.tratti.map(sigla).join(`<span class="piu">${ico('avanti')}</span>`)}</span>
-        ${cambio ? `<span class="cambio-sol ${cambio.minuti < 6 ? 'stretto' : ''}">${ico('scambia')}<span>Cambio a ${esc(cambio.stazione)} · ${cambio.minuti} min</span></span>` : ''}
-        ${prova || gia ? `<span class="badge-sol">${prova ? `<span class="pillola verde">${ico('scudo')}Assistenza al cambio</span>` : ''}${gia ? `<span class="pillola">${ico('spunta')}Salvato</span>` : ''}</span>` : ''}
-        <span class="freccia">${ico('avanti')}</span>
+        ${tag ? `<span class="tag-riga">${tag}</span>` : ''}
+        <span class="orari-sol"><b>${daMinuti(s.partenza)}</b>${ico('frecciadx')}<b>${daMinuti(s.arrivo)}</b><span class="dur-sol">${durataTesto(s.durata)}</span></span>
+        <span class="treni-sol">${s.tratti.map(sigla).join('')}</span>
+        ${cambio ? `<span class="via-sol">via ${esc(cambio.stazione)}</span>` : ''}
+        <span class="indice-sol ${coloreIndice(ind)}">
+          <span class="voto"><b>${ind}</b><small>indice di tranquillità</small></span>
+          <span class="metriche">${cambio ? metrica(`${cambio.minuti} min`, 'Cambio') : metrica('0', 'Cambi')}${metrica(String(fermate), 'Fermate')}</span>
+        </span>
       </button>`;
   }
 

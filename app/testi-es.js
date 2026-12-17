@@ -1203,3 +1203,11 @@ window.TESTI = {
 // Giro 5 (17/12/2026)
 Object.assign(window.TESTI, {"Treno arrivato": "Tren llegado"});
 Object.assign(window.TESTI, {"Ritorno": "Vuelta", "Calendario": "Calendario"});
+
+// ---------- Giro 7 (17/12/2026): Aggiungi un treno e risultati ----------
+(function () {
+  Object.assign(window.TESTI, {"Via": "Vía", "Passando da": "Pasando por", "Togli la stazione intermedia": "Quitar la estación intermedia", "Numero massimo di cambi": "Número máximo de transbordos", "Diretti": "Directos", "Max 1": "Máx. 1", "Tutti": "Todos", "Regionali": "Regionales", "Ordina": "Ordenar", "Arriva prima": "Llega antes", "Più tranquillo": "Más tranquilo", "Più veloce": "Más rápido", "Prima": "Antes", "Dopo": "Después", "indice di tranquillità": "índice de tranquilidad", "Cambi": "Transbordos", "Partenza ora": "Salida ahora", "Nessun collegamento con questi filtri. Provare un altro giorno o cambiare i filtri.": "Ninguna conexión con estos filtros. Probar otro día o cambiar los filtros.", "Orario ufficiale Trenitalia (dati aperti). Indice di tranquillità: calcolato dall'app con i cambi e i minuti per cambiare, non con i ritardi reali. Prezzi non disponibili nei dati aperti.": "Horario oficial de Trenitalia (datos abiertos). Índice de tranquilidad: calculado por la app con los transbordos y los minutos para cambiar, no con los retrasos reales. Los precios no están disponibles en los datos abiertos."});
+  window.MODELLI.unshift(
+    [/^via (.+)$/, (x) => `vía ${x}`]
+  );
+})();

@@ -1284,3 +1284,11 @@ window.TESTI = {
 // Giro 5 (17/12/2026)
 Object.assign(window.TESTI, {"Treno arrivato": "Train arrived"});
 Object.assign(window.TESTI, {"Ritorno": "Return", "Calendario": "Calendar"});
+
+// ---------- Giro 7 (17/12/2026): Aggiungi un treno e risultati ----------
+(function () {
+  Object.assign(window.TESTI, {"Via": "Via", "Passando da": "Passing through", "Togli la stazione intermedia": "Remove the intermediate station", "Numero massimo di cambi": "Maximum number of changes", "Diretti": "Direct", "Max 1": "Max 1", "Tutti": "All", "Regionali": "Regional", "Ordina": "Sort", "Arriva prima": "Arrives first", "Più tranquillo": "Most relaxed", "Più veloce": "Fastest", "Prima": "Earlier", "Dopo": "Later", "indice di tranquillità": "calm index", "Cambi": "Changes", "Partenza ora": "Departing now", "Nessun collegamento con questi filtri. Provare un altro giorno o cambiare i filtri.": "No connection with these filters. Try another day or change the filters.", "Orario ufficiale Trenitalia (dati aperti). Indice di tranquillità: calcolato dall'app con i cambi e i minuti per cambiare, non con i ritardi reali. Prezzi non disponibili nei dati aperti.": "Official Trenitalia timetable (open data). Calm index: calculated by the app from the changes and the minutes available to change, not from real delays. Prices are not available in the open data."});
+  window.MODELLI.unshift(
+    [/^via (.+)$/, (x) => `via ${x}`]
+  );
+})();
