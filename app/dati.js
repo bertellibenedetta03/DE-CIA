@@ -138,6 +138,48 @@
     ],
     binari_certi: false,
 
+    // Le stazioni della tratta: foto, posizione sulla mappa, tabellone arrivi e partenze.
+    // Posizione: coordinate della stazione nei dati ufficiali Trenitalia (GTFS), controllate
+    // sulla mappa (per Monselice coincidono con le coordinate GPS della foto su Wikimedia).
+    // Foto: libere da Wikimedia Commons, con autore e licenza (vanno sempre citati).
+    // Per ora sono caricate direttamente da Wikimedia; per averle anche senza rete si possono
+    // salvare in app/stazioni/ e scrivere qui il percorso (es. '/app/stazioni/bevilacqua.jpg').
+    // Per aggiungere una stazione: nuova voce qui + il suo codice in scripts/aggiorna_orari.py.
+    stazioni: {
+      bevilacqua: {
+        nome: 'Bevilacqua',
+        luogo: 'Bevilacqua (VR), Veneto',
+        lat: 45.230119, lon: 11.398646,
+        ruolo: 'Stazione di partenza',
+        foto: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/42/Stazione_di_Bevilaqua%2C_binari.JPG/1280px-Stazione_di_Bevilaqua%2C_binari.JPG',
+        foto_web: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/42/Stazione_di_Bevilaqua%2C_binari.JPG/960px-Stazione_di_Bevilaqua%2C_binari.JPG',
+        foto_crediti: 'Foto: Threecharlie, CC BY-SA 4.0, Wikimedia Commons',
+        foto_link: 'https://commons.wikimedia.org/wiki/File:Stazione_di_Bevilaqua,_binari.JPG',
+      },
+      monselice: {
+        nome: 'Monselice',
+        luogo: 'Via Trento e Trieste, Monselice (PD), Veneto',
+        lat: 45.24607, lon: 11.747893,
+        ruolo: 'Stazione di cambio',
+        foto: 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f8/Stazione_di_Monselice_01.jpg/1280px-Stazione_di_Monselice_01.jpg',
+        foto_web: 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f8/Stazione_di_Monselice_01.jpg/960px-Stazione_di_Monselice_01.jpg',
+        foto_crediti: 'Foto: Threecharlie, CC BY-SA 4.0, Wikimedia Commons',
+        foto_link: 'https://commons.wikimedia.org/wiki/File:Stazione_di_Monselice_01.jpg',
+      },
+      ferrara: {
+        nome: 'Ferrara',
+        luogo: 'Piazzale della Stazione, Ferrara (FE), Emilia-Romagna',
+        lat: 44.842872, lon: 11.604148,
+        ruolo: 'Stazione di arrivo',
+        foto: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/42/Stazione_di_Ferrara_-_panoramio.jpg/1280px-Stazione_di_Ferrara_-_panoramio.jpg',
+        foto_web: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/42/Stazione_di_Ferrara_-_panoramio.jpg/960px-Stazione_di_Ferrara_-_panoramio.jpg',
+        foto_crediti: 'Foto: Francesco Boggia, CC BY 3.0, Wikimedia Commons',
+        foto_link: 'https://commons.wikimedia.org/wiki/File:Stazione_di_Ferrara_-_panoramio.jpg',
+        // I dati aperti contengono solo i treni Trenitalia: mancano i regionali dell'Emilia-Romagna
+        nota_orari: 'Il tabellone mostra i treni Trenitalia. Non comprende ancora i treni regionali di Trenitalia Tper e TPER (ad esempio verso Ravenna, Rimini e Codigoro), che non sono nei dati aperti usati dal prototipo.',
+      },
+    },
+
     nota_alternative: 'Nei dati Trenitalia non risultano autobus da Monselice a Ferrara.',
 
     // SMS quando non c'è internet. Il numero di telefono NON va scritto qui:

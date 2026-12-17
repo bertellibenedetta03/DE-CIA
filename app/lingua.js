@@ -26,6 +26,9 @@
   const STAZIONI = new RegExp(`^${ST}(?: \\d{1,2}\\.\\d{2})?(?: (?:·|→) ${ST}(?: \\d{1,2}\\.\\d{2})?)*$`);
   const UGUALI = /^(Coincidenze|DE CIA|Bevilacqua|Monselice|Ferrara|Rovigo|Mantova|Venezia Mestre|Bologna|Account|Home|CID|SMS|Italiano|English|Français|Deutsch|Español|OK|[\d\s.:,+→·–\-—…()/%€]+|[A-Z0-9]{4,14}|[+\-]?\d+ min|[^\s@]+@[^\s@]+)$/;
 
+  // Tutti i nomi delle stazioni negli orari (app/orari-tratta.js): restano uguali
+  const NOMI_ST = new Set((window.ORARI && window.ORARI.nomi) || []);
+
   function traduciTesto(t) {
     if (Object.prototype.hasOwnProperty.call(EN, t)) return EN[t];
     for (const [re, sost] of MODELLI) {
@@ -44,7 +47,7 @@
     if (!v || !/[A-Za-zÀ-ú]/.test(v)) return;
     const m = v.match(/^(\s*)([\s\S]*?)(\s*)$/);
     const nudo = m[2];
-    if (UGUALI.test(nudo) || STAZIONI.test(nudo) || /^[A-Z]$/.test(nudo) || prodotti.has(nudo)) return;
+    if (UGUALI.test(nudo) || STAZIONI.test(nudo) || NOMI_ST.has(nudo) || (/^[A-Z]$/.test(nudo) && !Object.prototype.hasOwnProperty.call(EN, nudo)) || prodotti.has(nudo)) return;
     const tr = traduciTesto(nudo);
     if (tr === null) { mancanti.add(nudo); return; }
     prodotti.add(tr);

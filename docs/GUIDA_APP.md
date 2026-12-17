@@ -204,3 +204,18 @@ Costo: 0 € per voi. Il viaggiatore paga l'SMS come un messaggio normale (spess
 1. **Se si perde la coincidenza**: non è più un riquadro nella pagina. È una riga-tasto in fondo alla scheda "Il biglietto": toccandola si apre dal basso l'elenco dei treni alternativi. Se il ritardo fa saltare il cambio, il tasto diventa arancione.
 2. **Capotreno, Il mio treno**: sistemato l'elenco "Coincidenze a Monselice": gli orari non si sovrappongono più ai nomi dei treni.
 3. **Capotreno, A bordo**: in ogni scheda restano solo due bottoni, "Attende" e "Non attende". Le risposte meno frequenti ("Verifica in corso con la stazione", "Non serve più: ritardo recuperato") sono dentro "Altre risposte".
+
+## Parte H. Aggiungi treno e stazioni (17 dicembre 2026, caso studio Chuu Chuu)
+
+Per ora solo la tratta **Bevilacqua – Monselice – Ferrara**.
+
+1. **Home, "Aggiungi un treno"**: tre campi come nelle app di viaggio. "Da" e "A" (tocco → elenco delle 3 stazioni con la foto; il tasto con le frecce inverte partenza e arrivo) e "Quando" (tocco → Partenza o Arrivo, Oggi / Domani o una data dal calendario, ora, tasto "Adesso"). Sotto, due filtri: tempo minimo per il cambio e "Tutti i treni / Solo regionali". Poi "Trova treni". Le ultime 3 ricerche restano sotto il bottone. La vecchia ricerca per numero del treno o codice del biglietto è nella tendina in basso.
+2. **Risultati**: i treni veri della giornata scelta (diretti o con un cambio), con orari, durata, numeri dei treni e minuti di cambio. "Treni precedenti" / "Treni successivi" per scorrere la giornata. Il viaggio di prova (16955 + 3963) ha l'etichetta verde "Assistenza al cambio".
+3. **Riepilogo del viaggio**: scheda della stazione di partenza con la foto, i treni con "N fermate" (tocco → tutte le fermate), il cambio, la scheda della stazione di arrivo, e il bottone "Aggiungi viaggio". Il viaggio di prova apre la pagina completa (avvisa il capotreno, biglietto, alternative); gli altri viaggi si salvano in "I miei viaggi" con il solo riepilogo.
+4. **Pagina della stazione** (dalle schede con la foto in Home, nel riepilogo e in "Fermate del treno"): foto grande, mappa con la posizione della stazione e "Apri in Mappe" (Mappe di Apple su iPhone, Google Maps sugli altri telefoni), poi "Partenze" / "Arrivi" di oggi. Le partenze dicono anche "Ferma a Monselice alle…" quando il treno passa da un'altra stazione della tratta. Tocco su un treno → le sue fermate.
+
+**Da dove vengono i dati (tutto gratis)**
+- Orari: orario ufficiale Trenitalia, dati aperti GTFS (licenza CC BY 4.0), valido dal 13/12/2026 al 12/06/2027. File `app/orari-tratta.js`, creato da `scripts/aggiorna_orari.py` (istruzioni in cima allo script). Per aggiornarlo, o per aggiungere stazioni quando si allarga l'app all'Italia, si rilancia lo script.
+- Mappa: OpenStreetMap (gratuita, senza chiave).
+- Foto: Wikimedia Commons, con autore e licenza scritti sotto la foto. Se una foto non si carica compare un riquadro blu con l'icona del treno.
+- Limiti: niente ritardi in tempo reale nel tabellone (tranne il ritardo simulato del 16955 dalla Regia) e niente binari. A Ferrara mancano i regionali di Trenitalia Tper e TPER, che non sono nei dati aperti Trenitalia.
