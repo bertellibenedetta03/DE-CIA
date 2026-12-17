@@ -1171,3 +1171,26 @@ window.TESTI = {
     [/^(.+): serve un biglietto con prenotazione del posto\. Il biglietto regionale non è valido\.$/, '$1: a ticket with a seat reservation is required. The regional ticket is not valid.']
   );
 })();
+
+// ---------- Cerca stazione o treno, stazioni vicine (17/12/2026, giro 2) ----------
+(function () {
+  Object.assign(window.TESTI, {
+    "Stazione o numero del treno": "Station or train number",
+    "Cerca": "Search",
+    "Treno": "Train",
+    "Cancella": "Clear",
+    "Stazioni più vicine": "Nearest stations",
+    "Usa la posizione del telefono": "Use the phone’s location",
+    "Stazioni della tratta": "Stations on the route",
+    "Nessun treno di oggi con questo numero sulla tratta Bevilacqua – Monselice – Ferrara.": "No train today with this number on the Bevilacqua – Monselice – Ferrara route.",
+    "Codice biglietto": "Ticket code",
+    "Nessuna stazione trovata. Per ora sono disponibili Bevilacqua, Monselice e Ferrara.": "No station found. For now Bevilacqua, Monselice and Ferrara are available.",
+    "Posizione non disponibile": "Location not available",
+    "Il telefono non permette di leggere la posizione.": "The phone does not allow reading the location.",
+    "Per vedere le stazioni più vicine occorre consentire la posizione nelle impostazioni del telefono.": "To see the nearest stations, allow location access in the phone settings.",
+    "Viaggio di prova non disponibile oggi": "Test trip not available today",
+    "Il treno 16955 non circola la domenica.": "Train 16955 does not run on Sundays.",
+    "Cercare la stazione di partenza oppure scrivere il numero del treno. Poi scegliere arrivo, data e ora, toccare \"Trova treni\" e aggiungere il viaggio con \"Aggiungi viaggio\".": "Search for the departure station or type the train number. Then choose arrival, date and time, tap \"Find trains\" and add the trip with \"Add trip\"."
+  });
+  window.MODELLI.push([/^([\d.,]+ k?m) · (.+)$/, (d, r) => `${d} · ${window.TESTI[r] || r}`]);
+})();
