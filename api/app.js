@@ -9,6 +9,10 @@
 //   POST ?azione=regia           la Regia cambia il ritardo o azzera la prova
 //   POST ?azione=push-iscrivi    un telefono attiva le notifiche
 //   POST ?azione=push-prova      manda una notifica di prova a questo telefono
+//                                (con titolo, testo e attesa: la prova dell'avviso del cambio)
+//   POST ?azione=promemoria      programma gli avvisi di un viaggio (partenza, cambio, arrivo)
+//   POST ?azione=invia-promemoria manda gli avvisi arrivati all'ora giusta: la chiama
+//                                Supabase ogni minuto (migrazione 008_promemoria.sql)
 //   POST ?azione=sms-regia       la Regia inserisce a mano una richiesta arrivata per SMS
 //   POST ?azione=prova           salva la prova del ritardo per questo viaggiatore
 //   GET  ?azione=prove&vid=...   le prove del ritardo salvate per questo viaggiatore
@@ -484,15 +488,80 @@ async function pushIscrivi(b) {
   return { ok: true };
 }
 
+const corto = (x, n) => (typeof x === 'string' ? x.trim().slice(0, n) : '');
+const linkApp = (l) => (typeof l === 'string' && /^\/app\/[\w#\-/.?=&]*$/.test(l) ? l : '/app/');
+
 async function pushProva(b) {
   if (typeof b.endpoint !== 'string') throw new Error('V4 · iscrizione non valida');
+  // Prova dell'avviso del cambio: si aspetta qualche secondo, per bloccare il telefono
+  const attesa = Math.max(0, Math.min(Number(b.attesa) || 0, 8));
+  if (attesa) await new Promise((ok) => setTimeout(ok, attesa * 1000));
   const n = await mandaPush(
     `endpoint=eq.${enc(b.endpoint)}`,
-    'Notifiche attive',
-    'Da ora ti avvisiamo se il tuo treno ritarda o se il capotreno risponde.',
+    corto(b.titolo, 80) || 'Notifiche attive',
+    corto(b.testo, 240) || 'Da ora ti avvisiamo se il tuo treno ritarda o se il capotreno risponde.',
     '/app/'
   );
   return { ok: true, inviate: n };
+}
+
+// ---------- Avvisi programmati del viaggio (migrazione 008) ----------
+
+async function sbPromemoria(percorso, opzioni) {
+  try {
+    return await sb(percorso, opzioni);
+  } catch (e) {
+    if (/^A2/.test(e.message)) throw new Error('A4 · manca la tabella degli avvisi: eseguire supabase/migrations/008_promemoria.sql');
+    throw e;
+  }
+}
+
+async function promemoria(b) {
+  if (typeof b.endpoint !== 'string' || !/^https:\/\//.test(b.endpoint) || b.endpoint.length > 1000) {
+    throw new Error('V4 · iscrizione non valida');
+  }
+  const viaggio = corto(b.viaggio, 120);
+  if (!viaggio) throw new Error('V5 · viaggio mancante');
+  // Si tolgono gli avvisi non ancora mandati di questo viaggio, poi si scrivono quelli nuovi
+  await sbPromemoria(`app_promemoria?endpoint=eq.${enc(b.endpoint)}&viaggio=eq.${enc(viaggio)}&inviato=is.false`, { method: 'DELETE' });
+  if (b.togli) return { ok: true, programmati: 0 };
+  const adesso = Date.now();
+  const righe = (Array.isArray(b.avvisi) ? b.avvisi : []).slice(0, 12).map((a) => {
+    const quando = new Date(a && a.invia_alle);
+    return {
+      endpoint: b.endpoint,
+      viaggiatore_id: validoVid(b.vid) ? b.vid : null,
+      viaggio,
+      chiave: corto(a && a.chiave, 40) || 'avviso',
+      invia_alle: isNaN(quando) ? null : quando.toISOString(),
+      titolo: corto(a && a.titolo, 80),
+      testo: corto(a && a.testo, 240),
+      link: linkApp(a && a.link),
+      inviato: false,
+    };
+  }).filter((r) => r.invia_alle && r.titolo && Date.parse(r.invia_alle) > adesso - 60000 && Date.parse(r.invia_alle) < adesso + 400 * 86400000);
+  if (righe.length) {
+    await sbPromemoria('app_promemoria?on_conflict=endpoint,viaggio,chiave', { method: 'POST', body: righe, prefer: 'resolution=merge-duplicates' });
+  }
+  return { ok: true, programmati: righe.length };
+}
+
+async function inviaPromemoria() {
+  if (!pushPronto()) return { ok: true, inviati: 0, motivo: 'notifiche non configurate' };
+  const adesso = new Date();
+  const da = new Date(adesso.getTime() - 15 * 60000).toISOString();
+  const pronti = await sbPromemoria(
+    `app_promemoria?inviato=is.false&invia_alle=lte.${enc(adesso.toISOString())}&invia_alle=gte.${enc(da)}&select=id,endpoint,titolo,testo,link&order=invia_alle&limit=100`
+  );
+  if (pronti.length) {
+    // Segnati subito come inviati: così non partono due volte
+    await sbPromemoria(`app_promemoria?id=in.${lista(pronti.map((r) => r.id))}`, { method: 'PATCH', body: { inviato: true } });
+  }
+  let inviati = 0;
+  for (const r of pronti) inviati += await mandaPush(`endpoint=eq.${enc(r.endpoint)}`, r.titolo, r.testo, r.link);
+  // Pulizia: avvisi di più di due giorni fa
+  await sbPromemoria(`app_promemoria?invia_alle=lt.${enc(new Date(adesso.getTime() - 2 * 86400000).toISOString())}`, { method: 'DELETE' }).catch(() => {});
+  return { ok: true, inviati };
 }
 
 module.exports = async function handler(req, res) {
@@ -510,6 +579,8 @@ module.exports = async function handler(req, res) {
       regia,
       'push-iscrivi': pushIscrivi,
       'push-prova': pushProva,
+      promemoria,
+      'invia-promemoria': inviaPromemoria,
       'sms-regia': smsRegia,
       prova: salvaProva,
     };

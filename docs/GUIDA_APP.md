@@ -24,7 +24,9 @@ Servono alcune cose fatte una volta sola da Stefano: le tabelle su Supabase (par
 
 15. Ultimo file (passeggeri con assistenza e lingua del messaggio): **SQL Editor**, in alto **+**, poi apri https://github.com/bertellibenedetta03/DE-CIA/blob/main/supabase/migrations/007_assistenza.sql , clicca **Copy raw file**, incolla e clicca **Run**. Deve comparire **Success. No rows returned**.
 
-I file vanno eseguiti in ordine: 005, poi 006, poi 007. Se il 007 manca l'app funziona lo stesso, ma la lingua del messaggio non viene salvata.
+16. Avvisi del viaggio sul banner del telefono: **SQL Editor**, in alto **+**, poi apri https://github.com/bertellibenedetta03/DE-CIA/blob/main/supabase/migrations/008_promemoria.sql , clicca **Copy raw file**, incolla e clicca **Run**. Deve comparire **Success** (può mostrare una riga con un numero: va bene). Vedi la parte H3.
+
+I file vanno eseguiti in ordine: 005, poi 006, poi 007, poi 008. Se il 007 manca l'app funziona lo stesso, ma la lingua del messaggio non viene salvata.
 
 Si può rifare più volte: non cancella niente.
 
@@ -227,3 +229,14 @@ Per ora solo la tratta **Bevilacqua – Monselice – Ferrara**.
 3. **Orari**: tra partenza e arrivo c'è una freccia con sopra la durata, al posto del tratteggio (risultati e pagina del viaggio).
 4. **Sigla del treno**: "REG 16955", "RV 3963" con un segno a due strisce verde e rossa. È un disegno ispirato, non il logo ufficiale Trenitalia (marchio registrato).
 5. **Mappa**: stile simile a Mappe di iPhone, con lo spillo blu e il nome della stazione; toccandola si apre Mappe. Riquadri gratuiti CARTO (dati OpenStreetMap). Le vere Mappe Apple dentro una pagina web (MapKit JS) richiedono un account Apple Developer a pagamento (99 € l'anno).
+
+### H3. Terzo giro (17 dicembre 2026)
+
+1. **Riepilogo del viaggio come nel caso studio**: in alto il giorno e la durata; la stazione di partenza con la foto; "Partenza da…" con "Partenza tra N min" (oppure "Treno partito") e il **binario**; ogni treno con orari, fermate e **binario di partenza e di arrivo**; il cambio con "Coincidenza tra N min", "Arrivo al binario 6, partenza dal binario 1" e il binario della coincidenza; "Arrivo a…" con "Arrivo tra N min" e il binario; la stazione di arrivo con la foto; "Serve il biglietto?" (apre trenitalia.com); poi Avvisi sul telefono, Viaggio di ritorno, Aggiungi al calendario, Condividi il viaggio. I binari compaiono anche nella pagina del viaggio di prova e nei tabelloni delle stazioni.
+2. **Binari: attenzione**. I dati ufficiali non hanno i binari. Quelli mostrati sono **indicativi** (riquadro tratteggiato) e dipendono dalla direzione del treno, con le regole scritte in `app/dati.js`, voce `binari`. Vanno verificati sui monitor delle stazioni e corretti lì. Quando sono sicuri, scrivere `binari_certi: true` e il riquadro diventa pieno.
+3. **Mappe**: toccando la mappa o "Apri in Mappe" si apre proprio l'app Mappe dell'iPhone (su Android Google Maps). Il nuovo bottone blu "Indicazioni a piedi dalla posizione attuale" apre Mappe con il percorso dalla posizione del telefono alla stazione. Se il telefono ha già dato la posizione, sulla mappa compare il punto blu (quando si è vicini) e la distanza dalla stazione.
+4. **Home**: tolto il blocco "Le stazioni della tratta".
+5. **Avvisi sul banner del telefono**. Dopo "Aggiungi viaggio" l'app spiega gli avvisi con un'anteprima del banner e chiede il permesso ("Attiva gli avvisi", poi il telefono chiede "Consenti"). Gli avvisi arrivano anche ad app chiusa e con lo schermo bloccato: 10 minuti prima della partenza, 5 minuti prima del cambio (con il binario e i minuti per cambiare) e 5 minuti prima dell'arrivo. Nella stessa finestra "Prova l'avviso del cambio" lo manda dopo 8 secondi: il tempo di bloccare il telefono e vederlo sul banner.
+   - **Una volta sola, su Supabase**: eseguire il file `008_promemoria.sql` (parte A, passo 16). Crea la tabella degli avvisi e un "timer" che ogni minuto chiede al sito di mandare gli avvisi arrivati all'ora giusta. Senza il file la prova funziona, gli avvisi a orario no.
+   - **Su iPhone** gli avvisi arrivano solo se l'app è sulla schermata Home (iOS 16.4 o successivo): in Safari **Condividi** → **Aggiungi alla schermata Home** → aprire l'app dall'icona. L'app lo spiega da sola.
+   - Il riquadro fisso sulla schermata di blocco e in alto sullo schermo (Attività in tempo reale, allegati 4 e 5) è possibile **solo con un'app vera dell'App Store** (account Apple Developer, 99 € l'anno, e un'app scritta per iPhone). Con l'app web arrivano i banner delle notifiche.

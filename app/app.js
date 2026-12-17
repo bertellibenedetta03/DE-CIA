@@ -68,6 +68,7 @@
     posizione: '<path d="M20 10c0 4.99-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 14.99 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
     trenino: '<path d="M3 17V9.5A3.5 3.5 0 0 1 6.5 6H13c3.6 0 6.7 2.4 7.7 5.9l.6 2.2A2.3 2.3 0 0 1 19.1 17Z" fill="currentColor" stroke="none"/><path d="M3 12.5h17.6" stroke="#fff" stroke-width="1.6"/>',
     navigazione: '<path d="M3 11 22 2l-9 19-2-8Z" fill="currentColor"/>',
+    condividi: '<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/>',
     wifi: '<path d="M12 20h.01M8.5 16.43a5 5 0 0 1 7 0M5 12.86a10 10 0 0 1 5.17-2.69M19 12.86a10 10 0 0 0-2.01-1.52M2 8.82a15 15 0 0 1 4.18-2.65M22 8.82a15 15 0 0 0-11.29-3.76M2 2l20 20"/>',
   };
   const ico = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONE[n] || ''}</svg>`;
@@ -911,8 +912,6 @@
           <small>${esc(quandoTesto({ ...x, data: x.data < isoOggi() ? isoOggi() : x.data }))}</small>
         </button>`).join('')}</div>` : ''}
       ${salvati.length ? `<p class="etichetta-sezione" id="sezione-salvati">Il viaggio salvato</p>${salvati.map(cardViaggio).join('')}` : ''}
-      <p class="etichetta-sezione">Le stazioni della tratta</p>
-      ${schedeStazioni(Object.values(STAZ()).map((x) => x.nome), Object.values(STAZ()).map((x) => x.ruolo))}
       <button class="card guida-card ${nuovo ? 'in-evidenza' : ''}" id="apri-guida">
         <span class="ic-g">${ico('percorso')}</span>
         <span class="t-g"><b>Come funziona l'app</b><span>Una breve guida in 5 passi.</span></span>
@@ -1109,6 +1108,27 @@
   const sigla = (t) => siglaDa(t.categoria, t.numero);
   // Freccia tra partenza e arrivo, con sopra la durata
   const frecciaDurata = (min) => `<span class="freccia-d" aria-hidden="true"><small>${durataTesto(min)}</small><span class="asta"></span></span>`;
+  // Binario (INDICATIVO) di un treno in una stazione. I dati ufficiali non hanno i binari:
+  // si usano le regole scritte in dati.js ("binari"), in base alla direzione del treno.
+  function binarioDi(numero, stazione) {
+    const k = chiaveStazione(stazione);
+    const regole = k && D.binari && D.binari[k];
+    const O = window.ORARI;
+    if (!regole || !O) return null;
+    const i = O.nomi.indexOf(stazione);
+    const c = O.corse.find((x) => x.n === String(numero) && x.f.some(([st]) => st === i));
+    if (!c) return null;
+    const j = c.f.findIndex(([st]) => st === i);
+    const prima = j > 0 ? O.nomi[c.f[j - 1][0]] : null;
+    const dopo = j < c.f.length - 1 ? O.nomi[c.f[j + 1][0]] : null;
+    const r = regole.find((x) => (!x.verso || x.verso.includes(dopo)) && (!x.da || x.da.includes(prima))
+      && (!x.tocca || x.tocca.includes(prima) || x.tocca.includes(dopo)));
+    return r ? r.binario : null;
+  }
+  // Riquadro del binario, come sui monitor di stazione (bordo tratteggiato = indicativo)
+  const boxBin = (b) => (b ? `<span class="bin ${D.binari_certi ? '' : 'indicativo'}"><small>Binario</small><b translate="no">${esc(b)}</b></span>` : '');
+  // Quanto manca a un orario (minuti dalla mezzanotte), solo se il viaggio è oggi
+  const traQuanto = (data, min) => (data === isoOggi() ? min - oraRoma() : null);
 
   function leggiRicercaTreni() {
     const base = { da: 'Bevilacqua', a: 'Ferrara', data: isoOggi(), ora: oraAdesso(), arrivo: false, cambio: 5, treni: 'tutti' };
@@ -1361,20 +1381,40 @@
     const trattoHtml = (t, i) => `
         <div class="card tratto-c">
           <div class="riga-tc">${sigla(t)}<span class="verso-tc">per ${esc(t.capolinea)}</span></div>
-          <div class="punto-tc"><b>${daMinuti(t.partenza)}</b><span translate="no">${esc(t.da)}</span></div>
+          <div class="punto-tc"><b>${daMinuti(t.partenza)}</b><span translate="no">${esc(t.da)}</span>${boxBin(binarioDi(t.numero, t.da))}</div>
           <button class="corsa-tc" data-tratto="${i}">${ico('giu')}<span>${durataTesto(t.arrivo - t.partenza)}</span><span>${t.intermedie === 1 ? '1 fermata' : `${t.intermedie} fermate`}</span>${ico('avanti')}</button>
-          <div class="punto-tc"><b>${daMinuti(t.arrivo)}</b><span translate="no">${esc(t.a)}</span></div>
+          <div class="punto-tc"><b>${daMinuti(t.arrivo)}</b><span translate="no">${esc(t.a)}</span>${boxBin(binarioDi(t.numero, t.a))}</div>
           ${t.regionale ? '' : `<p class="nota-tc">${ico('info')}<span>${esc(t.nome_categoria)}: serve un biglietto con prenotazione del posto. Il biglietto regionale non è valido.</span></p>`}
         </div>`;
-    const cambioHtml = (c) => `
+    const cambioHtml = (c, i) => {
+      const prima = s.tratti[i];
+      const dopo = s.tratti[i + 1];
+      const bA = binarioDi(prima.numero, c.stazione);
+      const bP = binarioDi(dopo.numero, c.stazione);
+      const manca = traQuanto(data, dopo.partenza);
+      return `
         <div class="card cambio-tc ${c.minuti < 6 ? 'stretto' : ''}">
           <p class="titolo-cc">${ico('scambia')}<span>Cambio a ${esc(c.stazione)}</span></p>
           <p class="muto" style="margin:4px 0 0">${c.minuti} minuti per cambiare treno${c.minuti < 6 ? ' · margine ridotto' : ''}</p>
+          <div class="riga-bin">
+            <span class="testo-bin">${manca !== null && manca > 0 && manca <= 240 ? `<b>Coincidenza tra ${durataTesto(manca)}</b>` : `<b>Coincidenza alle ${daMinuti(dopo.partenza)}</b>`}
+              ${bA && bP ? `<small>${bA === bP ? 'Stesso binario di arrivo' : `Arrivo al binario ${bA}, partenza dal binario ${bP}`}</small>` : ''}</span>
+            ${boxBin(bP)}
+          </div>
           ${chiaveStazione(c.stazione) ? `<button class="link-d" data-stazione="${esc(chiaveStazione(c.stazione))}">Stazione, mappa e tabellone${ico('avanti')}</button>` : ''}
         </div>`;
+    };
     let corpo = trattoHtml(primo, 0);
-    s.cambi.forEach((c, i) => { corpo += cambioHtml(c) + trattoHtml(s.tratti[i + 1], i + 1); });
+    s.cambi.forEach((c, i) => { corpo += cambioHtml(c, i) + trattoHtml(s.tratti[i + 1], i + 1); });
     const nelViaggio = paginaCorrente === 'viaggio';
+    const idAvvisi = giaSalvato ? giaSalvato.id : prova ? ID_VIAGGIO : id;
+    // Quanto manca alla partenza e all'arrivo (solo per i viaggi di oggi)
+    const mP = traQuanto(data, s.partenza);
+    const mA = traQuanto(data, s.arrivo);
+    const statoPartenza = mP === null ? `Treno in partenza alle ${daMinuti(s.partenza)}`
+      : mP > 0 ? (mP <= 240 ? `Partenza tra ${durataTesto(mP)}` : `Treno in partenza alle ${daMinuti(s.partenza)}`)
+        : mA > 0 ? 'Treno partito' : 'Viaggio concluso';
+    const statoArrivo = mA === null || mA > 240 ? `Arrivo alle ${daMinuti(s.arrivo)}` : mA > 0 ? `Arrivo tra ${durataTesto(mA)}` : `Arrivato alle ${daMinuti(s.arrivo)}`;
     mostra(`
       <button class="indietro" data-torna>${ico('indietro')}${nelViaggio ? 'I miei viaggi' : 'Risultati'}</button>
       <div class="testa-viaggio">
@@ -1384,12 +1424,22 @@
       ${testaStazione(kDa, primo.da, 'Partenza')}
       <div class="card partenza-tc">
         <p class="muto">${ico('partenza')}<span>Partenza da ${esc(primo.da)}</span></p>
-        <p class="grande-tc">Treno in partenza alle ${daMinuti(primo.partenza)}</p>
+        <div class="riga-bin"><p class="grande-tc">${statoPartenza}</p>${boxBin(binarioDi(primo.numero, primo.da))}</div>
       </div>
       ${corpo}
+      <div class="card partenza-tc arrivo-tc">
+        <p class="muto">${ico('arrivo')}<span>Arrivo a ${esc(ultimo.a)}</span></p>
+        <div class="riga-bin"><p class="grande-tc">${statoArrivo}</p>${boxBin(binarioDi(ultimo.numero, ultimo.a))}</div>
+      </div>
       ${testaStazione(kA, ultimo.a, 'Arrivo')}
       ${prova ? `<div class="esito verde" style="margin:4px 0 14px">${ico('scudo')}<span>Su questo viaggio l'app segue il cambio a ${esc(D.viaggio.cambio)}: in caso di ritardo è possibile avvisare il capotreno.</span></div>` : ''}
-      <p class="piccolo" style="text-align:left">Orario ufficiale Trenitalia (dati aperti). I binari non sono indicati nei dati ufficiali.</p>
+      <a class="card serve-big" href="https://www.trenitalia.com/" target="_blank" rel="noopener">
+        <span class="ic-g">${ico('biglietto')}</span>
+        <span class="t-g"><b>Serve il biglietto?</b><span>Biglietti sul sito e sull'app Trenitalia, in biglietteria e alle macchinette self-service.</span></span>
+        <span class="freccia">${ico('esterno')}</span>
+      </a>
+      ${azioniViaggioHtml(idAvvisi)}
+      <p class="piccolo" style="text-align:left">Orario ufficiale Trenitalia (dati aperti). Binari indicativi: i dati ufficiali non li contengono, vanno verificati sui monitor della stazione.</p>
       <div class="${nelViaggio ? 'fondo-azione' : 'barra-azione'}">
         ${nelViaggio
           ? `<button class="btn btn-distruttivo-tenue" id="rimuovi-sol">${ico('cestino')}Rimuovi dai miei viaggi</button>`
@@ -1397,19 +1447,21 @@
             ? `<button class="btn btn-conferma" id="apri-salvato">${ico('spunta')}Viaggio salvato · Apri</button>`
             : `<button class="btn btn-primario" id="aggiungi-sol">${ico('piu')}Aggiungi viaggio</button>`}
       </div>`);
+    collegaAzioniViaggio(s, data, idAvvisi);
     schermo.querySelector('[data-torna]').addEventListener('click', () => vai(nelViaggio ? 'viaggi' : 'soluzioni'));
     collegaStazioni(schermo);
     schermo.querySelectorAll('[data-tratto]').forEach((b) => b.addEventListener('click', () => apriFermateTratto(s.tratti[+b.dataset.tratto])));
     const agg = $('aggiungi-sol');
     if (agg) agg.addEventListener('click', () => {
       vibra(20);
-      if (prova) { salvaViaggio(sel.codice || null); appenaSalvato = false; vai('viaggio'); return; }
+      if (prova) { salvaViaggio(sel.codice || null); appenaSalvato = false; vai('viaggio'); dopoAggiunta(s, data, ID_VIAGGIO); return; }
       const l = leggiViaggi().filter((v) => v.id !== id);
       l.unshift({ id, soluzione: s, data, aggiunto_il: new Date().toISOString() });
       salvaViaggi(l);
       scrivi('coinc_viaggio_aperto', id);
       notifica('ok', 'Viaggio salvato', 'Il viaggio è disponibile in "I miei viaggi".');
-      vai('viaggi');
+      vai('viaggio');
+      dopoAggiunta(s, data, id);
     });
     const ap = $('apri-salvato');
     if (ap) ap.addEventListener('click', () => { scrivi('coinc_viaggio_aperto', giaSalvato.id); vai('viaggio'); });
@@ -1418,9 +1470,78 @@
       const si = await chiediConferma({ icona: 'cestino', titolo: 'Rimuovere il viaggio?', testo: 'Il viaggio sarà tolto da "I miei viaggi".', si: 'Rimuovi', classeSi: 'btn-distruttivo' });
       if (!si) return;
       salvaViaggi(leggiViaggi().filter((x) => x.id !== sel.salvato.id));
+      togliAvvisi(sel.salvato.id);
       toast('ok', 'Viaggio rimosso');
       vai('viaggi');
     });
+  }
+
+  // ---------- Azioni del viaggio: ritorno, calendario, avvisi, condividi ----------
+  const hhmm = (m) => `${String(Math.floor(((m % 1440) + 1440) % 1440 / 60)).padStart(2, '0')}:${String(((m % 60) + 60) % 60).padStart(2, '0')}`;
+  // Il viaggio di prova (16955 + 3963) di un giorno, come soluzione degli orari
+  function soluzioneProva(data) {
+    if (!TR || !TR.inOrario(daIso(data))) return null;
+    return TR.giornata(D.viaggio.treni[0].da, D.viaggio.treni[1].a, daIso(data), { cambioMin: 3 }).find(eProva) || null;
+  }
+  const avvisiAttivi = (idv) => leggi(`coinc_avvisi_${idv}`) === '1' && pushSupportato() && Notification.permission === 'granted';
+  function azioniViaggioHtml(idv) {
+    const voce = (az, icona, testo, sotto) => `<button class="voce-az" data-az="${az}"><span class="ic-az">${ico(icona)}</span><span class="t-az"><b>${testo}</b>${sotto ? `<small>${sotto}</small>` : ''}</span>${ico('avanti')}</button>`;
+    return `<div class="card lista-az">
+        ${voce('avvisi', 'campana', 'Avvisi sul telefono', idv && avvisiAttivi(idv) ? 'Attivi su questo telefono' : 'Partenza, cambio e arrivo sul banner')}
+        ${voce('ritorno', 'scambia', 'Viaggio di ritorno')}
+        ${voce('calendario', 'calendario', 'Aggiungi al calendario')}
+        ${voce('condividi', 'condividi', 'Condividi il viaggio')}
+      </div>`;
+  }
+  function righeViaggio(s) {
+    return s.tratti.map((t) => {
+      const b1 = binarioDi(t.numero, t.da);
+      const b2 = binarioDi(t.numero, t.a);
+      return `${t.categoria} ${t.numero}: ${daMinuti(t.partenza)} ${t.da}${b1 ? ` (${T('Binario')} ${b1})` : ''} → ${daMinuti(t.arrivo)} ${t.a}${b2 ? ` (${T('Binario')} ${b2})` : ''}`;
+    });
+  }
+  function collegaAzioniViaggio(s, data, idv) {
+    if (!s) return;
+    const primo = s.tratti[0];
+    const ultimo = s.tratti[s.tratti.length - 1];
+    const fai = {
+      avvisi: () => apriAvvisi(s, data, idv),
+      ritorno: () => {
+        const r = leggiRicercaTreni();
+        const x = { ...r, da: ultimo.a, a: primo.da, data, ora: hhmm(s.arrivo + 30), arrivo: false, scelta: true };
+        salvaRicercaTreni(x);
+        aggiungiRecente(x);
+        scrivi('coinc_inizio_soluzioni', '');
+        vai('soluzioni');
+      },
+      calendario: () => {
+        const z = (min) => istanteRoma(data, min).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+        const tx = (t) => String(t).replace(/([,;\\])/g, '\\$1');
+        const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//DE CIA//Coincidenze//IT', 'BEGIN:VEVENT',
+          `UID:${idSoluzione(s, data)}@coincidenze`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')}`,
+          `DTSTART:${z(s.partenza)}`, `DTEND:${z(s.arrivo)}`,
+          `SUMMARY:${tx(`${primo.da} → ${ultimo.a} · ${s.tratti.map((t) => `${t.categoria} ${t.numero}`).join(' + ')}`)}`,
+          `DESCRIPTION:${tx(righeViaggio(s).join('\n')).replace(/\n/g, '\\n')}`,
+          `LOCATION:${tx(T(`Stazione di ${primo.da}`))}`,
+          'BEGIN:VALARM', 'TRIGGER:-PT15M', 'ACTION:DISPLAY', `DESCRIPTION:${tx(`${primo.da} → ${ultimo.a}`)}`, 'END:VALARM',
+          'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+        const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `viaggio-${data}.ics`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 30000);
+        toast('ok', 'Evento del calendario pronto', 'Aprire il file per aggiungere il viaggio al calendario.');
+      },
+      condividi: async () => {
+        const testo = `${primo.da} → ${ultimo.a}, ${giornoTesto(data)}\n${righeViaggio(s).join('\n')}`;
+        if (navigator.share) { try { await navigator.share({ title: `${primo.da} → ${ultimo.a}`, text: testo }); } catch (e) { /* annullato */ } return; }
+        try { await navigator.clipboard.writeText(testo); toast('ok', 'Copiato', 'Il viaggio è stato copiato negli appunti.'); } catch (e) { window.prompt('Copia:', testo); }
+      },
+    };
+    schermo.querySelectorAll('[data-az]').forEach((b) => b.addEventListener('click', () => { vibra(6); fai[b.dataset.az](); }));
   }
 
   // Fermate di un treno qualsiasi (dagli orari della tratta), con le stazioni di salita e discesa
@@ -1448,13 +1569,17 @@
   let tabStazione = 'partenze';
   let giaPartitiAperti = false;
   const suIphone = () => /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
+  // Link che aprono proprio l'app Mappe del telefono (su iPhone "maps://", altrove Google Maps).
+  // "Indicazioni" parte dalla posizione attuale del telefono (geolocalizzata da Mappe).
   function linkMappe(s) {
-    const nome = `Stazione di ${s.nome}`;
-    return {
-      apple: `https://maps.apple.com/?q=${encodeURIComponent(nome)}&ll=${s.lat},${s.lon}&z=17`,
-      google: `https://www.google.com/maps/search/?api=1&query=${s.lat}%2C${s.lon}`,
-    };
+    const nome = encodeURIComponent(`Stazione di ${s.nome}`);
+    const ll = `${s.lat},${s.lon}`;
+    return suIphone()
+      ? { vedi: `maps://?q=${nome}&ll=${ll}&z=17`, strada: `maps://?daddr=${ll}&dirflg=w`, altra: `https://www.google.com/maps/search/?api=1&query=${s.lat}%2C${s.lon}`, nomeAltra: 'Google Maps' }
+      : { vedi: `https://www.google.com/maps/search/?api=1&query=${s.lat}%2C${s.lon}`, strada: `https://www.google.com/maps/dir/?api=1&destination=${s.lat}%2C${s.lon}&travelmode=walking`, altra: `https://maps.apple.com/?q=${nome}&ll=${ll}&z=17`, nomeAltra: 'Mappe Apple' };
   }
+  // Le app (maps://) si aprono nella stessa finestra; i siti in una nuova
+  const bersaglio = (u) => (/^https?:/.test(u) ? ' target="_blank" rel="noopener"' : '');
   // Mappa in stile Mappe di iPhone, gratuita: riquadri CARTO "Voyager" (dati OpenStreetMap)
   // affiancati intorno alla stazione, con lo spillo come in Mappe. Le Mappe Apple vere dentro
   // una pagina web (MapKit JS) richiedono un account Apple Developer a pagamento.
@@ -1478,8 +1603,16 @@
         riquadri += `<img src="https://${sub}.basemaps.cartocdn.com/${stile}/${z}/${x}/${y}@2x.png" alt="" loading="lazy" style="left:calc(50% + ${Math.round(x * 256 - px)}px);top:calc(50% + ${Math.round(y * 256 - py)}px)">`;
       }
     }
-    return `<a class="mappa-tessere" href="${esc(link)}" target="_blank" rel="noopener" aria-label="Mappa della stazione di ${esc(s.nome)}">
-        ${riquadri}
+    // Punto blu della posizione del telefono, se è dentro la mappa
+    let io = '';
+    if (posizione) {
+      const ix = ((posizione.lon + 180) / 360) * n * 256 - px;
+      const la = (posizione.lat * Math.PI) / 180;
+      const iy = ((1 - Math.log(Math.tan(la) + 1 / Math.cos(la)) / Math.PI) / 2) * n * 256 - py;
+      if (Math.abs(ix) < 600 && Math.abs(iy) < 125) io = `<span class="io-mappa" style="left:calc(50% + ${Math.round(ix)}px);top:calc(50% + ${Math.round(iy)}px)"></span>`;
+    }
+    return `<a class="mappa-tessere" href="${esc(link)}"${bersaglio(link)} aria-label="Mappa della stazione di ${esc(s.nome)}">
+        ${riquadri}${io}
         <span class="spillo"><span class="testa-sp">${ico('treno')}</span><span class="nome-sp" translate="no">${esc(s.nome)}</span></span>
         <span class="crediti-mappa" translate="no">© OpenStreetMap · © CARTO</span>
       </a>`;
@@ -1505,7 +1638,7 @@
             <span class="linea-tab">${sigla(x)}<span class="dir-tab">${tabStazione === 'partenze' ? `→ <span translate="no">${esc(x.verso)}</span>` : `da <span translate="no">${esc(x.da)}</span>`}</span></span>
             ${dopo ? `<small>Ferma a ${esc(dopo.nome)} alle ${daMinuti(dopo.arrivo)}</small>` : ''}
           </span>
-          ${rit}
+          ${rit}${boxBin(binarioDi(x.numero, s.nome))}
         </button>`;
     };
     const tutte = [...passati, ...prossimi];
@@ -1520,17 +1653,18 @@
       </div>
       ${s.foto_crediti ? `<a class="crediti-foto" href="${esc(s.foto_link || '#')}" target="_blank" rel="noopener">${esc(s.foto_crediti)}</a>` : ''}
       <div class="mappa-st">
-        ${mappaHtml(s, suIphone() ? m.apple : m.google)}
-        <a class="apri-mappe" href="${esc(suIphone() ? m.apple : m.google)}" target="_blank" rel="noopener">${ico('esterno')}Apri in Mappe</a>
+        ${mappaHtml(s, m.vedi)}
+        <a class="apri-mappe" href="${esc(m.vedi)}"${bersaglio(m.vedi)}>${ico('esterno')}Apri in Mappe</a>
       </div>
-      <p class="luogo-st">${ico('posizione')}<span translate="no">${esc(s.luogo)}</span>${suIphone() ? `<a href="${esc(m.google)}" target="_blank" rel="noopener">Google Maps</a>` : ''}</p>
+      <a class="btn btn-primario indicazioni" href="${esc(m.strada)}"${bersaglio(m.strada)}>${ico('navigazione')}Indicazioni a piedi dalla posizione attuale</a>
+      <p class="luogo-st">${ico('posizione')}<span><span translate="no">${esc(s.luogo)}</span>${posizione ? `<small class="dist-st">${kmTesto(distanzaKm(posizione, s))} dalla posizione attuale</small>` : ''}</span><a href="${esc(m.altra)}" target="_blank" rel="noopener">${m.nomeAltra}</a></p>
       <div class="segmenti" role="group" aria-label="Partenze o arrivi" style="margin-top:18px">
         <button type="button" data-tab="partenze" aria-pressed="${tabStazione === 'partenze'}">Partenze</button>
         <button type="button" data-tab="arrivi" aria-pressed="${tabStazione === 'arrivi'}">Arrivi</button>
       </div>
       ${passati.length && !giaPartitiAperti ? `<button class="altri-t" id="gia-partiti">${ico('su')}${tabStazione === 'partenze' ? `Treni già partiti oggi (${passati.length})` : `Treni già arrivati oggi (${passati.length})`}</button>` : ''}
       <div class="tabellone">${mostraRighe.length ? mostraRighe.map((x, i) => riga(x, i + offset)).join('') : `<p class="muto" style="padding:14px 4px">${TR && !TR.inOrario(oggi) ? 'Orario di oggi non disponibile.' : tabStazione === 'partenze' ? 'Nessun altro treno in partenza oggi.' : 'Nessun altro treno in arrivo oggi.'}</p>`}</div>
-      <p class="piccolo" style="text-align:left;margin-top:12px">Oggi, orario programmato: orario ufficiale Trenitalia (dati aperti). Ritardi in tempo reale non disponibili nel prototipo.</p>
+      <p class="piccolo" style="text-align:left;margin-top:12px">Oggi, orario programmato: orario ufficiale Trenitalia (dati aperti). Ritardi in tempo reale non disponibili nel prototipo. Binari indicativi, da verificare sui monitor della stazione.</p>
       ${s.nota_orari ? `<p class="piccolo" style="text-align:left">${esc(s.nota_orari)}</p>` : ''}`);
     const torna = schermo.querySelector('[data-torna]');
     torna.addEventListener('click', () => { if (history.length > 1) history.back(); else vai(casa()); });
@@ -1608,9 +1742,9 @@
           <div class="testa-m"><span class="segno">${n}</span><p class="quale">${n === 1 ? 'Primo treno' : 'Secondo treno'}</p>${extra.pill || ''}</div>
           <p class="treno-n">${siglaDa(tipo === 'Regionale' ? 'REG' : 'RV', t.numero)} <span>direzione ${esc(verso)}</span></p>
           <div class="orari3">
-            <div><b>${ora(t.partenza)}</b><span>${esc(t.da)}</span></div>
+            <div><b>${ora(t.partenza)}</b><span>${esc(t.da)}</span>${boxBin(binarioDi(t.numero, t.da))}</div>
             <div class="tratto">${frecciaDurata(minuti(t.arrivo) - minuti(t.partenza))}</div>
-            <div class="dx">${extra.arrivo || `<b>${ora(t.arrivo)}</b>`}<span>${esc(t.a)}</span></div>
+            <div class="dx">${extra.arrivo || `<b>${ora(t.arrivo)}</b>`}<span>${esc(t.a)}</span>${boxBin(binarioDi(t.numero, t.a))}</div>
           </div>
           <div class="apri-fermate">${ico('percorso')}<span>Fermate del treno</span>${ico('avanti')}</div>
         </div>`;
@@ -1632,7 +1766,7 @@
           <div class="testa-m"><span class="segno">${ico('percorso')}</span><p class="quale">Cambio a ${esc(D.viaggio.cambio)}</p><span class="semaforo" aria-label="${frase}">${sem}</span></div>
           <div class="grande">${m >= 0 ? m : 0}<small>min disponibili</small></div>
           <p class="stato-c">${frase}</p>
-          ${certi ? `<div class="percorso-c">${ico('passeggero')}<span>Dal binario ${esc(t1.binario_arrivo)} al binario ${esc(t2.binario_partenza)}: ${v.minuti_attraversamento} min a piedi.</span></div>` : ''}
+          ${binarioDi(t1.numero, t1.a) && binarioDi(t2.numero, t2.da) ? `<div class="percorso-c">${ico('passeggero')}<span>Dal binario ${esc(binarioDi(t1.numero, t1.a))} al binario ${esc(binarioDi(t2.numero, t2.da))}: ${v.minuti_attraversamento} min a piedi${certi ? '' : ' (binari indicativi)'}.</span></div>` : ''}
         </div>
         <div class="momento-azione">${richiestaHtml(mia, c, v.ritardo_min > 0)}</div>
         ${trenoCard(t2, 2, 'Regionale Veloce', t2.capolinea || 'Bologna Centrale', {
@@ -1661,6 +1795,8 @@
         <button class="azione" id="vai-prove">${ico('documento')}<span>Prove di ritardo<small>${prove.length ? `${prove.length} salvate` : 'Nessun ritardo'}</small></span></button>
       </div>
 
+      ${azioniViaggioHtml(viaggio.id)}
+      <p class="piccolo" style="text-align:left">Binari indicativi: i dati ufficiali non li contengono, vanno verificati sui monitor della stazione.</p>
       <button class="btn btn-distruttivo-tenue" id="rimuovi" style="margin-top:8px">${ico('cestino')}Rimuovi dai miei viaggi</button>`);
 
     schermo.querySelector('[data-torna]').addEventListener('click', () => vai('viaggi'));
@@ -1669,6 +1805,7 @@
       try { await navigator.clipboard.writeText(t); toast('ok', 'Copiato', t); } catch (e) { window.prompt('Copia:', t); }
     });
     $('vai-prove').addEventListener('click', () => apriProve());
+    collegaAzioniViaggio(soluzioneProva(isoOggi()), isoOggi(), viaggio.id);
     schermo.querySelectorAll('[data-fermate]').forEach((el) => {
       const apri = () => apriFermate(el.dataset.fermate);
       el.addEventListener('click', apri);
@@ -1679,6 +1816,7 @@
       const si = await chiediConferma({ icona: 'cestino', titolo: 'Rimuovere il viaggio?', testo: 'Gli avvisi su questo viaggio saranno interrotti. Il viaggio resta ricercabile dalla Home.', si: 'Rimuovi', classeSi: 'btn-distruttivo' });
       if (!si) return;
       salvaViaggi(leggiViaggi().filter((x) => x.id !== viaggio.id));
+      togliAvvisi(viaggio.id);
       toast('ok', 'Viaggio rimosso');
       vai('viaggi');
     });
@@ -3176,6 +3314,139 @@
   // Se il ruolo cambia, il telefono riceve le notifiche giuste
   function aggiornaIscrizione(ruolo) {
     if (leggi('coinc_push') === '1') iscrivi(ruolo, false).catch(() => {});
+  }
+
+  // ---------- Avvisi del viaggio sul banner del telefono (anche ad app chiusa) ----------
+  // L'app chiede il permesso; poi il server (tabella app_promemoria, migrazione 008)
+  // manda i promemoria all'ora giusta: prima della partenza, del cambio e dell'arrivo.
+  // Il riquadro fisso della schermata di blocco (Attività in tempo reale) è solo per le app
+  // dell'App Store: un'app web può mostrare i banner delle notifiche.
+  const T = (x) => (window.LINGUA && window.LINGUA.t ? window.LINGUA.t(x) : x);
+  // Istante di un orario (minuti dalla mezzanotte, ora italiana) in un giorno
+  function istanteRoma(iso, min) {
+    const [y, m, g] = iso.split('-').map(Number);
+    const ipotesi = Date.UTC(y, m - 1, g, 0, min);
+    const v = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+      .formatToParts(new Date(ipotesi)).map((x) => [x.type, x.value]));
+    const vista = Date.UTC(+v.year, +v.month - 1, +v.day, +v.hour, +v.minute);
+    return new Date(ipotesi - (vista - ipotesi));
+  }
+  function avvisiDelViaggio(s, data) {
+    const l = [];
+    const primo = s.tratti[0];
+    const bP = binarioDi(primo.numero, primo.da);
+    l.push({ chiave: 'partenza', min: primo.partenza - 10, titolo: `Treno in partenza da ${primo.da}`,
+      testo: `Il ${primo.categoria} ${primo.numero} per ${primo.capolinea} parte alle ${daMinuti(primo.partenza)}${bP ? `, binario ${bP}` : ''}.` });
+    s.cambi.forEach((c, i) => {
+      const dopo = s.tratti[i + 1];
+      const b = binarioDi(dopo.numero, c.stazione);
+      l.push({ chiave: `cambio-${i}`, min: s.tratti[i].arrivo - 5, titolo: 'Prepararsi a cambiare treno',
+        testo: `Cambio al ${dopo.categoria} ${dopo.numero} a ${c.stazione} tra circa 5 minuti${b ? `, binario ${b}` : ''}. Ci sono ${c.minuti} minuti per il cambio.` });
+    });
+    const u = s.tratti[s.tratti.length - 1];
+    const bA = binarioDi(u.numero, u.a);
+    l.push({ chiave: 'arrivo', min: u.arrivo - 5, titolo: `In arrivo a ${u.a}`, testo: `Arrivo a ${u.a} tra circa 5 minuti${bA ? `, binario ${bA}` : ''}.` });
+    return l.map((a) => ({ chiave: a.chiave, invia_alle: istanteRoma(data, a.min).toISOString(), titolo: T(a.titolo), testo: T(a.testo), link: '/app/#viaggio' }));
+  }
+  async function iscrizioneAttuale() {
+    if (!pushSupportato()) return null;
+    const reg = await navigator.serviceWorker.ready;
+    return reg.pushManager.getSubscription();
+  }
+  async function programmaAvvisi(s, data, idv) {
+    const sub = await iscrizioneAttuale();
+    if (!sub) return false;
+    await chiama('promemoria', { endpoint: sub.endpoint, vid, viaggio: idv, avvisi: avvisiDelViaggio(s, data) });
+    scrivi(`coinc_avvisi_${idv}`, '1');
+    return true;
+  }
+  function togliAvvisi(idv) {
+    if (leggi(`coinc_avvisi_${idv}`) !== '1') return;
+    scrivi(`coinc_avvisi_${idv}`, '');
+    iscrizioneAttuale().then((sub) => sub && chiama('promemoria', { endpoint: sub.endpoint, viaggio: idv, togli: true })).catch(() => {});
+  }
+  // Subito dopo "Aggiungi viaggio": se il permesso c'è già si programmano gli avvisi,
+  // altrimenti si spiega a cosa servono e si chiede il permesso
+  function dopoAggiunta(s, data, idv) {
+    if (!s) return;
+    if (pushSupportato() && Notification.permission === 'granted' && leggi('coinc_push') === '1') {
+      programmaAvvisi(s, data, idv).catch(() => {});
+      return;
+    }
+    if (leggi('coinc_avvisi_non_ora') === '1') return;
+    setTimeout(() => apriAvvisi(s, data, idv, true), 700);
+  }
+  function apriAvvisi(s, data, idv, primaVolta) {
+    if (!s) return;
+    const avvisi = avvisiDelViaggio(s, data);
+    const es = avvisi.find((a) => a.chiave.startsWith('cambio')) || avvisi[0];
+    const attivi = avvisiAttivi(idv);
+    let parte;
+    if (!pushSupportato() && eIOS() && !eStandalone()) {
+      parte = `<div class="card tinta passi-ios"><p><b>Su iPhone gli avvisi arrivano solo con l'app sulla schermata Home:</b></p>
+          <ol><li>In Safari toccare il tasto Condividi (il quadrato con la freccia).</li>
+          <li>Scegliere Aggiungi alla schermata Home, poi Aggiungi.</li>
+          <li>Aprire l'app dalla nuova icona e accedere di nuovo.</li>
+          <li>Aprire il viaggio e toccare Avvisi sul telefono.</li></ol></div>`;
+    } else if (!pushSupportato()) parte = '<p class="muto">Questo browser non può mostrare avvisi ad app chiusa.</p>';
+    else if (Notification.permission === 'denied') parte = '<div class="esito giallo">' + ico('attenzione') + '<span>Le notifiche sono bloccate. Si riattivano da Impostazioni del telefono, poi Notifiche, poi Coincidenze.</span></div>';
+    else if (attivi) parte = `<div class="esito verde">${ico('spunta')}<span>Avvisi attivi per questo viaggio.</span></div>`;
+    else parte = '';
+    const puoAttivare = pushSupportato() && Notification.permission !== 'denied' && !attivi;
+    const { f, chiudi } = apriFoglio(`
+        <div class="anteprima-banner" aria-hidden="true">
+          <span class="icona-app">${ico('percorso')}</span>
+          <span class="testo-banner" translate="no"><span class="riga1"><b>Coincidenze</b><small>${esc(T('adesso'))}</small></span><b>${esc(es.titolo)}</b><span>${esc(es.testo)}</span></span>
+        </div>
+        <h2 style="margin-top:14px">Avvisi sul telefono</h2>
+        <p class="muto">Con il permesso del telefono l'app manda un avviso sul banner, anche ad app chiusa e con lo schermo bloccato:</p>
+        <ul class="elenco-avvisi">
+          <li>${ico('partenza')}<span>10 minuti prima della partenza</span></li>
+          ${s.cambi.length ? `<li>${ico('scambia')}<span>5 minuti prima del cambio, con il binario</span></li>` : ''}
+          <li>${ico('arrivo')}<span>5 minuti prima dell'arrivo</span></li>
+        </ul>
+        ${parte}
+        ${puoAttivare ? `<button class="btn btn-primario" id="av-attiva">${ico('campana')}Attiva gli avvisi</button>` : ''}
+        ${attivi ? `<button class="btn btn-secondario" id="av-prova">${ico('campana')}Prova l'avviso del cambio</button>` : ''}
+        <button class="btn btn-terziario" id="av-chiudi">${primaVolta && puoAttivare ? 'Non ora' : 'Chiudi'}</button>
+        <p class="piccolo" style="text-align:left">Il riquadro fisso sulla schermata di blocco (Attività in tempo reale) è disponibile solo per le app scaricate dall'App Store. Per un'app web sono possibili i banner delle notifiche.</p>`);
+    f.querySelector('#av-chiudi').addEventListener('click', () => {
+      if (primaVolta && puoAttivare) scrivi('coinc_avvisi_non_ora', '1');
+      chiudi(false);
+    });
+    const att = f.querySelector('#av-attiva');
+    if (att) att.addEventListener('click', async () => {
+      att.disabled = true;
+      scrivi('coinc_avvisi_non_ora', '');
+      try {
+        if (!stato || !stato.notifiche || !stato.notifiche.pronte) await aggiorna(true);
+        if (!stato || !stato.notifiche || !stato.notifiche.pronte) throw new Error('Avvisi non disponibili: serve la connessione a internet.');
+        const ok = await iscrivi('viaggiatore', true);
+        if (!ok) { toast('errore', 'Avvisi non attivati', 'Serve il permesso del telefono.'); chiudi(); return; }
+        try { await programmaAvvisi(s, data, idv); } catch (e) {
+          toast('errore', 'Promemoria non programmati', e.message);
+          chiudi(); return;
+        }
+        notifica('ok', 'Avvisi attivati', 'Gli avvisi di partenza, cambio e arrivo arriveranno sul banner del telefono.');
+        vibra(20);
+        chiudi(false);
+        setTimeout(() => { ultimaFirma = ''; disegna(); apriAvvisi(s, data, idv); }, 260);
+      } catch (e) {
+        toast('errore', 'Avvisi non attivati', e.message);
+        att.disabled = false;
+      }
+    });
+    const pr = f.querySelector('#av-prova');
+    if (pr) pr.addEventListener('click', async () => {
+      pr.disabled = true;
+      try {
+        const sub = await iscrizioneAttuale();
+        if (!sub) throw new Error('Avvisi non attivi su questo telefono.');
+        toast('info', 'Avviso in arrivo tra pochi secondi', 'Bloccare subito il telefono per vederlo sul banner.');
+        await chiama('push-prova', { endpoint: sub.endpoint, titolo: es.titolo, testo: es.testo, attesa: 8 });
+      } catch (e) { toast('errore', 'Prova non inviata', e.message); }
+      pr.disabled = false;
+    });
   }
 
   // ---------- Avvio ----------
