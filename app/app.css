@@ -1659,3 +1659,98 @@ html[data-tema="scuro"] .bin { border-color: #A7B1C0; }
 .arrivo-blu p.muto, .arrivo-blu p.muto svg, .arrivo-tc.arrivo-blu p.muto svg { color: rgba(255, 255, 255, 0.92); }
 .arrivo-blu .grande-tc { color: #fff; font-size: 22px; }
 .arrivo-blu .bin { background: #fff; border-color: #fff; color: #2E8BD6; }
+
+/* ======================================================================
+   Giro 5 (17/12/2026): gerarchia delle scritte, come nel caso studio.
+   Una sola scala per tutta l'app:
+   - livello 1  titolo della pagina           34 / bold
+   - livello 2  nome della stazione in scheda 30 / extra bold
+   - livello 3  stato principale e orari      19-20 / semibold
+   - livello 4  nome della stazione nel treno 19 / bold
+   - livello 5  etichette (Partenza da…)      15 / regular, grigio
+   - livello 6  note e fonti                  13 / regular, grigio chiaro
+   Gli stati hanno un colore: verde = arrivato/in orario, grigio = passato,
+   arancio = margine ridotto, rosso = ritardo.
+   ====================================================================== */
+:root { --t-1: 34px; --t-2: 30px; --t-3: 20px; --t-4: 19px; --t-orario: 17px; --t-5: 15px; --t-6: 13px; }
+h1, .titolo, .saluto { font-size: var(--t-1); line-height: 40px; font-weight: 700; letter-spacing: -0.025em; }
+h2, .titolo-sezione { font-size: var(--t-3); line-height: 26px; font-weight: 700; letter-spacing: -0.015em; }
+.sotto-saluto { font-size: var(--t-3); font-weight: 600; color: var(--testo-2); opacity: 1; }
+.muto { color: var(--testo-2); }
+.piccolo { font-size: var(--t-6); line-height: 18px; color: var(--testo-3); }
+.etichetta-sezione { font-size: var(--t-6); font-weight: 600; letter-spacing: 0.04em; color: var(--testo-3); }
+
+/* Intestazione del viaggio: centrata e compatta (giorno + durata) */
+.testa-viaggio.centro { text-align: center; margin: 0 0 14px; }
+.testa-viaggio.centro h1 { font-size: 20px; line-height: 26px; font-weight: 700; letter-spacing: -0.01em; margin: 0; }
+.testa-viaggio.centro p { font-size: var(--t-5); margin: 0; color: var(--testo-2); }
+
+/* Schede delle stazioni: il nome è l'informazione più grande */
+.testa-st .nome-ts b { font-size: var(--t-2); line-height: 34px; font-weight: 800; letter-spacing: -0.025em; }
+.testa-st .nome-ts small { font-size: var(--t-6); font-weight: 500; color: var(--testo-3); text-transform: uppercase; letter-spacing: 0.04em; }
+
+/* Etichetta della scheda (icona + "Partenza da…", "Cambio a…", "Arrivo a…") */
+.partenza-tc p.muto, .cambio-tc .titolo-cc, .cambio-cc .titolo-cc { font-size: var(--t-5); font-weight: 400; color: var(--testo-2); margin: 0 0 6px; }
+.cambio-tc .titolo-cc svg, .partenza-tc p.muto svg { width: 20px; height: 20px; }
+/* Stato principale della scheda */
+.grande-tc, .grande-cc { font-size: var(--t-3); line-height: 26px; font-weight: 600; letter-spacing: -0.015em; color: var(--testo); }
+.grande-tc.spento, .grande-cc.spento { color: var(--testo-3); }
+
+/* Treni: orario sopra (medio), stazione sotto (grande e in grassetto) */
+.riga-tc .verso-tc { font-size: var(--t-5); color: var(--testo-2); }
+.punto-tc b { font-size: var(--t-orario); line-height: 22px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--testo); }
+.punto-tc span:not(.bin) { font-size: var(--t-4); line-height: 24px; font-weight: 700; letter-spacing: -0.01em; margin-top: 1px; }
+.corsa-tc { font-size: var(--t-5); color: var(--testo-2); }
+
+/* Viaggio di prova: stessa gerarchia (stazione in evidenza, orario sopra) */
+.orari3 b { font-size: 22px; line-height: 26px; font-weight: 700; }
+.orari3 > div > span:not(.bin) { font-size: var(--t-4); line-height: 24px; font-weight: 700; color: var(--testo); letter-spacing: -0.01em; }
+.momento .treno-n { font-size: var(--t-5); }
+.momento .quale { font-size: var(--t-6); }
+
+/* Arrivo: azzurro in arrivo, verde quando il treno è arrivato */
+.arrivo-blu p.muto { font-size: var(--t-5); }
+.arrivo-blu .grande-tc { font-size: var(--t-3); font-weight: 700; color: #fff; }
+.arrivo-blu.arrivato { background: #1E9E5A; box-shadow: 0 8px 22px rgba(30, 158, 90, 0.3); }
+.arrivo-blu.arrivato .bin { background: transparent; color: #fff; border-color: #fff; }
+
+/* Biglietto: titolo in grassetto, testo grigio */
+.serve-big .t-g b { font-size: 18px; font-weight: 700; }
+.serve-big .t-g span { font-size: var(--t-5); color: var(--testo-2); line-height: 20px; }
+
+/* Azioni del viaggio: avvisi in evidenza, poi bottoni a contorno su due colonne */
+.avvisi-az { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; width: 100%; border: 0; font: inherit; color: var(--testo); text-align: left; cursor: pointer; }
+.avvisi-az .ic-az { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--blu-tenue); color: var(--blu); }
+.avvisi-az .ic-az svg { width: 22px; height: 22px; }
+.avvisi-az.attivi .ic-az { background: #E3F4EA; color: #1E9E5A; }
+.avvisi-az .t-az b { display: block; font-size: 17px; font-weight: 600; }
+.avvisi-az .t-az small { font-size: var(--t-5); color: var(--testo-2); }
+.avvisi-az > svg { width: 18px; height: 18px; color: var(--testo-3); }
+.griglia-az { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 4px 0 16px; }
+.tasto-az {
+  display: flex; align-items: center; gap: 8px; min-height: 50px; padding: 10px 14px; border-radius: 16px;
+  border: 1.5px solid var(--linea); background: transparent; font: inherit; font-size: var(--t-5); font-weight: 500;
+  color: var(--testo-2); text-align: left; cursor: pointer;
+}
+.tasto-az svg { width: 20px; height: 20px; flex: none; color: var(--testo-2); }
+.tasto-az:active { background: var(--segmenti); }
+.fondo-azione .btn-distruttivo-tenue { background: transparent; color: var(--rosso, #D23B3B); box-shadow: none; }
+
+/* Risultati, viaggi e tabelloni: orari forti, dettagli grigi */
+.card-sol .orari-sol b { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.card-sol .info-sol, .card-sol .cambio-sol { font-size: var(--t-5); color: var(--testo-2); }
+.card-viaggio .tipo { font-size: var(--t-6); color: var(--testo-3); text-transform: uppercase; letter-spacing: 0.04em; font-weight: 600; }
+.card-viaggio .rotta { font-size: 18px; font-weight: 700; }
+.card-viaggio .dett { font-size: var(--t-5); }
+.riga-tab .ora-tab { font-size: 20px; font-weight: 700; }
+.riga-tab .dir-tab { font-size: var(--t-5); color: var(--testo-2); }
+.riga-tab small { font-size: var(--t-6); color: var(--testo-3); }
+.campo-p .testo-p small { font-size: var(--t-6); color: var(--testo-3); }
+.campo-p .testo-p b { font-size: 18px; font-weight: 600; }
+.titolo-gruppo { font-size: var(--t-3); }
+.griglia-az { grid-template-columns: repeat(3, 1fr); }
+.tasto-az { flex-direction: column; justify-content: center; gap: 6px; padding: 12px 8px; text-align: center; min-height: 72px; }
+.tasto-az svg { width: 22px; height: 22px; }
+.partenza-tc.arrivo-blu p.muto, .partenza-tc.arrivo-blu p.muto span, .partenza-tc.arrivo-blu p.muto svg { color: rgba(255, 255, 255, 0.92); }
+.orari3 b { font-size: var(--t-orario); line-height: 22px; font-weight: 600; letter-spacing: 0; }
+.orari3 .tardi s { font-size: 14px; }

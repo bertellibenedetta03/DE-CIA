@@ -1434,20 +1434,22 @@
     const statoPartenza = mP === null ? `Treno in partenza alle ${daMinuti(s.partenza)}`
       : mP > 0 ? (mP <= 240 ? `Partenza tra ${durataTesto(mP)}` : `Treno in partenza alle ${daMinuti(s.partenza)}`)
         : mA > 0 ? 'Treno partito' : 'Viaggio concluso';
-    const statoArrivo = mA === null || mA > 240 ? `Arrivo alle ${daMinuti(s.arrivo)}` : mA > 0 ? `Arrivo tra ${durataTesto(mA)}` : `Arrivato alle ${daMinuti(s.arrivo)}`;
+    const statoArrivo = mA === null || mA > 240 ? `Arrivo alle ${daMinuti(s.arrivo)}` : mA > 0 ? `Arrivo tra ${durataTesto(mA)}` : 'Treno arrivato';
+    const arrivato = mA !== null && mA <= 0;
+    const partito = mP !== null && mP <= 0;
     mostra(`
       <button class="indietro" data-torna>${ico('indietro')}${nelViaggio ? 'I miei viaggi' : 'Risultati'}</button>
-      <div class="testa-viaggio">
+      <div class="testa-viaggio centro">
         <h1>${esc(giornoTitolo(data))}</h1>
         <p class="muto">${durataTesto(s.durata)} · ${s.cambi.length ? (s.cambi.length === 1 ? '1 cambio' : `${s.cambi.length} cambi`) : 'Diretto'}</p>
       </div>
       ${testaStazione(kDa, primo.da, 'Partenza')}
       <div class="card partenza-tc">
         <p class="muto">${ico('partenza')}<span>Partenza da ${esc(primo.da)}</span></p>
-        <div class="riga-bin"><p class="grande-tc">${statoPartenza}</p>${boxBin(binarioDi(primo.numero, primo.da))}</div>
+        <div class="riga-bin"><p class="grande-tc ${partito ? 'spento' : ''}">${statoPartenza}</p>${boxBin(binarioDi(primo.numero, primo.da))}</div>
       </div>
       ${corpo}
-      <div class="card partenza-tc arrivo-tc arrivo-blu">
+      <div class="card partenza-tc arrivo-tc arrivo-blu ${arrivato ? 'arrivato' : ''}">
         <p class="muto">${ico('arrivo')}<span>Arrivo a ${esc(ultimo.a)}</span></p>
         <div class="riga-bin"><p class="grande-tc">${statoArrivo}</p>${boxBin(binarioDi(ultimo.numero, ultimo.a))}</div>
       </div>
@@ -1505,12 +1507,17 @@
   }
   const avvisiAttivi = (idv) => leggi(`coinc_avvisi_${idv}`) === '1' && pushSupportato() && Notification.permission === 'granted';
   function azioniViaggioHtml(idv) {
-    const voce = (az, icona, testo, sotto) => `<button class="voce-az" data-az="${az}"><span class="ic-az">${ico(icona)}</span><span class="t-az"><b>${testo}</b>${sotto ? `<small>${sotto}</small>` : ''}</span>${ico('avanti')}</button>`;
-    return `<div class="card lista-az">
-        ${voce('avvisi', 'campana', 'Avvisi sul telefono', idv && avvisiAttivi(idv) ? 'Attivi su questo telefono' : 'Partenza, cambio e arrivo sul banner')}
-        ${voce('ritorno', 'scambia', 'Viaggio di ritorno')}
-        ${voce('calendario', 'calendario', 'Aggiungi al calendario')}
-        ${voce('condividi', 'condividi', 'Condividi il viaggio')}
+    const attivi = idv && avvisiAttivi(idv);
+    const tasto = (az, icona, testo) => `<button class="tasto-az" data-az="${az}">${ico(icona)}<span>${testo}</span></button>`;
+    return `<button class="card avvisi-az ${attivi ? 'attivi' : ''}" data-az="avvisi">
+        <span class="ic-az">${ico('campana')}</span>
+        <span class="t-az"><b>Avvisi sul telefono</b><small>${attivi ? 'Attivi su questo telefono' : 'Partenza, cambio e arrivo sul banner'}</small></span>
+        ${ico('avanti')}
+      </button>
+      <div class="griglia-az">
+        ${tasto('ritorno', 'scambia', 'Ritorno')}
+        ${tasto('calendario', 'calendario', 'Calendario')}
+        ${tasto('condividi', 'condividi', 'Condividi')}
       </div>`;
   }
   function righeViaggio(s) {
@@ -1771,7 +1778,7 @@
 
     mostra(`
       <button class="indietro" data-torna>${ico('indietro')}I miei viaggi</button>
-      <div class="testa-viaggio">
+      <div class="testa-viaggio centro">
         <h1>${esc(t1.da)} → ${esc(t2.a)}</h1>
         <p class="muto">Oggi, ${esc(oggiTesto())} · ${durataViaggio()} · 1 cambio</p>
       </div>

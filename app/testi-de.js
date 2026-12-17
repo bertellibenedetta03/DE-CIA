@@ -1199,3 +1199,7 @@ window.TESTI = {
     [/^Binario (\S+)$/, "Gleis $1"]
   );
 })();
+
+// Giro 5 (17/12/2026)
+Object.assign(window.TESTI, {"Treno arrivato": "Zug angekommen"});
+Object.assign(window.TESTI, {"Ritorno": "Rückfahrt", "Calendario": "Kalender"});
