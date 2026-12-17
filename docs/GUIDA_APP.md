@@ -252,3 +252,7 @@ Per ora solo la tratta **Bevilacqua – Monselice – Ferrara**.
 ### H5. Quinto giro (17 dicembre 2026): gerarchia delle scritte
 
 Una sola scala per tutta l'app, come nel caso studio: titolo della pagina (34), nome della stazione nelle schede con la foto (30, extra grassetto), stato principale ("Partenza tra…", "8 min per il cambio", "Arrivo tra…", 20), nome della stazione nel treno (19, grassetto) con l'orario sopra (17), etichette grigie ("Partenza da…", "per Monselice", 15) e note in grigio chiaro (13). Colori di stato: grigio per ciò che è passato, azzurro per l'arrivo, verde per "Treno arrivato". Intestazione del viaggio centrata e compatta; azioni del viaggio come bottoni a contorno (Ritorno, Calendario, Condividi). La scala è in fondo a `app/app.css` (variabili `--t-1` … `--t-6`).
+
+### H6. Sesto giro (17 dicembre 2026): misure uguali al caso studio
+
+Le misure delle scritte sono state prese dagli screenshot del caso studio (altezza delle lettere su iPhone) e riportate nell'app: titolo della pagina 34, nome della stazione nella scheda con la foto 26, nome della stazione nel treno 18, stati, orari e titoli delle schede 16, etichette e dettagli 14, note 12. Riquadro del binario 25 × 27 con la cifra a 20. Variabili in fondo a `app/app.css`.
