@@ -1754,3 +1754,65 @@ h2, .titolo-sezione { font-size: var(--t-3); line-height: 26px; font-weight: 700
 .partenza-tc.arrivo-blu p.muto, .partenza-tc.arrivo-blu p.muto span, .partenza-tc.arrivo-blu p.muto svg { color: rgba(255, 255, 255, 0.92); }
 .orari3 b { font-size: var(--t-orario); line-height: 22px; font-weight: 600; letter-spacing: 0; }
 .orari3 .tardi s { font-size: 14px; }
+
+/* ======================================================================
+   Giro 6 (17/12/2026): misure IDENTICHE al caso studio.
+   Misurate sugli screenshot di iPhone (altezza delle maiuscole, poi
+   convertita per il carattere Inter):
+   titolo pagina 34 · nome stazione in scheda 26 · stazione nel treno 18 ·
+   stati, orari e titoli delle schede 16 · etichette e dettagli 14 ·
+   note 12 · riquadro del binario 25 × 27 con la cifra a 20.
+   ====================================================================== */
+:root { --t-1: 34px; --t-2: 26px; --t-3: 16px; --t-4: 18px; --t-orario: 16px; --t-5: 14px; --t-6: 12px; }
+/* Binari: piccoli come nel caso studio */
+.bin, .punto-tc span.bin, .orari3 span.bin, .bin.indicativo, .punto-tc span.bin.indicativo, .orari3 span.bin.indicativo,
+.riga-tab .bin, .riga-dopo .bin {
+  min-width: 25px; height: 27px; padding: 0 5px; border-radius: 6px; border-width: 2px;
+}
+.bin b, .orari3 .bin b, .punto-tc .bin b, .riga-tab .bin b, .riga-dopo .bin b { font-size: 20px; line-height: 1; font-weight: 400; }
+.orari3 > div .bin { margin-top: 4px; }
+/* Titoli */
+h2, .titolo-sezione { font-size: 20px; line-height: 25px; }
+.testa-viaggio.centro h1 { font-size: 16px; line-height: 21px; font-weight: 600; }
+.testa-viaggio.centro p { font-size: var(--t-5); }
+.testa-st .nome-ts b { font-size: var(--t-2); line-height: 31px; font-weight: 800; }
+.testa-st .nome-ts small { font-size: var(--t-6); }
+/* Schede del viaggio */
+.partenza-tc p.muto, .cambio-tc .titolo-cc, .cambio-cc .titolo-cc { font-size: var(--t-5); }
+.cambio-tc .titolo-cc svg, .partenza-tc p.muto svg { width: 18px; height: 18px; }
+.grande-tc, .grande-cc, .arrivo-blu .grande-tc { font-size: var(--t-3); line-height: 21px; font-weight: 600; letter-spacing: 0; }
+.grande-cc small { font-size: var(--t-6); }
+.passaggio-cc, .dopo-cc summary { font-size: var(--t-5); }
+.riga-dopo b { font-size: var(--t-3); }
+.riga-dopo > span:not(.sigla-t):not(.bin) { font-size: var(--t-5); }
+.riga-tc .verso-tc, .corsa-tc { font-size: var(--t-5); }
+.punto-tc b { font-size: var(--t-orario); line-height: 21px; font-weight: 500; }
+.punto-tc span:not(.bin) { font-size: var(--t-4); line-height: 23px; font-weight: 700; }
+.sigla-t, .treno-n .sigla-t { font-size: 14px; font-weight: 400; padding: 1px 7px; }
+.link-d { font-size: var(--t-5); }
+/* Viaggio di prova */
+.orari3 b { font-size: var(--t-orario); font-weight: 500; }
+.orari3 > div > span:not(.bin) { font-size: var(--t-4); line-height: 23px; }
+.orari3 .freccia-d small { font-size: 12px; }
+.momento .treno-n { font-size: var(--t-5); }
+.momento .quale { font-size: var(--t-6); }
+.momento.cambio .grande { font-size: 30px; }
+.momento.cambio .grande small { font-size: var(--t-3); }
+.momento.cambio .stato-c { font-size: var(--t-3); }
+.momento.cambio .percorso-c { font-size: var(--t-5); }
+.apri-fermate { font-size: var(--t-5); }
+/* Biglietto e azioni */
+.serve-big .t-g b, .avvisi-az .t-az b { font-size: var(--t-3); font-weight: 600; }
+.serve-big .t-g span, .avvisi-az .t-az small, .tasto-az { font-size: var(--t-5); }
+.biglietto-c .t-big b { font-size: var(--t-3); }
+/* Liste: risultati, viaggi salvati, tabelloni */
+.card-sol .orari-sol b { font-size: 18px; font-weight: 600; }
+.card-sol .info-sol, .card-sol .cambio-sol, .cambio-sol { font-size: var(--t-5); }
+.card-viaggio .rotta { font-size: var(--t-3); font-weight: 600; }
+.card-viaggio .dett { font-size: var(--t-5); }
+.riga-tab .ora-tab { font-size: var(--t-3); font-weight: 600; min-width: 48px; }
+.riga-tab .dir-tab { font-size: var(--t-5); }
+.campo-p .testo-p b { font-size: var(--t-3); }
+.campo-p .testo-p small { font-size: var(--t-6); }
+.etichetta-sezione { font-size: var(--t-6); }
+.sotto-saluto { font-size: 20px; }
