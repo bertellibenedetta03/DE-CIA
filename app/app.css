@@ -1266,3 +1266,208 @@ html[data-tema="scuro"] .tipo-r.assist { background: #3A2C5C; color: #D9C8FF; }
 .piede-r { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 10px 0 0; }
 .piede-r .piccolo { margin: 0; min-width: 0; }
 .link-altre { flex: none; border: 0; background: none; padding: 8px 0 8px 8px; font: inherit; font-size: 15px; font-weight: 600; color: var(--blu); cursor: pointer; }
+
+/* =========================================================================
+   Aggiungi treno (da / a / quando), risultati, riepilogo e pagina della stazione
+   Riferimento visivo: app di viaggio "Chuu Chuu" (caso studio), con la Palette A.
+   ========================================================================= */
+.pianifica { margin: 6px 0 4px; }
+.coppia-p { position: relative; display: grid; gap: 10px; margin-bottom: 10px; }
+.campo-p {
+  display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px;
+  padding: 12px 18px; border: 1px solid var(--linea); border-radius: 22px;
+  background: var(--card); color: var(--testo); font: inherit; text-align: left; cursor: pointer;
+  box-shadow: var(--ombra); transition: transform 0.12s ease;
+}
+.campo-p:active { transform: scale(0.985); }
+.pianifica > .campo-p { margin-bottom: 12px; }
+.campo-p .ic-p { width: 30px; height: 30px; flex: none; display: grid; place-items: center; color: var(--blu); }
+.campo-p .ic-p svg { width: 28px; height: 28px; }
+.campo-p .ic-p.pieno { background: var(--blu); color: #fff; border-radius: 50%; }
+.campo-p .ic-p.pieno svg { width: 20px; height: 20px; }
+.campo-p .ic-p.pieno svg circle { display: none; }
+.campo-p .testo-p { flex: 1; min-width: 0; }
+.campo-p small { display: block; font-size: 13px; color: var(--testo-3); }
+.campo-p b { display: block; font-size: 19px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.campo-p .freccia { width: 20px; height: 20px; color: var(--testo-3); flex: none; }
+.campo-p .freccia svg { width: 20px; height: 20px; }
+.tondo-p {
+  position: absolute; right: 18px; top: 50%; transform: translateY(-50%); z-index: 2;
+  width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--card); color: var(--blu); border: 1px solid var(--linea); box-shadow: var(--ombra); cursor: pointer;
+  transition: transform 0.25s ease;
+}
+.tondo-p svg { width: 22px; height: 22px; }
+.tondo-p:active { transform: translateY(-50%) rotate(180deg); }
+.filtri-p { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 2px 0 14px; }
+.chip-p {
+  position: relative; display: inline-flex; align-items: center; gap: 6px;
+  padding: 0 12px; min-height: 40px; border: 1.5px solid var(--linea); border-radius: 99px; color: var(--testo-2); background: transparent;
+}
+.chip-p svg { width: 17px; height: 17px; flex: none; }
+.chip-p select {
+  appearance: none; -webkit-appearance: none; border: 0; background: transparent; padding: 8px 2px; margin: 0; min-height: 0;
+  font: inherit; font-size: 14px; font-weight: 500; color: var(--testo-2); width: auto; box-shadow: none;
+}
+.pianifica .btn-primario { min-height: 56px; border-radius: 28px; font-size: 18px; box-shadow: 0 8px 20px rgba(26, 79, 163, 0.25); }
+.recenti { margin: 10px 0 0; }
+.recente {
+  display: block; width: 100%; padding: 12px 4px; background: none; border: 0; border-bottom: 1px solid var(--linea);
+  font: inherit; color: var(--testo); text-align: left; cursor: pointer;
+}
+.recente .rotta-r { display: flex; align-items: center; gap: 6px; font-size: 17px; font-weight: 500; }
+.recente .rotta-r svg { width: 18px; height: 18px; color: var(--blu); }
+.recente small { display: block; color: var(--testo-3); font-size: 14px; margin-top: 2px; }
+details.per-numero { margin: 18px 0 0; background: var(--card); border-radius: var(--raggio); box-shadow: var(--ombra); padding: 0 14px; }
+details.per-numero summary {
+  display: flex; align-items: center; gap: 10px; list-style: none; cursor: pointer; padding: 14px 0; font-weight: 500; color: var(--testo-2); font-size: 15px;
+}
+details.per-numero summary::-webkit-details-marker { display: none; }
+details.per-numero summary span { flex: 1; }
+details.per-numero summary svg { width: 18px; height: 18px; flex: none; }
+details.per-numero summary svg:last-child { transition: transform 0.2s; }
+details.per-numero[open] summary svg:last-child { transform: rotate(180deg); }
+details.per-numero[open] { padding-bottom: 14px; }
+
+/* Foglio "Quando" */
+.giorni-q { display: flex; gap: 8px; margin: 0 0 12px; }
+.chip-q { flex: 1; min-height: 44px; border-radius: 12px; border: 1.5px solid var(--linea); background: var(--card); color: var(--testo); font: inherit; font-weight: 600; cursor: pointer; }
+.chip-q.attivo { border-color: var(--blu); background: var(--blu-tenue); color: var(--blu); }
+.campi-q { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 14px; }
+.campo-q { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1.5px solid var(--linea); border-radius: 14px; background: var(--card); color: var(--blu); }
+.campo-q > svg { width: 22px; height: 22px; flex: none; }
+.campo-q span { flex: 1; min-width: 0; }
+.campo-q small { display: block; font-size: 12px; color: var(--testo-3); }
+.campo-q input { border: 0; padding: 2px 0; min-height: 0; font: inherit; font-size: 17px; font-weight: 600; color: var(--testo); background: transparent; width: 100%; box-shadow: none; }
+
+/* Scelta della stazione */
+.lista-st { display: grid; gap: 8px; }
+.voce-st {
+  display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 12px 8px 8px; border-radius: 16px;
+  border: 1.5px solid var(--linea); background: var(--card); color: var(--testo); font: inherit; text-align: left; cursor: pointer;
+}
+.voce-st.scelta { border-color: var(--blu); background: var(--blu-tenue); }
+.voce-st .testo-st { flex: 1; }
+.voce-st b { display: block; font-size: 17px; }
+.voce-st small { color: var(--testo-2); font-size: 13px; }
+.spunta-st { color: var(--blu); } .spunta-st svg { width: 22px; height: 22px; }
+
+/* Foto delle stazioni */
+.foto-st { display: block; position: relative; overflow: hidden; background: linear-gradient(135deg, var(--blu), var(--azzurro)); color: rgba(255,255,255,0.85); flex: none; }
+.foto-st img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.foto-st.senza-foto { display: grid; place-items: center; }
+.foto-st.senza-foto svg { width: 40%; height: 40%; max-width: 48px; }
+.foto-st.mini { width: 56px; height: 56px; border-radius: 12px; }
+.schede-st { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; margin: 0 0 14px; }
+.scheda-st {
+  display: flex; flex-direction: column; padding: 0; overflow: hidden; border-radius: 16px; border: 0;
+  background: var(--card); box-shadow: var(--ombra); font: inherit; color: var(--testo); text-align: left; cursor: pointer; position: relative;
+  transition: transform 0.12s ease;
+}
+.scheda-st:active { transform: scale(0.97); }
+.scheda-st .foto-st { width: 100%; aspect-ratio: 4 / 3; }
+.scheda-st .testo-st { padding: 8px 10px 10px; min-width: 0; }
+.scheda-st small { display: block; font-size: 11px; color: var(--testo-3); line-height: 14px; }
+.scheda-st b { display: block; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.scheda-st .freccia { position: absolute; right: 6px; bottom: 10px; color: var(--testo-3); }
+.scheda-st .freccia svg { width: 16px; height: 16px; }
+.foglio .schede-st { margin: 4px 0 12px; }
+.foglio .scheda-st .foto-st { aspect-ratio: 16 / 7; }
+
+/* Risultati */
+.card-sol {
+  display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; width: 100%; padding: 16px 16px 16px 18px; margin: 0 0 12px;
+  border: 0; border-left: 5px solid var(--blu); border-radius: var(--raggio); background: var(--card); box-shadow: var(--ombra);
+  font: inherit; color: var(--testo); text-align: left; cursor: pointer; transition: transform 0.12s ease;
+  animation: su 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 0.05s);
+}
+.card-sol:active { transform: scale(0.985); }
+.card-sol > * { grid-column: 1; }
+.card-sol .freccia { grid-column: 2; grid-row: 1 / span 5; align-self: center; color: var(--testo-3); }
+.card-sol .freccia svg { width: 20px; height: 20px; }
+.orari-sol { display: flex; align-items: center; gap: 10px; font-size: 22px; letter-spacing: -0.02em; }
+.orari-sol .tratto { flex: 1; max-width: 120px; height: 2px; background: repeating-linear-gradient(90deg, var(--testo-3) 0 5px, transparent 5px 9px); }
+.info-sol { font-size: 14px; color: var(--testo-2); }
+.treni-sol { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.treni-sol .piu { color: var(--testo-3); display: inline-grid; } .treni-sol .piu svg { width: 14px; height: 14px; }
+.sigla-t { display: inline-flex; align-items: center; padding: 2px 8px; border: 1.5px solid var(--testo-3); border-radius: 7px; font-size: 13px; font-weight: 600; color: var(--testo-2); white-space: nowrap; }
+.cambio-sol { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--testo-2); }
+.cambio-sol svg { width: 16px; height: 16px; }
+.cambio-sol.stretto { color: var(--arancio); font-weight: 600; }
+.badge-sol { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+.badge-sol .pillola svg { width: 13px; height: 13px; }
+.altri-t {
+  display: flex; align-items: center; gap: 6px; width: 100%; padding: 10px 4px; margin: 0 0 8px; background: none; border: 0;
+  font: inherit; font-size: 16px; font-weight: 500; color: var(--testo-2); cursor: pointer;
+}
+.altri-t svg { width: 20px; height: 20px; }
+
+/* Riepilogo del viaggio */
+.testa-st {
+  position: relative; display: flex; align-items: center; width: 100%; min-height: 104px; margin: 0 0 14px; padding: 0; overflow: hidden;
+  border: 1px solid var(--linea); border-radius: 22px; background: var(--card); font: inherit; color: var(--testo); text-align: left; cursor: pointer;
+}
+.testa-st .nome-ts { position: relative; z-index: 2; padding: 16px 20px; display: block; }
+.testa-st .nome-ts small { display: block; font-size: 13px; color: var(--testo-2); }
+.testa-st .nome-ts b { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; }
+.testa-st .nome-ts svg { width: 22px; height: 22px; color: var(--testo-3); vertical-align: -2px; margin-left: 4px; }
+.testa-st .foto-st.sfumata { position: absolute; right: 0; top: 0; bottom: 0; width: 62%; background: transparent; }
+.testa-st .foto-st.sfumata::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, var(--card) 0%, color-mix(in srgb, var(--card) 70%, transparent) 30%, transparent 75%); }
+.testa-st .foto-st.sfumata.senza-foto { background: linear-gradient(135deg, var(--blu-tenue), var(--blu-tenue)); color: var(--blu); }
+.partenza-tc p.muto { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; }
+.partenza-tc p.muto svg { width: 20px; height: 20px; }
+.grande-tc { font-size: 19px; font-weight: 600; margin: 0; }
+.tratto-c { border-left: 5px solid var(--blu); }
+.riga-tc { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; }
+.verso-tc { color: var(--testo-2); font-size: 15px; }
+.punto-tc b { display: block; font-size: 18px; }
+.punto-tc span { display: block; font-size: 21px; font-weight: 600; margin-top: 2px; }
+.corsa-tc {
+  display: flex; align-items: center; gap: 12px; margin: 10px 0; padding: 8px 0; background: none; border: 0;
+  font: inherit; font-size: 16px; color: var(--testo-2); cursor: pointer;
+}
+.corsa-tc svg { width: 20px; height: 20px; }
+.nota-tc { display: flex; gap: 8px; margin: 12px 0 0; font-size: 14px; line-height: 19px; color: var(--arancio); }
+.nota-tc svg { width: 18px; height: 18px; flex: none; margin-top: 1px; }
+.cambio-tc .titolo-cc { display: flex; align-items: center; gap: 10px; margin: 0; font-weight: 600; font-size: 17px; }
+.cambio-tc .titolo-cc svg { width: 22px; height: 22px; color: var(--blu); }
+.cambio-tc.stretto .titolo-cc svg, .cambio-tc.stretto .muto { color: var(--arancio); }
+.cambio-tc .link-d { margin-top: 8px; background: none; border: 0; padding: 4px 0; font: inherit; }
+.barra-azione { position: sticky; bottom: calc(var(--altezza-tab) + 12px + env(safe-area-inset-bottom)); z-index: 5; margin-top: 16px; }
+.barra-azione .btn { min-height: 56px; border-radius: 28px; font-size: 18px; box-shadow: 0 8px 24px rgba(28, 36, 48, 0.22); }
+
+/* Pagina della stazione */
+.eroe-st { position: relative; margin: -12px -20px 0; height: 300px; }
+.eroe-st .foto-st.grande { position: absolute; inset: 0; }
+.eroe-st .foto-st.grande::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgba(0, 0, 0, 0.55)); }
+.eroe-st .foto-st.grande.senza-foto svg { width: 72px; height: 72px; max-width: none; }
+.nome-eroe { position: absolute; left: 20px; right: 20px; bottom: 16px; color: #fff; z-index: 2; }
+.nome-eroe small { font-size: 14px; font-weight: 500; opacity: 0.9; }
+.nome-eroe h1 { color: #fff; font-size: 40px; line-height: 44px; margin: 2px 0 0; letter-spacing: -0.02em; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.3); }
+.crediti-foto { display: block; text-align: right; font-size: 11px; color: var(--testo-3); font-weight: 400; margin: 4px 0 12px; text-decoration: none; }
+.mappa-st { position: relative; height: 260px; border-radius: 20px; overflow: hidden; background: var(--segmenti); box-shadow: var(--ombra); }
+.mappa-st iframe { width: 100%; height: 100%; border: 0; display: block; }
+html[data-tema="scuro"] .mappa-st iframe { filter: brightness(0.85) contrast(1.05); }
+.apri-mappe {
+  position: absolute; right: 12px; bottom: 12px; display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border-radius: 99px; background: rgba(28, 36, 48, 0.82); color: #fff; font-size: 15px; font-weight: 500; text-decoration: none;
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.apri-mappe svg { width: 16px; height: 16px; }
+.luogo-st { display: flex; align-items: center; gap: 8px; margin: 10px 4px 0; font-size: 14px; color: var(--testo-2); }
+.luogo-st svg { width: 18px; height: 18px; flex: none; color: var(--blu); }
+.luogo-st span { flex: 1; }
+.luogo-st a { font-size: 14px; white-space: nowrap; }
+.tabellone { display: grid; gap: 8px; }
+.riga-tab {
+  display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 16px; border: 0; border-radius: 16px;
+  background: var(--card); box-shadow: var(--ombra); font: inherit; color: var(--testo); text-align: left; cursor: pointer;
+  animation: su 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 0.03s);
+}
+.riga-tab .ora-tab { font-size: 20px; min-width: 58px; letter-spacing: -0.01em; }
+.riga-tab .corpo-tab { flex: 1; min-width: 0; }
+.riga-tab .linea-tab { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.riga-tab .dir-tab { color: var(--testo-2); font-size: 16px; }
+.riga-tab small { display: block; color: var(--testo-3); font-size: 13px; margin-top: 3px; }
+@media (prefers-reduced-motion: reduce) { .card-sol, .riga-tab { animation: none !important; } }
+html.meno-movimento .card-sol, html.meno-movimento .riga-tab { animation: none !important; }
