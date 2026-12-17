@@ -248,3 +248,7 @@ Per ora solo la tratta **Bevilacqua – Monselice – Ferrara**.
 3. **Arrivo in azzurro**: riquadro "Arrivo a Ferrara · Arrivo tra N min" con il binario, prima della scheda della stazione di arrivo (anche nel viaggio di prova).
 4. **Binari**: riquadri più grandi, solo il numero, come nel caso studio. Restano indicativi (vedi H3).
 5. **Dati ricontrollati** sull'orario ufficiale Trenitalia più recente (dati aperti, versione del 14/12/2026): orari invariati. Le fermate dei due treni del viaggio di prova ora vengono direttamente dall'orario ufficiale (prima erano scritte a mano, con qualche minuto di differenza a Padova e Mantova Frassine). Il 16955 non circola nei festivi (25 e 26 dicembre).
+
+### H5. Quinto giro (17 dicembre 2026): gerarchia delle scritte
+
+Una sola scala per tutta l'app, come nel caso studio: titolo della pagina (34), nome della stazione nelle schede con la foto (30, extra grassetto), stato principale ("Partenza tra…", "8 min per il cambio", "Arrivo tra…", 20), nome della stazione nel treno (19, grassetto) con l'orario sopra (17), etichette grigie ("Partenza da…", "per Monselice", 15) e note in grigio chiaro (13). Colori di stato: grigio per ciò che è passato, azzurro per l'arrivo, verde per "Treno arrivato". Intestazione del viaggio centrata e compatta; azioni del viaggio come bottoni a contorno (Ritorno, Calendario, Condividi). La scala è in fondo a `app/app.css` (variabili `--t-1` … `--t-6`).
