@@ -177,7 +177,7 @@ window.TESTI = {
   // Dati del viaggio (dati.js)
   'Dal lunedì al sabato': 'Monday to Saturday',
   'Tutti i giorni': 'Every day',
-  'Dal lunedì al sabato. Orari: Orario ufficiale Trenitalia (dati aperti GTFS), aggiornato al 20/11/2026. I binari vengono dalla nostra ricerca.': 'Monday to Saturday. Times: official Trenitalia timetable (GTFS open data), updated 20/11/2026. Platforms come from our research.',
+  'Dal lunedì al sabato. Orari: Orario ufficiale Trenitalia (dati aperti GTFS), aggiornato al 14/12/2026. I binari vengono dalla nostra ricerca.': 'Monday to Saturday. Times: official Trenitalia timetable (GTFS open data), updated 14/12/2026. Platforms come from our research.',
   'Prossimo treno diretto': 'Next direct train',
   'Con cambio a Rovigo': 'Changing at Rovigo',
   '47 minuti dopo il previsto.': '47 minutes later than planned.',
@@ -470,7 +470,7 @@ window.TESTI = {
   "Cos'è": "What it is",
   "Un prototipo del progetto DE CIA per non perdere la coincidenza: il passeggero avvisa il capotreno, il capotreno chiede alla stazione e la risposta torna al passeggero. Serve per i test con gli utenti: il viaggio di prova è Bevilacqua → Monselice → Ferrara.": "A DE CIA project prototype to stop you missing your connection: the passenger alerts the conductor, the conductor asks the station and the answer goes back to the passenger. It is for user tests: the test trip is Bevilacqua → Monselice → Ferrara.",
   "Da dove vengono i dati": "Where the data comes from",
-  "Orari: Orario ufficiale Trenitalia (dati aperti GTFS), aggiornato al 20/11/2026.": "Timetable: official Trenitalia timetable (GTFS open data), updated 20/11/2026.",
+  "Orari: Orario ufficiale Trenitalia (dati aperti GTFS), aggiornato al 14/12/2026.": "Timetable: official Trenitalia timetable (GTFS open data), updated 14/12/2026.",
   "Binari e tempi di cambio: la nostra ricerca a Monselice.": "Platforms and transfer times: our research at Monselice.",
   "Ritardi: nel prototipo li imposta il gruppo dalla Regia.": "Delays: in the prototype the team sets them from the control room.",
   "Riconoscimenti": "Credits",
@@ -580,7 +580,7 @@ window.TESTI = {
   "Lingua dell'SMS": "SMS language",
   "Inglese": "English",
   "Disabilità o difficoltà motorie": "Disability or reduced mobility",
-  "Orario ufficiale Trenitalia (dati aperti GTFS), aggiornato al 20/11/2026": "Official Trenitalia timetable (GTFS open data), updated 20/11/2026",
+  "Orario ufficiale Trenitalia (dati aperti GTFS), aggiornato al 14/12/2026": "Official Trenitalia timetable (GTFS open data), updated 14/12/2026",
   "Nessuna richiesta": "No requests",
   "Primo treno": "First train",
   "Secondo treno": "Second train",
@@ -937,7 +937,7 @@ window.TESTI = {
     [/^Nessun risultato per \"(.+)\"\. Nel prototipo è disponibile solo il viaggio di prova: treno (\d+)\.$/, 'No results for "$1". Only the test trip is available in the prototype: train $2.'],
     [/^Treno (\d+) collegato\. Le richieste dei passeggeri compaiono in \"A bordo\"\.$/, 'Train $1 connected. Passenger requests appear in "On board".'],
     [/^Arrivo previsto a (.+) alle (\S+)\.$/, 'Expected arrival at $1 at $2.'],
-    [/^In evidenza le stazioni con coincidenze\. Orari: (.+)\.$/, () => 'Stations with connections are highlighted. Timetable: official Trenitalia timetable (GTFS open data), updated 20/11/2026.'],
+    [/^In evidenza le stazioni con coincidenze\. Orari: (.+)\.$/, () => 'Stations with connections are highlighted. Timetable: official Trenitalia timetable (GTFS open data), updated 14/12/2026.'],
     [/^Il capotreno è in contatto con la stazione di (.+)\.$/, 'The conductor is in contact with $1 station.'],
     [/^Il treno delle (\S+) per (.+) attende il passeggero(?:, binario (\S+))?\.$/, (a, b, c) => `The ${a} train to ${b} will wait for the passenger${c ? `, platform ${c}` : ''}.`],
     [/^Il treno delle (\S+) attenderà il passeggero(?:, al binario (\S+))?\.$/, (a, c) => `The ${a} train will wait for the passenger${c ? ` at platform ${c}` : ''}.`],
@@ -972,7 +972,7 @@ window.TESTI = {
     [/^(Regionale(?: Veloce)?) (\d+) · binario (\S+)$/, '$1 $2 · platform $3'],
     [/^(\d+) min dopo il tuo arrivo$/, '$1 min after you arrive'],
     [/^(\d+) coincidenze · (\d+) richiest[ae]$/, (a, b) => `${a} connections · ${b} ${b === '1' ? 'request' : 'requests'}`],
-    [/^In evidenza le stazioni dove i passeggeri possono cambiare treno\. Orari: (.+)\.$/, () => 'Highlighted: stations where passengers can change trains. Timetable: official Trenitalia timetable (GTFS open data), updated 20/11/2026.'],
+    [/^In evidenza le stazioni dove i passeggeri possono cambiare treno\. Orari: (.+)\.$/, () => 'Highlighted: stations where passengers can change trains. Timetable: official Trenitalia timetable (GTFS open data), updated 14/12/2026.'],
     [/^Tutte \((\d+)\)$/, 'All ($1)'],
     [/^Richieste \((\d+)\)$/, 'Requests ($1)'],
     [/^Assistenza \((\d+)\)$/, 'Assistance ($1)'],
@@ -1266,5 +1266,17 @@ window.TESTI = {
     [/^([\d.,]+ k?m) dalla posizione attuale$/, "$1 from the current location"],
     [/^Dal binario (\S+) al binario (\S+): (\d+) min a piedi \(binari indicativi\)\.$/, "From platform $1 to platform $2: $3 min on foot (indicative platforms)."],
     [/^Dal binario (\S+) al binario (\S+): (\d+) min a piedi\.$/, "From platform $1 to platform $2: $3 min on foot."]
+  );
+})();
+
+// ---------- Giro 4 (17/12/2026): cambio come nel caso studio ----------
+(function () {
+  Object.assign(window.TESTI, {"Margine ridotto": "Tight margin"});
+  window.MODELLI.unshift(
+    [/^(\d+) min per il cambio$/, "$1 min to change"],
+    [/^Partenza alle (\S+)$/, "Departs at $1"],
+    [/^Dal binario (\S+) al binario (\S+)$/, "From platform $1 to platform $2"],
+    [/^Partenze successive per (.+)$/, "Later departures to $1"],
+    [/^Binario (\S+)$/, "Platform $1"]
   );
 })();
