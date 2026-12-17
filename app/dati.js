@@ -138,6 +138,30 @@
     ],
     binari_certi: false,
 
+    // Binari di partenza e di arrivo mostrati nel riepilogo del viaggio.
+    // ATTENZIONE: i dati ufficiali (GTFS) NON contengono i binari. Questi sono valori
+    // INDICATIVI, DA VERIFICARE sui monitor delle stazioni: dipendono dalla direzione del treno.
+    // Ogni regola guarda la fermata prima (da) o dopo (verso) il treno; "tocca" = prima o dopo.
+    // Vale la prima regola che corrisponde; l'ultima senza condizioni è quella di riserva.
+    binari: {
+      bevilacqua: [
+        { verso: ['Montagnana'], binario: '1' },          // verso Monselice
+        { da: ["Boschi Sant'Anna"], binario: '1' },
+        { binario: '2' },                                  // verso Legnago e Mantova
+      ],
+      monselice: [
+        { tocca: ['Este'], binario: '6' },                 // linea per Este e Mantova
+        { verso: ['Rovigo', "Sant'Elena-Este"], binario: '1' }, // verso Rovigo, Ferrara, Bologna
+        { da: ['Padova', 'Terme Euganee-Abano-Montegrotto', 'Battaglia Terme'], binario: '1' },
+        { binario: '2' },                                  // verso Padova
+      ],
+      ferrara: [
+        { verso: ['San Pietro in Casale', 'Bologna Centrale'], binario: '3' }, // verso Bologna
+        { da: ['Rovigo', 'Padova', 'Pontelagoscuro'], binario: '3' },
+        { binario: '2' },                                  // verso Rovigo e Padova
+      ],
+    },
+
     // Le stazioni della tratta: foto, posizione sulla mappa, tabellone arrivi e partenze.
     // Posizione: coordinate della stazione nei dati ufficiali Trenitalia (GTFS), controllate
     // sulla mappa (per Monselice coincidono con le coordinate GPS della foto su Wikimedia).

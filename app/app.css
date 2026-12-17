@@ -1553,3 +1553,76 @@ html[data-tema="scuro"] .mappa-tessere { background: #262626; }
 }
 html[data-tema="scuro"] .nome-sp { color: #fff; text-shadow: 0 0 3px #000, 0 0 6px #000; }
 .crediti-mappa { position: absolute; left: 10px; bottom: 8px; font-size: 10px; color: #555; background: rgba(255, 255, 255, 0.7); padding: 1px 5px; border-radius: 4px; z-index: 2; }
+
+/* ---------- Giro 3: binari, viaggio come nel caso studio, azioni, avvisi ---------- */
+/* Riquadro del binario, come sui monitor di stazione (tratteggiato = indicativo) */
+.bin, .punto-tc span.bin, .orari3 span.bin {
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center; flex: none;
+  min-width: 46px; padding: 3px 8px 4px; border-radius: 10px; border: 2px solid var(--testo); color: var(--testo);
+  font-size: 11px; line-height: 1; margin: 0;
+}
+.bin.indicativo, .punto-tc span.bin.indicativo, .orari3 span.bin.indicativo { border-style: dashed; }
+.bin small { font-size: 10px; font-weight: 500; color: var(--testo-2); text-transform: uppercase; letter-spacing: 0.04em; }
+.bin b, .orari3 .bin b { display: block; font-size: 20px; line-height: 22px; font-weight: 700; margin: 1px 0 0; letter-spacing: 0; }
+.punto-tc { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; align-items: center; }
+.punto-tc > b, .punto-tc > span:not(.bin) { grid-column: 1; }
+.punto-tc > .bin { grid-column: 2; grid-row: 1 / span 2; }
+.orari3 > div { display: flex; flex-direction: column; align-items: flex-start; gap: 0; }
+.orari3 > div.dx { align-items: flex-end; }
+.orari3 > div .bin { margin-top: 6px; }
+.orari3 > div.tratto { flex-direction: row; }
+.riga-bin { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.riga-bin .grande-tc { flex: 1; }
+.cambio-tc .riga-bin { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--linea); }
+.testo-bin { display: flex; flex-direction: column; gap: 2px; }
+.testo-bin b { font-size: 17px; }
+.testo-bin small { font-size: 14px; color: var(--testo-2); }
+.arrivo-tc p.muto svg { color: var(--verde); }
+.partenza-tc:not(.arrivo-tc) p.muto svg { color: var(--blu); }
+.serve-big { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; text-decoration: none; color: inherit; margin-top: 4px; }
+.serve-big .ic-g { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: var(--blu-tenue); color: var(--blu); }
+.serve-big .ic-g svg { width: 24px; height: 24px; }
+.serve-big .t-g b { display: block; font-size: 17px; }
+.serve-big .t-g span { font-size: 14px; color: var(--testo-2); }
+.serve-big .freccia svg { width: 18px; height: 18px; color: var(--testo-3); }
+/* Elenco delle azioni del viaggio */
+.lista-az { padding: 4px 0; }
+.voce-az {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; width: 100%; padding: 12px 16px;
+  background: none; border: 0; font: inherit; color: var(--testo); text-align: left; cursor: pointer;
+}
+.voce-az + .voce-az { border-top: 1px solid var(--linea); }
+.voce-az .ic-az { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--blu-tenue); color: var(--blu); }
+.voce-az .ic-az svg { width: 19px; height: 19px; }
+.voce-az .t-az b { display: block; font-size: 16px; font-weight: 600; }
+.voce-az .t-az small { font-size: 13px; color: var(--testo-2); }
+.voce-az > svg { width: 18px; height: 18px; color: var(--testo-3); }
+/* Anteprima del banner della notifica, come su iPhone */
+.anteprima-banner {
+  display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 22px;
+  background: color-mix(in srgb, var(--segmenti) 80%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12); animation: scendi-b 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both 0.15s;
+}
+@keyframes scendi-b { from { opacity: 0; transform: translateY(-14px) scale(0.97); } to { opacity: 1; transform: none; } }
+.anteprima-banner .icona-app { width: 38px; height: 38px; border-radius: 9px; flex: none; display: grid; place-items: center; background: var(--blu); color: #fff; }
+.anteprima-banner .icona-app svg { width: 22px; height: 22px; }
+.testo-banner { display: flex; flex-direction: column; min-width: 0; font-size: 14px; line-height: 18px; }
+.testo-banner .riga1 { display: flex; justify-content: space-between; gap: 8px; }
+.testo-banner .riga1 b { font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--testo-2); }
+.testo-banner .riga1 small { font-size: 12px; color: var(--testo-2); }
+.testo-banner > b { font-size: 15px; }
+.elenco-avvisi { list-style: none; padding: 0; margin: 8px 0 14px; display: grid; gap: 8px; }
+.elenco-avvisi li { display: flex; align-items: center; gap: 10px; font-size: 15px; }
+.elenco-avvisi svg { width: 20px; height: 20px; color: var(--blu); flex: none; }
+.passi-ios ol { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 6px; font-size: 15px; }
+.passi-ios p { margin: 0; }
+/* Mappe: indicazioni e posizione del telefono */
+.indicazioni { margin-top: 12px; }
+.io-mappa {
+  position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: #1A82FF; border: 3px solid #fff;
+  box-shadow: 0 0 0 8px rgba(26, 130, 255, 0.2), 0 1px 4px rgba(0, 0, 0, 0.3); z-index: 2;
+}
+.dist-st { display: block; font-size: 13px; color: var(--testo-3); }
+.riga-tab .bin { min-width: 40px; padding: 2px 6px 3px; }
+.riga-tab .bin b { font-size: 17px; line-height: 19px; }
+.riga-tab .bin small { font-size: 9px; }
