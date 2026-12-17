@@ -145,5 +145,24 @@
     return righe.sort((x, y) => x.ora - y.ora || x.numero.localeCompare(y.numero));
   }
 
-  window.TRATTA = { cerca, giornata: tutteLeSoluzioni, tabellone, inOrario, treniDelGiorno, CATEGORIE, REGIONALI, fonte: O.fonte, dal: O.dal, al: O.al, coord: O.coord };
+  // Ricerca per numero: i treni del giorno il cui numero inizia con le cifre scritte.
+  // Per ognuno, il tratto tra le stazioni della tratta (o da/fino alla sola stazione toccata).
+  function treniPerNumero(cifre, data, stazioni) {
+    const ids = stazioni.map(nomeId);
+    const visti = new Set();
+    const out = [];
+    treniDelGiorno(data).forEach((c) => {
+      if (!c.n.startsWith(cifre) || visti.has(c.n)) return;
+      const pos = c.f.map((f, k) => (ids.includes(f[0]) ? k : -1)).filter((k) => k >= 0);
+      if (!pos.length) return;
+      let i = pos[0];
+      let j = pos[pos.length - 1];
+      if (i === j) { if (i < c.f.length - 1) j = c.f.length - 1; else i = 0; }
+      visti.add(c.n);
+      out.push(soluzione([tratto(c, i, j)]));
+    });
+    return out.sort((x, y) => x.tratti[0].numero.length - y.tratti[0].numero.length || x.partenza - y.partenza);
+  }
+
+  window.TRATTA = { cerca, giornata: tutteLeSoluzioni, treniPerNumero, tabellone, inOrario, treniDelGiorno, CATEGORIE, REGIONALI, fonte: O.fonte, dal: O.dal, al: O.al, coord: O.coord };
 })();

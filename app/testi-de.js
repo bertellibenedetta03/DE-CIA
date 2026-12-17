@@ -1090,3 +1090,26 @@ window.TESTI = {
     [/^(.+): serve un biglietto con prenotazione del posto\. Il biglietto regionale non è valido\.$/, '$1: Es ist ein Ticket mit Sitzplatzreservierung erforderlich. Das Regionalticket gilt nicht.']
   );
 })();
+
+// ---------- Cerca stazione o treno, stazioni vicine (17/12/2026, giro 2) ----------
+(function () {
+  Object.assign(window.TESTI, {
+    "Stazione o numero del treno": "Bahnhof oder Zugnummer",
+    "Cerca": "Suchen",
+    "Treno": "Zug",
+    "Cancella": "Löschen",
+    "Stazioni più vicine": "Nächste Bahnhöfe",
+    "Usa la posizione del telefono": "Standort des Telefons verwenden",
+    "Stazioni della tratta": "Bahnhöfe der Strecke",
+    "Nessun treno di oggi con questo numero sulla tratta Bevilacqua – Monselice – Ferrara.": "Heute kein Zug mit dieser Nummer auf der Strecke Bevilacqua – Monselice – Ferrara.",
+    "Codice biglietto": "Ticketcode",
+    "Nessuna stazione trovata. Per ora sono disponibili Bevilacqua, Monselice e Ferrara.": "Kein Bahnhof gefunden. Derzeit sind Bevilacqua, Monselice und Ferrara verfügbar.",
+    "Posizione non disponibile": "Standort nicht verfügbar",
+    "Il telefono non permette di leggere la posizione.": "Das Telefon erlaubt keinen Zugriff auf den Standort.",
+    "Per vedere le stazioni più vicine occorre consentire la posizione nelle impostazioni del telefono.": "Um die nächsten Bahnhöfe zu sehen, den Standortzugriff in den Telefoneinstellungen erlauben.",
+    "Viaggio di prova non disponibile oggi": "Testreise heute nicht verfügbar",
+    "Il treno 16955 non circola la domenica.": "Der Zug 16955 verkehrt sonntags nicht.",
+    "Cercare la stazione di partenza oppure scrivere il numero del treno. Poi scegliere arrivo, data e ora, toccare \"Trova treni\" e aggiungere il viaggio con \"Aggiungi viaggio\".": "Abfahrtsbahnhof suchen oder die Zugnummer eingeben. Dann Ziel, Datum und Uhrzeit wählen, „Züge finden“ tippen und die Reise mit „Reise hinzufügen“ speichern."
+  });
+  window.MODELLI.push([/^([\d.,]+ k?m) · (.+)$/, (d, r) => `${d} · ${window.TESTI[r] || r}`]);
+})();

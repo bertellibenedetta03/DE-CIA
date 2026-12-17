@@ -219,3 +219,11 @@ Per ora solo la tratta **Bevilacqua – Monselice – Ferrara**.
 - Mappa: OpenStreetMap (gratuita, senza chiave).
 - Foto: Wikimedia Commons, con autore e licenza scritti sotto la foto. Se una foto non si carica compare un riquadro blu con l'icona del treno.
 - Limiti: niente ritardi in tempo reale nel tabellone (tranne il ritardo simulato del 16955 dalla Regia) e niente binari. A Ferrara mancano i regionali di Trenitalia Tper e TPER, che non sono nei dati aperti Trenitalia.
+
+### H2. Secondo giro (17 dicembre 2026)
+
+1. **Cerca**: in Home un solo campo "Stazione o numero del treno" con la lente. Scrivendo lettere compaiono le stazioni; scrivendo cifre l'icona diventa un treno e compaiono i treni di oggi con quel numero (16955 e 3963 aprono il viaggio di prova). Funziona ancora anche il codice del biglietto. Scelta la stazione, compaiono "Da / A / Quando".
+2. **Stazioni più vicine**: con "Usa la posizione del telefono" le stazioni sono ordinate per distanza (la posizione resta solo sul telefono).
+3. **Orari**: tra partenza e arrivo c'è una freccia con sopra la durata, al posto del tratteggio (risultati e pagina del viaggio).
+4. **Sigla del treno**: "REG 16955", "RV 3963" con un segno a due strisce verde e rossa. È un disegno ispirato, non il logo ufficiale Trenitalia (marchio registrato).
+5. **Mappa**: stile simile a Mappe di iPhone, con lo spillo blu e il nome della stazione; toccandola si apre Mappe. Riquadri gratuiti CARTO (dati OpenStreetMap). Le vere Mappe Apple dentro una pagina web (MapKit JS) richiedono un account Apple Developer a pagamento (99 € l'anno).

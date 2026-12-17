@@ -1090,3 +1090,26 @@ window.TESTI = {
     [/^(.+): serve un biglietto con prenotazione del posto\. Il biglietto regionale non è valido\.$/, '$1 : un billet avec réservation de place est nécessaire. Le billet régional n’est pas valable.']
   );
 })();
+
+// ---------- Cerca stazione o treno, stazioni vicine (17/12/2026, giro 2) ----------
+(function () {
+  Object.assign(window.TESTI, {
+    "Stazione o numero del treno": "Gare ou numéro de train",
+    "Cerca": "Rechercher",
+    "Treno": "Train",
+    "Cancella": "Effacer",
+    "Stazioni più vicine": "Gares les plus proches",
+    "Usa la posizione del telefono": "Utiliser la position du téléphone",
+    "Stazioni della tratta": "Gares du trajet",
+    "Nessun treno di oggi con questo numero sulla tratta Bevilacqua – Monselice – Ferrara.": "Aucun train aujourd’hui avec ce numéro sur le trajet Bevilacqua – Monselice – Ferrara.",
+    "Codice biglietto": "Code du billet",
+    "Nessuna stazione trovata. Per ora sono disponibili Bevilacqua, Monselice e Ferrara.": "Aucune gare trouvée. Pour l’instant, Bevilacqua, Monselice et Ferrara sont disponibles.",
+    "Posizione non disponibile": "Position non disponible",
+    "Il telefono non permette di leggere la posizione.": "Le téléphone ne permet pas de lire la position.",
+    "Per vedere le stazioni più vicine occorre consentire la posizione nelle impostazioni del telefono.": "Pour voir les gares les plus proches, autoriser la position dans les réglages du téléphone.",
+    "Viaggio di prova non disponibile oggi": "Voyage d’essai non disponible aujourd’hui",
+    "Il treno 16955 non circola la domenica.": "Le train 16955 ne circule pas le dimanche.",
+    "Cercare la stazione di partenza oppure scrivere il numero del treno. Poi scegliere arrivo, data e ora, toccare \"Trova treni\" e aggiungere il viaggio con \"Aggiungi viaggio\".": "Rechercher la gare de départ ou saisir le numéro du train. Choisir ensuite l’arrivée, la date et l’heure, toucher « Trouver des trains » et ajouter le voyage avec « Ajouter le voyage »."
+  });
+  window.MODELLI.push([/^([\d.,]+ k?m) · (.+)$/, (d, r) => `${d} · ${window.TESTI[r] || r}`]);
+})();
