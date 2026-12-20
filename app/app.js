@@ -852,34 +852,74 @@
       </div>`;
   }
 
-  function cardViaggio(v) {
-    if (v.soluzione) {
-      const s = v.soluzione;
-      const p = s.tratti[0];
-      const u = s.tratti[s.tratti.length - 1];
-      return `<button class="card-viaggio" data-apri="${esc(v.id)}">
-        <span class="lato">${ico('biglietto')}</span>
-        <span class="info">
-          <span class="tipo">${esc(giornoTitolo(v.data))} · <span translate="no">${s.tratti.map((t) => esc(t.numero)).join(' + ')}</span></span>
-          <span class="rotta"><span translate="no">${esc(p.da)}</span> → <span translate="no">${esc(u.a)}</span></span>
-          <span class="dett">${daMinuti(s.partenza)} → ${daMinuti(s.arrivo)} · ${s.cambi.length ? `cambio a ${esc(s.cambi[0].stazione)}` : 'diretto'}</span>
+  // Scheda di un viaggio salvato: intestazione colorata con lo stato (sempre aggiornato),
+  // treni, partenza con ritardo, durata, arrivo con ritardo (come nel caso studio)
+  function solDelViaggio(v) {
+    if (v.soluzione) return { s: v.soluzione, data: v.data };
+    // il viaggio di prova di oggi (16955 + 3963)
+    const tratti = D.viaggio.treni.map((t) => ({ categoria: t.numero.length > 4 ? 'REG' : 'RV', numero: t.numero, da: t.da, a: t.a, partenza: minuti(t.partenza), arrivo: minuti(t.arrivo) }));
+    const p = tratti[0].partenza; const a = tratti[tratti.length - 1].arrivo;
+    return { s: { tratti, cambi: [{ stazione: D.viaggio.cambio }], partenza: p, arrivo: a, durata: a - p }, data: isoOggi() };
+  }
+  function statoViaggio(data, partenza, arrivo) {
+    const oggi = isoOggi();
+    if (data < oggi) return ['arrivato', 'Arrivato'];
+    if (data > oggi) return ['attesa', 'In programma'];
+    const ora = oraRoma();
+    if (ora < partenza - 60) return ['attesa', 'In programma'];
+    if (ora < partenza) return ['partenza', partenza - ora <= 1 ? 'In partenza' : `Parte tra ${partenza - ora} min`];
+    if (ora < arrivo) return ['viaggio', 'In viaggio'];
+    return ['arrivato', 'Arrivato'];
+  }
+  const viaggioFinito = (v) => { const { s, data } = solDelViaggio(v); return statoViaggio(data, s.partenza, s.arrivo)[0] === 'arrivato'; };
+  function cardViaggio(v, i) {
+    const { s, data } = solDelViaggio(v);
+    const p = s.tratti[0];
+    const u = s.tratti[s.tratti.length - 1];
+    const [cl, testo] = statoViaggio(data, s.partenza, s.arrivo);
+    return `<button class="card-viaggio2" data-apri="${esc(v.id)}">
+        <span class="testa-v2 sv-${cl}" data-sv data-data="${esc(data)}" data-p="${s.partenza}" data-a="${s.arrivo}">
+          <span class="num-v2">${(i || 0) + 1}</span>
+          <span class="giorno-v2">${esc(giornoTitolo(data))}</span>
+          <b class="stato-v2">${esc(testo)}</b>
         </span>
-        <span class="freccia">${ico('avanti')}</span>
-      </button>`;
-    }
-    const [t1, t2] = D.viaggio.treni;
-    return `<button class="card-viaggio" data-apri="${esc(v.id)}">
-        <span class="lato">${ico('biglietto')}</span>
-        <span class="info">
-          <span class="tipo">${esc(dataBreve())} · <span translate="no">${esc(t1.numero)} + ${esc(t2.numero)}</span></span>
-          <span class="rotta">${esc(t1.da)} → ${esc(t2.a)}</span>
-          <span class="dett">${ora(t1.partenza)} → ${ora(t2.arrivo)} · cambio a ${esc(D.viaggio.cambio)}</span>
-          <span style="display:block;margin-top:6px">${pillolaMargine()}</span>
+        <span class="corpo-v2">
+          <span class="sigle-v2">${s.tratti.map(sigla).join('')}</span>
+          ${s.cambi.length ? `<small class="via-v2">via <span translate="no">${esc(s.cambi.map((c) => c.stazione).join(', '))}</span></small>` : '<small class="via-v2">Diretto</small>'}
+          <span class="riga-v2"><b>${daMinuti(s.partenza)}</b><span class="rit-v2" data-rit-p="${esc(p.numero)}" data-st="${esc(p.da)}" data-d="${esc(data)}"></span><span class="st-v2" translate="no">${esc(p.da)}</span></span>
+          <span class="dur-v2">${ico('giu')}${durataTesto(s.durata)}</span>
+          <span class="riga-v2"><b>${daMinuti(s.arrivo)}</b><span class="rit-v2" data-rit-a="${esc(u.numero)}" data-st="${esc(u.a)}" data-d="${esc(data)}"></span><span class="st-v2" translate="no">${esc(u.a)}</span></span>
         </span>
-        <span class="freccia">${ico('avanti')}</span>
       </button>`;
   }
+  // Ritardi veri (dallo storico raccolto dall'app) per i viaggi già fatti
+  function riempiRitardiViaggi(radice) {
+    radice.querySelectorAll('[data-rit-p], [data-rit-a]').forEach((el) => {
+      const arrivo = el.hasAttribute('data-rit-a');
+      const numero = arrivo ? el.dataset.ritA : el.dataset.ritP;
+      const ymd = el.dataset.d.replace(/-/g, '');
+      if (ymd > ymdDi(new Date())) return;
+      statTreno(numero).then((dati) => {
+        const c = dati.corse.find((x) => x.d === ymd);
+        const v = c && valoreGiorno(c, el.dataset.st, arrivo ? 'arrivo' : 'partenza');
+        if (!v) return;
+        if (!v.soppresso && v.rit <= 0 && arrivo) { el.textContent = 'In orario'; el.className = 'rit-v2 verde'; return; }
+        el.textContent = testoRit(v);
+        el.className = `rit-v2 ${classeRit(v)}`;
+      }).catch(() => {});
+    });
+  }
+  // La scritta dello stato si aggiorna da sola ogni 20 secondi
+  setInterval(() => {
+    document.querySelectorAll('[data-sv]').forEach((el) => {
+      const [cl, testo] = statoViaggio(el.dataset.data, +el.dataset.p, +el.dataset.a);
+      el.className = `testa-v2 sv-${cl}`;
+      const b = el.querySelector('.stato-v2');
+      if (b.textContent !== testo) b.textContent = testo;
+    });
+  }, 20000);
   function collegaCard() {
+    riempiRitardiViaggi(schermo);
     schermo.querySelectorAll('[data-apri]').forEach((b) => b.addEventListener('click', () => {
       scrivi('coinc_viaggio_aperto', b.dataset.apri);
       vai('viaggio');
@@ -945,7 +985,7 @@
     if (appenaSalvato) {
       appenaSalvato = false;
       const sez = $('sezione-salvati');
-      if (sez) setTimeout(() => { sez.scrollIntoView({ behavior: 'smooth', block: 'start' }); const c = schermo.querySelector('.card-viaggio'); if (c) c.classList.add('evidenzia'); }, 650);
+      if (sez) setTimeout(() => { sez.scrollIntoView({ behavior: 'smooth', block: 'start' }); const c = schermo.querySelector('.card-viaggio2'); if (c) c.classList.add('evidenzia'); }, 650);
     }
     collegaCard();
   }
@@ -1299,10 +1339,11 @@
         <div class="coppia-p">
           ${campo('p-da', 'partenza', false, 'Da', r.da)}
           <div class="tasti-p">
-            ${r.via ? '' : `<button type="button" class="via-p" id="p-via">${ico('piu')}Via</button>`}
+            ${r.via || viaInModifica ? '' : `<button type="button" class="via-p" id="p-via">${ico('piu')}Via</button>`}
             <button type="button" class="tondo-p" id="p-scambia" aria-label="Inverti partenza e arrivo">${ico('scambia')}</button>
           </div>
-          ${r.via ? `<div class="campo-via"><span class="ic-p">${ico('percorso')}</span><button type="button" class="testo-p" id="p-via"><small>Via</small><b translate="no">${esc(r.via)}</b></button><button type="button" class="togli-via" id="p-togli-via" aria-label="Togli la stazione intermedia">${ico('x')}</button></div>` : ''}
+          ${viaInModifica ? `<div class="campo-via scrivi-via"><span class="ic-p">${ico('percorso')}</span><label class="testo-p"><small>Via</small><input type="search" id="via-input" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Seleziona la stazione intermedia" aria-label="Stazione intermedia" value="${esc(r.via || '')}"></label><button type="button" class="togli-via" id="via-chiudi" aria-label="Chiudi">${ico('x')}</button></div>
+          <div class="sugg-via" id="via-sugg"></div>` : r.via ? `<div class="campo-via"><span class="ic-p">${ico('percorso')}</span><button type="button" class="testo-p" id="p-via"><small>Via</small><b translate="no">${esc(r.via)}</b></button><button type="button" class="togli-via" id="p-togli-via" aria-label="Togli la stazione intermedia">${ico('x')}</button></div>` : ''}
           ${campo('p-a', 'arrivo', true, 'A', r.a)}
         </div>
         ${campo('p-quando', 'orologio', false, 'Quando', quandoTesto(r), true)}
@@ -1311,13 +1352,34 @@
       </div>`;
   }
 
+  let viaInModifica = false;
   function collegaPianifica() {
     const r = leggiRicercaTreni();
     const salva = (x) => { salvaRicercaTreni(x); ultimaFirma = ''; disegna(true); };
     $('p-scambia').addEventListener('click', () => { vibra(6); salva({ ...r, da: r.a, a: r.da }); });
     $('p-da').addEventListener('click', () => scegliStazione('da'));
     $('p-a').addEventListener('click', () => scegliStazione('a'));
-    $('p-via').addEventListener('click', () => scegliStazione('via'));
+    // "Via": toccandolo si apre un campo dove scrivere a mano la stazione intermedia
+    if ($('p-via')) $('p-via').addEventListener('click', () => { viaInModifica = true; ultimaFirma = ''; disegna(true); });
+    const inp = $('via-input');
+    if (inp) {
+      const proposte = () => {
+        const q = senzaAccenti(inp.value.trim());
+        const tutte = (window.ORARI && window.ORARI.nomi) || Object.values(STAZ()).map((x) => x.nome);
+        const tratta = Object.values(STAZ()).map((x) => x.nome);
+        const l = [...new Set([...tratta, ...[...tutte].sort((a, b) => a.localeCompare(b, 'it'))])]
+          .filter((n) => n !== r.da && n !== r.a && (!q || senzaAccenti(n).includes(q))).slice(0, 8);
+        $('via-sugg').innerHTML = l.length
+          ? l.map((n) => `<button type="button" class="voce-via" data-via="${esc(n)}">${ico('percorso')}<span translate="no">${esc(n)}</span></button>`).join('')
+          : '<p class="muto" style="margin:8px 4px">Nessuna stazione trovata.</p>';
+        $('via-sugg').querySelectorAll('[data-via]').forEach((b) => b.addEventListener('click', () => { viaInModifica = false; vibra(6); salva({ ...leggiRicercaTreni(), via: b.dataset.via }); }));
+      };
+      inp.addEventListener('input', proposte);
+      inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); const b = $('via-sugg').querySelector('[data-via]'); if (b) b.click(); } });
+      $('via-chiudi').addEventListener('click', () => { viaInModifica = false; ultimaFirma = ''; disegna(true); });
+      proposte();
+      setTimeout(() => inp.focus(), 50);
+    }
     if ($('p-togli-via')) $('p-togli-via').addEventListener('click', () => salva({ ...r, via: '' }));
     $('p-quando').addEventListener('click', () => scegliQuando());
     collegaFiltri(schermo);
@@ -1526,6 +1588,201 @@
     return leggiJson('coinc_soluzione', null);
   }
 
+  // ---------- Statistiche di puntualità (ultimi 30 giorni) ----------
+  // Lo storico lo costruisce l'app: ogni 10 minuti il sito legge su ViaggiaTreno i ritardi
+  // reali dei treni di oggi già arrivati e li salva (api/_ritardi.js). All'inizio i giorni
+  // sono pochi: finché per un treno non c'è nessun giorno, la pagina mostra un ESEMPIO, segnato.
+  const CLASSI_RIT = [
+    ['anticipo', 'In anticipo', (r) => r < 0],
+    ['orario', 'In orario', (r) => r >= 0 && r <= 4],
+    ['r5', '5-9 min', (r) => r >= 5 && r <= 9],
+    ['r10', '10-14 min', (r) => r >= 10 && r <= 14],
+    ['r15', '15-29 min', (r) => r >= 15 && r <= 29],
+    ['r30', '30+ min', (r) => r >= 30],
+  ];
+  const cacheStat = {};
+  function statTreno(numero) {
+    const c = cacheStat[numero];
+    if (c && Date.now() - c.il < 5 * 60000) return c.p;
+    const p = fetch(`${API}?azione=statistiche&treno=${encodeURIComponent(numero)}`)
+      .then((r) => r.json()).then((j) => { if (!j.ok) throw new Error(j.errore || 'Errore'); return j; });
+    cacheStat[numero] = { il: Date.now(), p };
+    p.catch(() => { delete cacheStat[numero]; });
+    return p;
+  }
+  const ymdData = (ymd) => new Date(+ymd.slice(0, 4), +ymd.slice(4, 6) - 1, +ymd.slice(6, 8));
+  const ymdDi = (d) => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+  const stessaStazione = (a, b) => senzaAccenti(a) === senzaAccenti(b);
+
+  // Il valore di un giorno in una stazione: partenza per la stazione di salita, arrivo per quella di discesa
+  function valoreGiorno(corsa, stazione, lato) {
+    const f = corsa.f.find((x) => stessaStazione(x[0], stazione));
+    if (corsa.s || (f && f[3])) return { soppresso: true };
+    if (!f) return null;
+    const [, ra, rp] = f;
+    const v = lato === 'arrivo' ? (ra != null ? ra : rp) : (rp != null ? rp : ra);
+    return v == null ? null : { rit: v };
+  }
+  function serieStazione(dati, stazione, lato) {
+    return dati.corse.map((c) => ({ d: c.d, v: valoreGiorno(c, stazione, lato) })).filter((x) => x.v);
+  }
+  function distribuzione(serie) {
+    const tot = serie.length;
+    const conta = CLASSI_RIT.map(([k, n, f]) => [k, n, serie.filter((x) => !x.v.soppresso && f(x.v.rit)).length]);
+    conta.push(['soppresso', 'Soppresso', serie.filter((x) => x.v.soppresso).length]);
+    return conta.map(([k, n, c]) => ({ k, n, c, p: tot ? Math.round((c / tot) * 100) : 0 }));
+  }
+  const puntualita = (serie) => {
+    const tot = serie.length;
+    if (!tot) return null;
+    const ok = serie.filter((x) => !x.v.soppresso && x.v.rit <= 4).length;
+    const sop = serie.filter((x) => x.v.soppresso).length;
+    return { orario: Math.round((ok / tot) * 100), soppressi: Math.round((sop / tot) * 100), giorni: tot };
+  };
+  const classeRit = (v) => (v.soppresso ? 'rosso' : v.rit < 0 ? 'grigio' : v.rit <= 4 ? 'verde' : v.rit <= 14 ? 'arancio' : 'rosso');
+  const testoRit = (v) => (v.soppresso ? 'Soppresso' : v.rit > 0 ? `+${v.rit}` : String(v.rit));
+
+  // Dati di ESEMPIO (sempre gli stessi per lo stesso treno), solo per far vedere la grafica
+  function datiEsempio(t) {
+    let seme = (+t.numero || 7) % 233280;
+    const caso = () => { seme = (seme * 9301 + 49297) % 233280; return seme / 233280; };
+    const oggi = new Date();
+    const corse = [];
+    for (let i = 1; i <= 30; i += 1) {
+      const g = new Date(oggi.getFullYear(), oggi.getMonth(), oggi.getDate() - i);
+      if (g.getDay() === 0 && t.regionale) continue;
+      const base = Math.round(caso() * 12 - 3);
+      const sop = caso() < 0.03 ? 1 : 0;
+      corse.push({ d: ymdDi(g), s: sop, f: t.fermate.map((x, k) => [x.nome, Math.max(-3, base + Math.round(caso() * 3) + Math.floor(k / 3)), Math.max(-3, base + Math.round(caso() * 3) + Math.floor(k / 3)), 0]) });
+    }
+    return { esempio: true, corse };
+  }
+
+  function pillaStatHtml(t, i) {
+    return `<button class="pilla-stat" data-stat="${i}" data-treno="${esc(t.numero)}" aria-label="Statistiche di puntualità">
+        <span class="voce-ps">${ico('orologio')}<b data-ps="orario">…</b><small>In orario</small></span>
+        <span class="voce-ps">${ico('x')}<b data-ps="soppressi">…</b><small>Soppressi</small></span>
+        ${ico('avanti')}
+      </button>`;
+  }
+  // Riempie le pillole con i dati veri (stazione di salita del tratto)
+  function riempiPille(radice, tratti) {
+    radice.querySelectorAll('[data-stat]').forEach((b) => {
+      const t = tratti[+b.dataset.stat];
+      b.addEventListener('click', () => apriStatistiche(t));
+      statTreno(t.numero).then((dati) => {
+        const p = puntualita(serieStazione(dati, t.da, 'partenza'));
+        const o = b.querySelector('[data-ps="orario"]');
+        const s = b.querySelector('[data-ps="soppressi"]');
+        if (!p) { o.textContent = '—'; s.textContent = '—'; b.classList.add('in-raccolta'); return; }
+        o.textContent = `${p.orario}%`;
+        o.className = p.orario >= 80 ? 'verde' : p.orario >= 60 ? 'arancio' : 'rosso';
+        s.textContent = `${p.soppressi}%`;
+        s.className = p.soppressi ? 'rosso' : 'verde';
+      }).catch(() => { b.querySelectorAll('b').forEach((x) => { x.textContent = '—'; }); });
+    });
+  }
+
+  function graficoStorico(serie) {
+    // ultimi 30 giorni, da sinistra (più vecchio) a destra (ieri/oggi)
+    const oggi = new Date();
+    const giorni = [];
+    for (let i = 29; i >= 0; i -= 1) giorni.push(ymdDi(new Date(oggi.getFullYear(), oggi.getMonth(), oggi.getDate() - i)));
+    const per = Object.fromEntries(serie.map((x) => [x.d, x.v]));
+    const L = 320; const H = 120; const zero = 80; const passo = L / 30; const scala = 2.4;
+    let barre = '';
+    const punti = [];
+    giorni.forEach((d, i) => {
+      const v = per[d];
+      const x = i * passo + passo * 0.2;
+      if (v && v.soppresso) barre += `<rect x="${x.toFixed(1)}" y="${zero - 30}" width="${(passo * 0.6).toFixed(1)}" height="4" rx="2" class="g-sop"/>`;
+      else if (v) {
+        const h = Math.max(2, Math.min(Math.abs(v.rit), 30) * scala);
+        barre += `<rect x="${x.toFixed(1)}" y="${(v.rit >= 0 ? zero - h : zero).toFixed(1)}" width="${(passo * 0.6).toFixed(1)}" height="${h.toFixed(1)}" rx="2" class="g-${classeRit(v)}"/>`;
+      }
+      // media degli ultimi 14 giorni con dati
+      const fin = giorni.slice(Math.max(0, i - 13), i + 1).map((g) => per[g]).filter((y) => y && !y.soppresso);
+      if (fin.length && v) punti.push([i * passo + passo / 2, zero - (fin.reduce((a, y) => a + Math.min(y.rit, 30), 0) / fin.length) * scala]);
+    });
+    const linea = punti.length > 1 ? `<polyline points="${punti.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ')}" class="g-media"/>` : '';
+    const etichette = [0, 7, 14, 21, 29].map((i) => { const g = ymdData(giorni[i]); return `<text x="${i === 29 ? L : i === 0 ? 0 : (i * passo + passo / 2).toFixed(1)}" y="${H - 4}" text-anchor="${i === 29 ? 'end' : i === 0 ? 'start' : 'middle'}">${g.getDate()}/${g.getMonth() + 1}</text>`; }).join('');
+    return `<svg class="grafico-rit" viewBox="0 0 ${L} ${H}" role="img" aria-label="Storico ritardi degli ultimi 30 giorni">
+        <line x1="0" x2="${L}" y1="${zero}" y2="${zero}" class="g-zero"/>${barre}${linea}${etichette}</svg>`;
+  }
+
+  function apriStatistiche(t) {
+    let lato = 'partenza';
+    const { f, chiudi } = apriFoglio(`
+        <div class="stat-testa"><h2><span>Statistiche</span> <span translate="no">${esc(t.categoria)} ${esc(t.numero)}</span></h2><p class="muto"><span translate="no">${esc(t.da)}</span> → <span translate="no">${esc(t.a)}</span></p></div>
+        <p class="etichetta-sezione" style="margin-top:14px">Mostra le statistiche per</p>
+        <div class="segmenti" role="group" aria-label="Stazione">
+          <button type="button" data-lato="partenza" aria-pressed="true"><span translate="no">${esc(t.da)}</span></button>
+          <button type="button" data-lato="arrivo" aria-pressed="false"><span translate="no">${esc(t.a)}</span></button>
+        </div>
+        <div id="stat-corpo"><p class="muto" style="text-align:center;margin:28px 0">Caricamento…</p></div>
+        <button class="btn btn-terziario" data-chiudi>Chiudi</button>`);
+    f.querySelector('.card').classList.add('foglio-stat');
+    f.querySelector('[data-chiudi]').addEventListener('click', () => chiudi(false));
+    let dati = null;
+    let pagina = 1;
+    const disegnaStat = () => {
+      const box = f.querySelector('#stat-corpo');
+      if (!box) return;
+      const usa = dati.corse.length ? dati : datiEsempio(t);
+      const stazione = lato === 'partenza' ? t.da : t.a;
+      const serie = serieStazione(usa, stazione, lato);
+      const dist = distribuzione(serie);
+      const avviso = usa.esempio
+        ? `<div class="esempio-stat">${ico('info')}<span><b>Dati di esempio</b><span>Lo storico vero di questo treno si sta raccogliendo: ogni giorno l'app salva i ritardi reali e questi numeri vengono sostituiti.</span></span></div>`
+        : `<p class="nota-stat">${ico('info')}<span><span>Ritardi reali raccolti dall'app da ViaggiaTreno.</span> <span>Giorni raccolti:</span> <b>${serie.length} / 30</b></span></p>`;
+      const oggiY = ymdDi(new Date());
+      const ieriY = ymdDi(new Date(Date.now() - 86400000));
+      const nomeGiorno = (d) => (d === oggiY ? 'Oggi' : d === ieriY ? 'Ieri' : (() => { const s = ymdData(d).toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'short' }); return s.charAt(0).toUpperCase() + s.slice(1); })());
+      const mostrati = serie.slice(0, pagina * 8);
+      // ritardo medio per fermata (tutte le fermate del treno con almeno un rilevamento)
+      const medie = t.fermate.map((x) => {
+        const giorni = usa.corse.map((c) => c.f.find((y) => stessaStazione(y[0], x.nome))).filter((y) => y && !y[3]);
+        const media = (k) => { const v = giorni.map((y) => y[k]).filter((z) => z != null); return v.length ? Math.round(v.reduce((a, z) => a + z, 0) / v.length) : null; };
+        return { x, ra: x.arrivo != null && x.arrivo !== x.partenza ? media(1) : null, rp: media(2), raSempre: media(1) };
+      }).filter((m) => m.ra != null || m.rp != null || m.raSempre != null);
+      const barraMedia = (v) => `<span class="barra-media"><i style="left:${Math.max(0, Math.min(100, ((v + 5) / 25) * 100)).toFixed(0)}%"></i></span>`;
+      const rigaMedia = (icona, ora, v) => (v == null ? '' : `<div class="riga-media">${ico(icona)}<b>${daMinuti(ora)}</b><span class="rit-media ${classeRit({ rit: v })}">${testoRit({ rit: v })}</span>${barraMedia(v)}</div>`);
+      box.innerHTML = `
+        ${avviso}
+        <div class="card stat-card">
+          <h3>Distribuzione dei ritardi</h3><p class="muto">Ultimi 30 giorni</p>
+          ${dist.map((x) => `<div class="riga-dist"><span>${esc(x.n)}</span><span class="barra-dist"><i class="d-${x.k}" style="width:${x.p}%"></i></span><b>${x.p}%</b></div>`).join('')}
+        </div>
+        <div class="card stat-card">
+          <h3>Storico dei ritardi</h3><p class="muto">Ultimi 30 giorni</p>
+          ${graficoStorico(serie)}
+          <p class="leggenda-g"><i></i>Media degli ultimi 14 giorni</p>
+        </div>
+        <div class="card stat-card">
+          <h3>Giorno per giorno</h3><p class="muto">Ultimi 30 giorni · ${lato === 'partenza' ? 'ritardo in partenza' : 'ritardo in arrivo'}</p>
+          ${serie.length ? mostrati.map((x) => `<div class="riga-giorno"><span>${esc(nomeGiorno(x.d))}</span><b class="${classeRit(x.v)}">${testoRit(x.v)}</b></div>`).join('') : '<p class="muto">Ancora nessun giorno raccolto.</p>'}
+          ${serie.length > mostrati.length ? '<button type="button" class="link-d" id="stat-altri">Mostra altri giorni</button>' : ''}
+        </div>
+        ${medie.length ? `<div class="card stat-card">
+          <h3>Ritardo medio per fermata</h3><p class="muto">Ultimi 30 giorni</p>
+          ${medie.map((m) => `<div class="fermata-media ${m.x.mia ? 'mia' : ''}"><b translate="no">${esc(m.x.nome)}</b>
+            ${m.x.arrivo != null && m.x.partenza != null && m.x.arrivo !== m.x.partenza ? rigaMedia('arrivo', m.x.arrivo, m.ra) + rigaMedia('partenza', m.x.partenza, m.rp)
+              : m.x.partenza != null && !m.x.discesa && m.rp != null ? rigaMedia('partenza', m.x.partenza, m.rp) : rigaMedia('arrivo', m.x.arrivo != null ? m.x.arrivo : m.x.partenza, m.raSempre != null ? m.raSempre : m.rp)}</div>`).join('')}
+        </div>` : ''}`;
+      const altri = box.querySelector('#stat-altri');
+      if (altri) altri.addEventListener('click', () => { pagina += 1; disegnaStat(); });
+    };
+    f.querySelectorAll('[data-lato]').forEach((b) => b.addEventListener('click', () => {
+      lato = b.dataset.lato;
+      f.querySelectorAll('[data-lato]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      pagina = 1;
+      vibra(4);
+      if (dati) disegnaStat();
+    }));
+    statTreno(t.numero).then((j) => { dati = j; disegnaStat(); })
+      .catch(() => { dati = { corse: [], dal: null }; disegnaStat(); });
+  }
+
   function paginaSoluzione() {
     const sel = soluzioneAperta();
     if (!sel) { vai('home'); return; }
@@ -1550,6 +1807,7 @@
           <button class="corsa-tc" data-tratto="${i}">${ico('giu')}<span>${durataTesto(t.arrivo - t.partenza)}</span><span>${t.intermedie === 1 ? '1 fermata' : `${t.intermedie} fermate`}</span>${ico('avanti')}</button>
           <div class="punto-tc"><b>${daMinuti(t.arrivo)}</b><span translate="no">${esc(t.a)}</span>${boxBin(binarioDi(t.numero, t.a))}</div>
           ${t.regionale ? '' : `<p class="nota-tc">${ico('info')}<span>${esc(t.nome_categoria)}: serve un biglietto con prenotazione del posto. Il biglietto regionale non è valido.</span></p>`}
+          ${pillaStatHtml(t, i)}
         </div>`;
     const cambioHtml = (c, i) => {
       const prima = s.tratti[i];
@@ -1625,6 +1883,7 @@
     schermo.querySelector('[data-torna]').addEventListener('click', () => vai(nelViaggio ? 'viaggi' : 'soluzioni'));
     collegaStazioni(schermo);
     schermo.querySelectorAll('[data-tratto]').forEach((b) => b.addEventListener('click', () => apriFermateTratto(s.tratti[+b.dataset.tratto])));
+    riempiPille(schermo, s.tratti);
     const agg = $('aggiungi-sol');
     if (agg) agg.addEventListener('click', () => {
       vibra(20);
@@ -1898,11 +2157,15 @@
   // ---------- I miei viaggi ----------
   function paginaViaggi() {
     const l = leggiViaggi();
+    const chiave = (v) => { const { s, data } = solDelViaggio(v); return `${data} ${String(s.partenza).padStart(4, '0')}`; };
+    const prossimi = l.filter((v) => !viaggioFinito(v)).sort((a, b) => (chiave(a) < chiave(b) ? -1 : 1));
+    const passati = l.filter(viaggioFinito).sort((a, b) => (chiave(a) < chiave(b) ? 1 : -1));
     mostra(`
       <h1>I miei viaggi</h1>
       <p class="muto">Viaggi salvati. Ogni viaggio contiene tutte le informazioni utili.</p>
       ${l.length
-        ? `<div style="margin-top:16px">${l.map(cardViaggio).join('')}</div>
+        ? `${prossimi.length ? `<h2 class="titolo-v2">Prossimi viaggi</h2>${prossimi.map(cardViaggio).join('')}` : ''}
+           ${passati.length ? `<h2 class="titolo-v2">Viaggi passati</h2>${passati.map(cardViaggio).join('')}` : ''}
            <a class="btn btn-secondario" href="#home">${ico('cerca')}Aggiungi un viaggio</a>`
         : `<div class="vuoto"><div class="icona-vuoto">${ico('biglietto')}</div><p class="sottotitolo" style="margin:0 0 4px;color:var(--testo)">Nessun viaggio salvato</p><p class="muto">I viaggi si aggiungono dalla Home: partenza, arrivo, data e ora, poi "Trova treni".</p></div>
            <a class="btn btn-primario" href="#home">${ico('cerca')}Cerca un viaggio</a>`}`);

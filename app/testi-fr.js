@@ -1219,3 +1219,11 @@ Object.assign(window.TESTI, {"Ritorno": "Retour", "Calendario": "Calendrier"});
     [/^(\d+) tipi di mezzo$/, (n) => `${n} modes de transport`]
   );
 })();
+
+// ---------- Giro 9 (20/12/2026): statistiche di puntualità, i miei viaggi, via ----------
+(function () {
+  Object.assign(window.TESTI, {"Prossimi viaggi": "Prochains voyages", "Viaggi passati": "Voyages passés", "In programma": "Prévu", "Arrivato": "Arrivé", "In viaggio": "En route", "In partenza": "Au départ", "via": "via", "Statistiche di puntualità": "Statistiques de ponctualité", "Statistiche": "Statistiques", "Soppressi": "Supprimés", "Mostra le statistiche per": "Afficher les statistiques pour", "Stazione": "Gare", "Caricamento…": "Chargement…", "Distribuzione dei ritardi": "Répartition des retards", "Ultimi 30 giorni": "30 derniers jours", "In anticipo": "En avance", "5-9 min": "5-9 min", "10-14 min": "10-14 min", "15-29 min": "15-29 min", "30+ min": "30+ min", "Soppresso": "Supprimé", "Storico dei ritardi": "Historique des retards", "Storico ritardi degli ultimi 30 giorni": "Historique des retards des 30 derniers jours", "Media degli ultimi 14 giorni": "Moyenne des 14 derniers jours", "Giorno per giorno": "Jour par jour", "Ultimi 30 giorni · ritardo in partenza": "30 derniers jours · retard au départ", "Ultimi 30 giorni · ritardo in arrivo": "30 derniers jours · retard à l'arrivée", "Ieri": "Hier", "Oggi": "Aujourd'hui", "Mostra altri giorni": "Afficher plus de jours", "Ritardo medio per fermata": "Retard moyen par arrêt", "Dati di esempio": "Données d'exemple", "Lo storico vero di questo treno si sta raccogliendo: ogni giorno l'app salva i ritardi reali e questi numeri vengono sostituiti.": "L'historique réel de ce train est en cours de collecte : chaque jour l'application enregistre les retards réels et ces chiffres sont remplacés.", "Ancora nessun giorno raccolto.": "Aucun jour collecté pour l'instant.", "Ritardi reali raccolti dall'app da ViaggiaTreno.": "Retards réels collectés par l'application depuis ViaggiaTreno.", "Giorni raccolti:": "Jours collectés :", "Seleziona la stazione intermedia": "Choisir la gare intermédiaire", "Stazione intermedia": "Gare intermédiaire", "Nessuna stazione trovata.": "Aucune gare trouvée.", "In orario": "À l'heure"});
+  window.MODELLI.unshift(
+    [/^Parte tra (\d+) min$/, (n) => `Départ dans ${n} min`]
+  );
+})();
