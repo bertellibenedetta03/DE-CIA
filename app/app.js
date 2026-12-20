@@ -1185,6 +1185,7 @@
     if (!Array.isArray(r.tipi)) r.tipi = r.treni === 'reg' ? ['reg', 'sub', 'tpl'] : ['lunga', 'reg', 'sub', 'tpl'];
     if (typeof r.max !== 'number') r.max = 1;
     if (r.max > 2 && r.max !== 99) r.max = 99; // Max 3, 4, 5 non ci sono più
+    if (![1, 5, 15, 30].includes(+r.cambio)) r.cambio = +r.cambio >= 23 ? 30 : +r.cambio >= 10 ? 15 : +r.cambio >= 3 ? 5 : 1; // minuti per il cambio: solo 1, 5, 15, 30
     if (!chiaveStazione(r.da)) r.da = base.da;
     if (!chiaveStazione(r.a) || r.a === r.da) r.a = r.da === 'Ferrara' ? 'Bevilacqua' : 'Ferrara';
     return r;
@@ -1235,7 +1236,7 @@
     const chip = (id, icona, etichetta, opzioni, valore) => `<label class="chip-p">${ico(icona)}<select data-filtro="${id}" aria-label="${etichetta}">${opzioni.map(([v, t]) => `<option value="${v}" ${String(valore) === String(v) ? 'selected' : ''}>${t}</option>`).join('')}</select>${ico('giu')}</label>`;
     return `<div class="filtri-p">
         ${chip('max', 'scambia', 'Numero massimo di cambi', [[0, 'Diretti'], [1, 'Max 1'], [2, 'Max 2'], [99, 'Qualsiasi']], r.max)}
-        ${chip('cambio', 'orologio', 'Tempo minimo per il cambio', [3, 5, 8, 10, 15, 30].map((m) => [m, `${m} min`]), r.cambio)}
+        ${chip('cambio', 'orologio', 'Tempo minimo per il cambio', [1, 5, 15, 30].map((m) => [m, `${m} min`]), r.cambio)}
         <button type="button" class="chip-p" data-tipi aria-label="Mezzi di trasporto">${ico('treno')}<span class="val-chip">${esc(tipiTesto(r.tipi))}</span>${ico('giu')}</button>
       </div>`;
   }
