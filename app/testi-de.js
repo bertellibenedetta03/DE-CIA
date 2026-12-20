@@ -1211,3 +1211,11 @@ Object.assign(window.TESTI, {"Ritorno": "Rückfahrt", "Calendario": "Kalender"})
     [/^via (.+)$/, (x) => `über ${x}`]
   );
 })();
+
+// ---------- Giro 8 (20/12/2026): stazioni preferite, filtri, mezzi di trasporto ----------
+(function () {
+  Object.assign(window.TESTI, {"Mappe © OpenStreetMap (ODbL), mostrate con Leaflet, licenza BSD.": "Karten © OpenStreetMap (ODbL), angezeigt mit Leaflet, BSD-Lizenz.", "Stazioni preferite": "Lieblingsbahnhöfe", "Stazione salvata": "Bahnhof gespeichert", "La trovi in cima alla ricerca, tra le stazioni preferite.": "Du findest ihn oben in der Suche, bei deinen Lieblingsbahnhöfen.", "Togli dalle stazioni preferite": "Aus den Lieblingsbahnhöfen entfernen", "Salva tra le stazioni preferite": "Als Lieblingsbahnhof speichern", "Max 2": "Max. 2", "Max 3": "Max. 3", "Max 4": "Max. 4", "Max 5": "Max. 5", "Qualsiasi": "Beliebig", "Tutti i mezzi": "Alle Verkehrsmittel", "Lunga percorrenza": "Fernverkehr", "Suburbani": "S-Bahn", "Trasporto locale": "Nahverkehr", "Mezzi di trasporto": "Verkehrsmittel", "Scegli quali mezzi usare nella ricerca.": "Wähle, welche Verkehrsmittel die Suche nutzt.", "Treni a lunga percorrenza": "Fernverkehrszüge", "Treni regionali": "Regionalzüge", "Treni suburbani": "S-Bahnen", "Trasporto pubblico locale": "Öffentlicher Nahverkehr", "Sulla tratta Bevilacqua – Monselice – Ferrara oggi ci sono treni regionali e a lunga percorrenza.": "Auf der Strecke Bevilacqua – Monselice – Ferrara fahren derzeit Regional- und Fernverkehrszüge.", "Serve almeno un mezzo": "Mindestens ein Verkehrsmittel nötig", "Lascia acceso almeno un tipo di mezzo.": "Lass mindestens ein Verkehrsmittel eingeschaltet.", "Tempo minimo per il cambio": "Mindestzeit zum Umsteigen"});
+  window.MODELLI.unshift(
+    [/^(\d+) tipi di mezzo$/, (n) => `${n} Verkehrsmittel`]
+  );
+})();

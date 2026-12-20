@@ -1211,3 +1211,11 @@ Object.assign(window.TESTI, {"Ritorno": "Retour", "Calendario": "Calendrier"});
     [/^via (.+)$/, (x) => `via ${x}`]
   );
 })();
+
+// ---------- Giro 8 (20/12/2026): stazioni preferite, filtri, mezzi di trasporto ----------
+(function () {
+  Object.assign(window.TESTI, {"Mappe © OpenStreetMap (ODbL), mostrate con Leaflet, licenza BSD.": "Cartes © OpenStreetMap (ODbL), affichées avec Leaflet, licence BSD.", "Stazioni preferite": "Gares favorites", "Stazione salvata": "Gare enregistrée", "La trovi in cima alla ricerca, tra le stazioni preferite.": "Vous la trouverez en haut de la recherche, parmi vos gares favorites.", "Togli dalle stazioni preferite": "Retirer des gares favorites", "Salva tra le stazioni preferite": "Enregistrer dans les gares favorites", "Max 2": "Max 2", "Max 3": "Max 3", "Max 4": "Max 4", "Max 5": "Max 5", "Qualsiasi": "Peu importe", "Tutti i mezzi": "Tous les modes", "Lunga percorrenza": "Grandes lignes", "Suburbani": "Trains de banlieue", "Trasporto locale": "Transport local", "Mezzi di trasporto": "Modes de transport", "Scegli quali mezzi usare nella ricerca.": "Choisissez les modes à utiliser dans la recherche.", "Treni a lunga percorrenza": "Trains grandes lignes", "Treni regionali": "Trains régionaux", "Treni suburbani": "Trains de banlieue", "Trasporto pubblico locale": "Transports publics locaux", "Sulla tratta Bevilacqua – Monselice – Ferrara oggi ci sono treni regionali e a lunga percorrenza.": "Sur la ligne Bevilacqua – Monselice – Ferrara, il y a aujourd'hui des trains régionaux et grandes lignes.", "Serve almeno un mezzo": "Il faut au moins un mode", "Lascia acceso almeno un tipo di mezzo.": "Laissez au moins un mode de transport activé.", "Tempo minimo per il cambio": "Temps minimum de correspondance"});
+  window.MODELLI.unshift(
+    [/^(\d+) tipi di mezzo$/, (n) => `${n} modes de transport`]
+  );
+})();

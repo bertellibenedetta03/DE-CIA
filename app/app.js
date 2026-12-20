@@ -982,21 +982,48 @@
     return `<button class="riga-cg" data-scegli-st="${esc(k)}">
         ${fotoStazione(k, 'mini')}
         <span class="t-cg"><b translate="no">${esc(s.nome)}</b>${km != null ? `<span class="vicino">${ico('navigazione')}</span>` : ''}<small>${km != null ? `${kmTesto(km)} · ` : ''}${esc(s.ruolo)}</small></span>
-        <span class="freccia">${ico('avanti')}</span>
+        ${stellaHtml(k)}
       </button>`;
+  }
+
+  // Stazioni preferite (stellina): salvate sul telefono, compaiono per prime nelle liste
+  const leggiPreferite = () => leggiJson('coinc_stazioni_preferite', []) || [];
+  const ePreferita = (k) => leggiPreferite().includes(k);
+  const prefPrima = (l) => [...l].sort((a, b) => ePreferita(b) - ePreferita(a));
+  const stellaHtml = (k) => `<span class="stella-st ${ePreferita(k) ? 'si' : ''}" role="button" tabindex="0" data-stella="${esc(k)}" aria-pressed="${ePreferita(k)}" aria-label="${ePreferita(k) ? 'Togli dalle stazioni preferite' : 'Salva tra le stazioni preferite'}">${ico('stella')}</span>`;
+  function collegaStelle(radice) {
+    radice.querySelectorAll('[data-stella]').forEach((st) => {
+      const cambia = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const k = st.dataset.stella;
+        const l = leggiPreferite();
+        const si = !l.includes(k);
+        scrivi('coinc_stazioni_preferite', JSON.stringify(si ? [...l, k] : l.filter((x) => x !== k)));
+        st.classList.toggle('si', si);
+        st.setAttribute('aria-pressed', String(si));
+        st.setAttribute('aria-label', si ? 'Togli dalle stazioni preferite' : 'Salva tra le stazioni preferite');
+        vibra(si ? 8 : 4);
+        if (si) toast('ok', 'Stazione salvata', 'La trovi in cima alla ricerca, tra le stazioni preferite.');
+      };
+      st.addEventListener('click', cambia);
+      st.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') cambia(e); });
+    });
   }
 
   function esitiCercaHtml() {
     const q = testoCerca.trim();
     const Q = q.toUpperCase().replace(/\s/g, '');
     const chiavi = Object.keys(STAZ());
+    const pref = leggiPreferite().filter((k) => STAZ()[k]);
+    const prefHtml = pref.length ? `<p class="etichetta-sezione">Stazioni preferite</p>${pref.map((k) => rigaStazione(k)).join('')}` : '';
     if (!q) {
       if (posizione) {
         const l = chiavi.map((k) => [k, distanzaKm(posizione, { lat: STAZ()[k].lat, lon: STAZ()[k].lon })]).sort((a, b) => a[1] - b[1]);
-        return `<p class="etichetta-sezione">Stazioni più vicine</p>${l.map(([k, km]) => rigaStazione(k, km)).join('')}`;
+        return `${prefHtml}<p class="etichetta-sezione">Stazioni più vicine</p>${l.map(([k, km]) => rigaStazione(k, km)).join('')}`;
       }
       return `<button class="usa-posizione" id="cg-pos">${ico('navigazione')}<span><b>Stazioni più vicine</b><small>Usa la posizione del telefono</small></span></button>
-        <p class="etichetta-sezione">Stazioni della tratta</p>${chiavi.map((k) => rigaStazione(k)).join('')}`;
+        ${prefHtml}<p class="etichetta-sezione">Stazioni della tratta</p>${chiavi.map((k) => rigaStazione(k)).join('')}`;
     }
     if (eCifre(q)) {
       const treni = TR ? TR.treniPerNumero(q, new Date(), Object.values(STAZ()).map((x) => x.nome)).slice(0, 8) : [];
@@ -1018,7 +1045,7 @@
         </button>`;
     }
     const n = senzaAccenti(q);
-    const l = chiavi.filter((k) => senzaAccenti(STAZ()[k].nome).includes(n));
+    const l = prefPrima(chiavi.filter((k) => senzaAccenti(STAZ()[k].nome).includes(n)));
     if (!l.length) return `<p class="muto vuoto-cg">Nessuna stazione trovata. Per ora sono disponibili Bevilacqua, Monselice e Ferrara.</p>`;
     return l.map((k) => rigaStazione(k, posizione ? distanzaKm(posizione, { lat: STAZ()[k].lat, lon: STAZ()[k].lon }) : null)).join('');
   }
@@ -1063,6 +1090,7 @@
     if (!box) return;
     const pos = $('cg-pos');
     if (pos) pos.addEventListener('click', () => chiediPosizione(true));
+    collegaStelle(box);
     box.querySelectorAll('[data-scegli-st]').forEach((b) => b.addEventListener('click', () => {
       const nome = STAZ()[b.dataset.scegliSt].nome;
       const r = leggiRicercaTreni();
@@ -1154,6 +1182,8 @@
     const base = { da: 'Bevilacqua', a: 'Ferrara', data: isoOggi(), ora: oraAdesso(), arrivo: false, cambio: 5, treni: 'tutti', max: 1, via: '', ordine: 'arrivo' };
     const r = { ...base, ...(leggiJson('coinc_ricerca_treni', {}) || {}) };
     if (r.data < isoOggi()) { r.data = base.data; r.ora = base.ora; }
+    if (!Array.isArray(r.tipi)) r.tipi = r.treni === 'reg' ? ['reg', 'sub', 'tpl'] : ['lunga', 'reg', 'sub', 'tpl'];
+    if (typeof r.max !== 'number') r.max = 1;
     if (!chiaveStazione(r.da)) r.da = base.da;
     if (!chiaveStazione(r.a) || r.a === r.da) r.a = r.da === 'Ferrara' ? 'Bevilacqua' : 'Ferrara';
     return r;
@@ -1174,7 +1204,7 @@
   }
   document.addEventListener('error', (e) => {
     const i = e.target;
-    if (i && i.tagName === 'IMG' && i.closest('.mappa-tessere')) { i.style.visibility = 'hidden'; return; }
+    if (i && i.tagName === 'IMG' && i.closest('.mappa-tessere') && !i.closest('.mappa-viva')) { i.style.visibility = 'hidden'; return; }
     if (!i || i.tagName !== 'IMG' || !i.closest('.foto-st')) return;
     if (i.dataset.web && i.src !== i.dataset.web) { i.src = i.dataset.web; i.dataset.web = ''; return; }
     const c = i.closest('.foto-st');
@@ -1203,10 +1233,48 @@
   function filtriHtml(r) {
     const chip = (id, icona, etichetta, opzioni, valore) => `<label class="chip-p">${ico(icona)}<select data-filtro="${id}" aria-label="${etichetta}">${opzioni.map(([v, t]) => `<option value="${v}" ${String(valore) === String(v) ? 'selected' : ''}>${t}</option>`).join('')}</select>${ico('giu')}</label>`;
     return `<div class="filtri-p">
-        ${chip('max', 'scambia', 'Numero massimo di cambi', [[0, 'Diretti'], [1, 'Max 1']], r.max)}
-        ${chip('cambio', 'orologio', 'Tempo minimo per il cambio', [3, 5, 8, 10, 15].map((m) => [m, `${m} min`]), r.cambio)}
-        ${chip('treni', 'treno', 'Tipo di treni', [['tutti', 'Tutti'], ['reg', 'Regionali']], r.treni)}
+        ${chip('max', 'scambia', 'Numero massimo di cambi', [[0, 'Diretti'], [1, 'Max 1'], [2, 'Max 2'], [3, 'Max 3'], [4, 'Max 4'], [5, 'Max 5'], [99, 'Qualsiasi']], r.max)}
+        ${chip('cambio', 'orologio', 'Tempo minimo per il cambio', [3, 5, 8, 10, 15, 30].map((m) => [m, `${m} min`]), r.cambio)}
+        <button type="button" class="chip-p" data-tipi aria-label="Mezzi di trasporto">${ico('treno')}<span class="val-chip">${esc(tipiTesto(r.tipi))}</span>${ico('giu')}</button>
       </div>`;
+  }
+  // Tipi di mezzo scelti (lunga percorrenza, regionali, suburbani, trasporto locale)
+  const TIPI = () => (TR && TR.TIPI) || {};
+  function tipiTesto(tipi) {
+    const tutti = Object.keys(TIPI());
+    if (!tipi || tipi.length >= tutti.length) return 'Tutti i mezzi';
+    if (tipi.length === 1) return TIPI()[tipi[0]].breve;
+    return `${tipi.length} tipi di mezzo`;
+  }
+  function categorieScelte(r) {
+    const t = TIPI();
+    if (!r.tipi || r.tipi.length >= Object.keys(t).length) return null;
+    return r.tipi.flatMap((k) => (t[k] ? t[k].sigle : []));
+  }
+  function scegliTipi(dopo) {
+    const r = leggiRicercaTreni();
+    let scelti = [...r.tipi];
+    const { f, chiudi } = apriFoglio(`
+        <h2 style="margin-bottom:4px">Mezzi di trasporto</h2>
+        <p class="muto" style="margin:0 0 12px">Scegli quali mezzi usare nella ricerca.</p>
+        <div class="lista-tipi">${Object.entries(TIPI()).map(([k, t]) => `
+          <button type="button" class="voce-tipo" data-tipo="${k}" aria-pressed="${scelti.includes(k)}"><span class="spunta-tipo">${ico('spunta')}</span><span>${esc(t.nome)}</span></button>`).join('')}</div>
+        <p class="piccolo" style="text-align:left;margin-top:10px">Sulla tratta Bevilacqua – Monselice – Ferrara oggi ci sono treni regionali e a lunga percorrenza.</p>
+        <button type="button" class="btn btn-primario" id="tipi-ok">Conferma</button>`);
+    f.querySelectorAll('[data-tipo]').forEach((b) => b.addEventListener('click', () => {
+      const k = b.dataset.tipo;
+      if (scelti.includes(k)) {
+        if (scelti.length === 1) { toast('info', 'Serve almeno un mezzo', 'Lascia acceso almeno un tipo di mezzo.'); return; }
+        scelti = scelti.filter((x) => x !== k);
+      } else scelti.push(k);
+      b.setAttribute('aria-pressed', String(scelti.includes(k)));
+      vibra(4);
+    }));
+    f.querySelector('#tipi-ok').addEventListener('click', () => {
+      salvaRicercaTreni({ ...leggiRicercaTreni(), tipi: Object.keys(TIPI()).filter((k) => scelti.includes(k)) });
+      chiudi();
+      if (dopo) dopo(); else { ultimaFirma = ''; disegna(true); }
+    });
   }
   function collegaFiltri(radice, dopo) {
     radice.querySelectorAll('[data-filtro]').forEach((sel) => sel.addEventListener('change', () => {
@@ -1215,6 +1283,7 @@
       vibra(4);
       if (dopo) dopo();
     }));
+    radice.querySelectorAll('[data-tipi]').forEach((b) => b.addEventListener('click', () => scegliTipi(dopo)));
   }
 
   function pianificaHtml(r) {
@@ -1264,15 +1333,17 @@
     const { f, chiudi } = apriFoglio(`
         <h2 style="margin-bottom:4px">${lato === 'da' ? 'Stazione di partenza' : lato === 'via' ? 'Passando da' : 'Stazione di arrivo'}</h2>
         <p class="muto" style="margin:0 0 12px">Stazioni della tratta Bevilacqua – Monselice – Ferrara.</p>
-        <div class="lista-st">${Object.entries(STAZ()).filter(([, s]) => lato !== 'via' || (s.nome !== r.da && s.nome !== r.a)).map(([k, s]) => `
+        <div class="lista-st">${prefPrima(Object.keys(STAZ())).map((k) => [k, STAZ()[k]]).filter(([, s]) => lato !== 'via' || (s.nome !== r.da && s.nome !== r.a)).map(([k, s]) => `
           <button class="voce-st ${s.nome === attuale ? 'scelta' : ''}" data-k="${esc(k)}">
             ${fotoStazione(k, 'mini')}
             <span class="testo-st"><b translate="no">${esc(s.nome)}</b><small>${esc(s.ruolo)}</small></span>
             ${s.nome === attuale ? `<span class="spunta-st">${ico('spunta')}</span>` : ''}
+            ${stellaHtml(k)}
           </button>`).join('')}</div>
         <p class="piccolo" style="text-align:left;margin-top:10px">Le altre stazioni d'Italia saranno aggiunte in seguito.</p>
         <button class="btn btn-terziario" data-chiudi>Chiudi</button>`);
     f.querySelector('[data-chiudi]').addEventListener('click', () => chiudi(false));
+    collegaStelle(f);
     f.querySelectorAll('[data-k]').forEach((b) => b.addEventListener('click', () => {
       const nome = STAZ()[b.dataset.k].nome;
       const altro = lato === 'da' ? 'a' : 'da';
@@ -1363,8 +1434,8 @@
     if (!TR) corpo = `<div class="esito giallo">${ico('attenzione')}<span>Orari non disponibili.</span></div>`;
     else if (!TR.inOrario(giorno)) corpo = `<div class="esito giallo">${ico('calendario')}<span>Orario disponibile dal ${esc(giornoTesto(isoDaYmd(TR.dal)))} al ${esc(daIso(isoDaYmd(TR.al)).toLocaleDateString(LOC, { day: 'numeric', month: 'long', year: 'numeric' }))}. Scegliere un'altra data.</span></div>`;
     else {
-      tutte = TR.giornata(r.da, r.a, giorno, { cambioMin: +r.cambio || 5, soloRegionali: r.treni === 'reg' })
-        .filter((x) => x.cambi.length <= (r.max === 0 ? 0 : 1))
+      tutte = TR.giornata(r.da, r.a, giorno, { cambioMin: +r.cambio || 5, categorie: categorieScelte(r) })
+        .filter((x) => x.cambi.length <= r.max)
         .filter((x) => !r.via || x.tratti.some((t) => t.fermate.some((f) => f.mia && f.nome === r.via)));
       const rif = minuti(r.ora);
       const salvato = leggi('coinc_inizio_soluzioni');
@@ -1685,10 +1756,13 @@
   }
   // Le app (maps://) si aprono nella stessa finestra; i siti in una nuova
   const bersaglio = (u) => (/^https?:/.test(u) ? ' target="_blank" rel="noopener"' : '');
-  // Mappa in stile Mappe di iPhone, gratuita: riquadri CARTO "Voyager" (dati OpenStreetMap)
-  // affiancati intorno alla stazione, con lo spillo come in Mappe. Le Mappe Apple vere dentro
-  // una pagina web (MapKit JS) richiedono un account Apple Developer a pagamento.
-  function mappaHtml(s, link) {
+  // Mappa vera e gratuita: OpenStreetMap (nessuna chiave, nessun costo), si sposta e si ingrandisce
+  // con le dita grazie a Leaflet (libreria libera, in app/vendor/leaflet). Finché Leaflet non è
+  // pronto (o senza rete) si vedono i riquadri fissi di OpenStreetMap intorno alla stazione.
+  // Prima usavamo CARTO, che ora chiede una chiave a pagamento ("API KEY REQUIRED").
+  const TESSERE_OSM = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+  const CREDITI_OSM = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
+  function mappaHtml(s) {
     const z = 16;
     const n = 2 ** z;
     const px = ((s.lon + 180) / 360) * n * 256;
@@ -1696,31 +1770,63 @@
     const py = ((1 - Math.log(Math.tan(lat) + 1 / Math.cos(lat)) / Math.PI) / 2) * n * 256;
     const cx = Math.floor(px / 256);
     const cy = Math.floor(py / 256);
-    const scuro = document.documentElement.getAttribute('data-tema') === 'scuro'
-      || (document.documentElement.getAttribute('data-tema') === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-    const stile = scuro ? 'dark_all' : 'rastertiles/voyager';
     let riquadri = '';
     for (let dx = -2; dx <= 2; dx += 1) {
       for (let dy = -1; dy <= 1; dy += 1) {
         const x = cx + dx;
         const y = cy + dy;
-        const sub = 'abcd'[(x + y) % 4];
-        riquadri += `<img src="https://${sub}.basemaps.cartocdn.com/${stile}/${z}/${x}/${y}@2x.png" alt="" loading="lazy" style="left:calc(50% + ${Math.round(x * 256 - px)}px);top:calc(50% + ${Math.round(y * 256 - py)}px)">`;
+        riquadri += `<img src="${TESSERE_OSM.replace('{z}', z).replace('{x}', x).replace('{y}', y)}" alt="" loading="lazy" style="left:calc(50% + ${Math.round(x * 256 - px)}px);top:calc(50% + ${Math.round(y * 256 - py)}px)">`;
       }
     }
-    // Punto blu della posizione del telefono, se è dentro la mappa
-    let io = '';
-    if (posizione) {
-      const ix = ((posizione.lon + 180) / 360) * n * 256 - px;
-      const la = (posizione.lat * Math.PI) / 180;
-      const iy = ((1 - Math.log(Math.tan(la) + 1 / Math.cos(la)) / Math.PI) / 2) * n * 256 - py;
-      if (Math.abs(ix) < 600 && Math.abs(iy) < 125) io = `<span class="io-mappa" style="left:calc(50% + ${Math.round(ix)}px);top:calc(50% + ${Math.round(iy)}px)"></span>`;
-    }
-    return `<a class="mappa-tessere" href="${esc(link)}"${bersaglio(link)} aria-label="Mappa della stazione di ${esc(s.nome)}">
-        ${riquadri}${io}
-        <span class="spillo"><span class="testa-sp">${ico('treno')}</span><span class="nome-sp" translate="no">${esc(s.nome)}</span></span>
-        <span class="crediti-mappa" translate="no">© OpenStreetMap · © CARTO</span>
-      </a>`;
+    return `<div class="mappa-tessere" data-mappa-lat="${s.lat}" data-mappa-lon="${s.lon}" data-mappa-nome="${esc(s.nome)}" role="img" aria-label="Mappa della stazione di ${esc(s.nome)}">
+        ${riquadri}
+        ${spilloHtml(s.nome)}
+        <span class="crediti-mappa" translate="no">© OpenStreetMap</span>
+      </div>`;
+  }
+  const spilloHtml = (nome) => `<span class="spillo"><span class="testa-sp">${ico('treno')}</span><span class="nome-sp" translate="no">${esc(nome)}</span></span>`;
+
+  // Carica Leaflet solo quando serve (la prima volta che si apre una stazione)
+  let leafletPronto = null;
+  function caricaLeaflet() {
+    if (window.L) return Promise.resolve(window.L);
+    if (leafletPronto) return leafletPronto;
+    leafletPronto = new Promise((ok, ko) => {
+      const css = document.createElement('link');
+      css.rel = 'stylesheet';
+      css.href = '/app/vendor/leaflet/leaflet.css';
+      document.head.appendChild(css);
+      const js = document.createElement('script');
+      js.src = '/app/vendor/leaflet/leaflet.js';
+      js.onload = () => (window.L ? ok(window.L) : ko(new Error('Leaflet')));
+      js.onerror = () => { leafletPronto = null; ko(new Error('Leaflet')); };
+      document.head.appendChild(js);
+    });
+    return leafletPronto;
+  }
+  function attivaMappe(radice) {
+    const box = radice.querySelector('[data-mappa-lat]');
+    if (!box) return;
+    caricaLeaflet().then((L) => {
+      if (!box.isConnected) return;
+      const centro = [+box.dataset.mappaLat, +box.dataset.mappaLon];
+      const div = document.createElement('div');
+      div.className = 'mappa-viva';
+      box.appendChild(div);
+      const mappa = L.map(div, { center: centro, zoom: 16, zoomControl: true, attributionControl: true, scrollWheelZoom: false, tap: false });
+      mappa.attributionControl.setPrefix(false).setPosition('bottomleft');
+      L.tileLayer(TESSERE_OSM, { maxZoom: 19, attribution: CREDITI_OSM, crossOrigin: false })
+        .on('load', () => box.classList.add('viva'))
+        .addTo(mappa);
+      L.marker(centro, {
+        icon: L.divIcon({ className: 'spillo-l', html: spilloHtml(box.dataset.mappaNome), iconSize: [0, 0], iconAnchor: [0, 0] }),
+        keyboard: false,
+      }).addTo(mappa);
+      if (posizione) {
+        L.marker([posizione.lat, posizione.lon], { icon: L.divIcon({ className: 'io-l', html: '<span class="io-mappa"></span>', iconSize: [0, 0] }), keyboard: false, interactive: false }).addTo(mappa);
+      }
+      setTimeout(() => mappa.invalidateSize(), 300);
+    }).catch(() => { /* resta la mappa fissa */ });
   }
 
   function paginaStazione(k) {
@@ -1758,7 +1864,7 @@
       </div>
       ${s.foto_crediti ? `<a class="crediti-foto" href="${esc(s.foto_link || '#')}" target="_blank" rel="noopener">${esc(s.foto_crediti)}</a>` : ''}
       <div class="mappa-st">
-        ${mappaHtml(s, m.vedi)}
+        ${mappaHtml(s)}
         <a class="apri-mappe" href="${esc(m.vedi)}"${bersaglio(m.vedi)}>${ico('esterno')}Apri in Mappe</a>
       </div>
       <a class="btn btn-primario indicazioni" href="${esc(m.strada)}"${bersaglio(m.strada)}>${ico('navigazione')}Indicazioni a piedi dalla posizione attuale</a>
@@ -1773,6 +1879,7 @@
       ${s.nota_orari ? `<p class="piccolo" style="text-align:left">${esc(s.nota_orari)}</p>` : ''}`);
     const torna = schermo.querySelector('[data-torna]');
     torna.addEventListener('click', () => { if (history.length > 1) history.back(); else vai(casa()); });
+    attivaMappe(schermo);
     schermo.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => {
       if (tabStazione === b.dataset.tab) return;
       tabStazione = b.dataset.tab;
@@ -3004,6 +3111,7 @@
         <ul class="elenco">
           <li>Carattere Inter, licenza SIL Open Font.</li>
           <li>Icone in stile Lucide, licenza ISC.</li>
+          <li>Mappe © OpenStreetMap (ODbL), mostrate con Leaflet, licenza BSD.</li>
         </ul>
       </div>
       <a class="btn btn-terziario" href="#regia">${ico('regia')}Area del gruppo DE CIA (regia)</a>`);
