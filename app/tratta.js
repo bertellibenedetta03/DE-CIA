@@ -17,6 +17,13 @@
     REG: 'Regionale', RV: 'Regionale Veloce', IC: 'Intercity', ICN: 'Intercity Notte', FR: 'Frecciarossa',
     FA: 'Frecciargento', FB: 'Frecciabianca', EC: 'Eurocity', EN: 'Euronight', MET: 'Metropolitano', SFM: 'SFM', EXP: 'Espresso',
   };
+  // Tipi di mezzo per il filtro della ricerca (come nel caso studio, con i nomi italiani)
+  const TIPI = {
+    lunga: { nome: 'Treni a lunga percorrenza', breve: 'Lunga percorrenza', sigle: ['FR', 'FA', 'FB', 'IC', 'ICN', 'EC', 'EN', 'EXP'] },
+    reg: { nome: 'Treni regionali', breve: 'Regionali', sigle: ['REG', 'RV'] },
+    sub: { nome: 'Treni suburbani', breve: 'Suburbani', sigle: ['MET', 'SFM'] },
+    tpl: { nome: 'Trasporto pubblico locale', breve: 'Trasporto locale', sigle: ['BUS'] },
+  };
   // Treni per cui basta il biglietto regionale
   const REGIONALI = ['REG', 'RV', 'MET', 'SFM'];
 
@@ -67,11 +74,12 @@
   }
 
   // Tutte le soluzioni della giornata da una stazione all'altra (diretti e con un cambio)
-  function tutteLeSoluzioni(da, a, data, { cambioMin = 5, soloRegionali = false } = {}) {
+  // categorie: elenco delle sigle ammesse (es. ['REG', 'RV']); se manca, tutti i treni
+  function tutteLeSoluzioni(da, a, data, { cambioMin = 5, soloRegionali = false, categorie = null } = {}) {
     const iDa = nomeId(da);
     const iA = nomeId(a);
     if (iDa < 0 || iA < 0 || iDa === iA) return [];
-    const treni = treniDelGiorno(data).filter((c) => !soloRegionali || REGIONALI.includes(c.c));
+    const treni = treniDelGiorno(data).filter((c) => (!soloRegionali || REGIONALI.includes(c.c)) && (!categorie || categorie.includes(c.c)));
     const pos = (c, s) => c.f.findIndex((f) => f[0] === s);
     const sol = [];
     // per ogni stazione, i treni che vi fermano (per cercare i cambi)
@@ -164,5 +172,5 @@
     return out.sort((x, y) => x.tratti[0].numero.length - y.tratti[0].numero.length || x.partenza - y.partenza);
   }
 
-  window.TRATTA = { cerca, giornata: tutteLeSoluzioni, treniPerNumero, tabellone, inOrario, treniDelGiorno, CATEGORIE, REGIONALI, fonte: O.fonte, dal: O.dal, al: O.al, coord: O.coord };
+  window.TRATTA = { TIPI, cerca, giornata: tutteLeSoluzioni, treniPerNumero, tabellone, inOrario, treniDelGiorno, CATEGORIE, REGIONALI, fonte: O.fonte, dal: O.dal, al: O.al, coord: O.coord };
 })();

@@ -1292,3 +1292,11 @@ Object.assign(window.TESTI, {"Ritorno": "Return", "Calendario": "Calendar"});
     [/^via (.+)$/, (x) => `via ${x}`]
   );
 })();
+
+// ---------- Giro 8 (20/12/2026): stazioni preferite, filtri, mezzi di trasporto ----------
+(function () {
+  Object.assign(window.TESTI, {"Mappe © OpenStreetMap (ODbL), mostrate con Leaflet, licenza BSD.": "Maps © OpenStreetMap (ODbL), shown with Leaflet, BSD licence.", "Stazioni preferite": "Favourite stations", "Stazione salvata": "Station saved", "La trovi in cima alla ricerca, tra le stazioni preferite.": "You'll find it at the top of the search, among your favourite stations.", "Togli dalle stazioni preferite": "Remove from favourite stations", "Salva tra le stazioni preferite": "Save to favourite stations", "Max 2": "Max 2", "Max 3": "Max 3", "Max 4": "Max 4", "Max 5": "Max 5", "Qualsiasi": "Any", "Tutti i mezzi": "All modes", "Lunga percorrenza": "Long distance", "Suburbani": "Suburban", "Trasporto locale": "Local transport", "Mezzi di trasporto": "Transportation modes", "Scegli quali mezzi usare nella ricerca.": "Choose which modes to use in the search.", "Treni a lunga percorrenza": "Long distance trains", "Treni regionali": "Regional trains", "Treni suburbani": "Suburban trains", "Trasporto pubblico locale": "Local public transport", "Sulla tratta Bevilacqua – Monselice – Ferrara oggi ci sono treni regionali e a lunga percorrenza.": "On the Bevilacqua – Monselice – Ferrara route there are currently regional and long distance trains.", "Serve almeno un mezzo": "At least one mode is needed", "Lascia acceso almeno un tipo di mezzo.": "Leave at least one transportation mode on.", "Tempo minimo per il cambio": "Minimum time to change"});
+  window.MODELLI.unshift(
+    [/^(\d+) tipi di mezzo$/, (n) => `${n} transportation modes`]
+  );
+})();

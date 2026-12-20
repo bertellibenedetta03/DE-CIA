@@ -178,7 +178,7 @@ main {
   max-width: 560px; margin: 0 auto;
   padding: 12px 20px calc(40px + env(safe-area-inset-bottom));
 }
-body.con-tab main { padding-bottom: calc(var(--altezza-tab) + 32px + env(safe-area-inset-bottom)); }
+body.con-tab main { padding-bottom: calc(var(--altezza-tab) + 44px + env(safe-area-inset-bottom)); }
 .pagina { animation: entra 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
 @keyframes entra { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
@@ -304,18 +304,23 @@ select {
   background: var(--vetro-schede);
   -webkit-backdrop-filter: saturate(180%) blur(16px);
   backdrop-filter: saturate(180%) blur(16px);
-  border-top: 1px solid var(--linea);
-  padding-bottom: env(safe-area-inset-bottom);
+  /* pillola stondata che galleggia sopra la pagina (come nell'allegato di Stefano) */
+  left: 16px; right: 16px; margin: 0 auto; max-width: 528px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  padding: 6px;
+  border-radius: 999px;
+  border: 1px solid var(--linea);
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.06);
 }
 .schede[hidden] { display: none; }
-.schede .dentro { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; width: 100%; max-width: 560px; }
+.schede .dentro { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; width: 100%; }
 .tab {
-  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-  height: var(--altezza-tab); text-decoration: none;
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  height: calc(var(--altezza-tab) - 12px); text-decoration: none; border-radius: 999px; transition: background 0.2s;
   font-size: 11px; font-weight: 600; color: var(--testo-3);
 }
-.tab svg { width: 26px; height: 26px; transition: transform 0.2s; }
-.tab.attiva { color: var(--blu); }
+.tab svg { width: 24px; height: 24px; transition: transform 0.2s; }
+.tab.attiva { color: var(--blu); background: var(--blu-tenue); }
 .tab.attiva svg { transform: translateY(-1px); }
 .badge {
   position: absolute; top: 8px; left: calc(50% + 6px);
@@ -583,7 +588,7 @@ label { font-weight: 600; }
   background: var(--rosso-tenue); color: var(--rosso-testo);
   border-radius: 14px; padding: 12px 14px; font-size: 15px; font-weight: 500; box-shadow: var(--ombra);
 }
-body.con-tab .avviso-errore { bottom: calc(var(--altezza-tab) + 12px + env(safe-area-inset-bottom)); }
+body.con-tab .avviso-errore { bottom: calc(var(--altezza-tab) + 24px + env(safe-area-inset-bottom)); }
 
 /* Chi preferisce meno movimento (impostazione del telefono) vede animazioni ridotte */
 @media (prefers-reduced-motion: reduce) {
@@ -1433,7 +1438,7 @@ details.per-numero[open] { padding-bottom: 14px; }
 .cambio-tc .titolo-cc svg { width: 22px; height: 22px; color: var(--blu); }
 .cambio-tc.stretto .titolo-cc svg, .cambio-tc.stretto .muto { color: var(--arancio); }
 .cambio-tc .link-d { margin-top: 8px; background: none; border: 0; padding: 4px 0; font: inherit; }
-.barra-azione { position: sticky; bottom: calc(var(--altezza-tab) + 12px + env(safe-area-inset-bottom)); z-index: 5; margin-top: 16px; }
+.barra-azione { position: sticky; bottom: calc(var(--altezza-tab) + 24px + env(safe-area-inset-bottom)); z-index: 5; margin-top: 16px; }
 .barra-azione .btn { min-height: 56px; border-radius: 28px; font-size: 18px; box-shadow: 0 8px 24px rgba(28, 36, 48, 0.22); }
 
 /* Pagina della stazione */
@@ -1919,3 +1924,40 @@ h2, .titolo-sezione { font-size: 20px; line-height: 25px; }
 .filtri-p::-webkit-scrollbar { display: none; }
 .chip-p { flex: none; }
 .chip-quando { gap: 6px; }
+
+/* Stellina per salvare una stazione tra le preferite */
+.stella-st { display: grid; place-items: center; width: 40px; height: 40px; margin-right: -6px; flex: none; color: var(--testo-3); border-radius: 50%; cursor: pointer; }
+.stella-st svg { width: 24px; height: 24px; transition: transform 0.2s; }
+.stella-st.si { color: #F2B01E; }
+.stella-st.si svg { fill: currentColor; animation: pop 0.3s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.stella-st:active svg { transform: scale(0.85); }
+
+/* Filtro dei mezzi di trasporto (bottone a pillola che apre la lista con le spunte) */
+button.chip-p { font: inherit; font-size: 14px; font-weight: 500; color: var(--testo); cursor: pointer; }
+button.chip-p .val-chip { padding: 6px 2px 6px 4px; white-space: nowrap; }
+.lista-tipi { display: grid; gap: 2px; }
+.voce-tipo {
+  display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 6px; border: 0; border-bottom: 1px solid var(--linea);
+  background: none; font: inherit; font-size: 17px; color: var(--testo); text-align: left; cursor: pointer;
+}
+.voce-tipo .spunta-tipo { width: 24px; height: 24px; display: grid; place-items: center; color: var(--blu); flex: none; }
+.voce-tipo .spunta-tipo svg { width: 22px; height: 22px; }
+.voce-tipo[aria-pressed="false"] .spunta-tipo { visibility: hidden; }
+
+/* Mappa vera (OpenStreetMap + Leaflet): si sposta e si ingrandisce con le dita */
+.mappa-viva { position: absolute; inset: 0; z-index: 3; background: transparent; font: inherit; }
+.mappa-tessere.viva > img, .mappa-tessere.viva > .spillo, .mappa-tessere.viva > .crediti-mappa { visibility: hidden; }
+.mappa-viva .leaflet-tile-pane { transition: filter 0.2s; }
+html[data-tema="scuro"] .mappa-viva .leaflet-tile-pane, html[data-tema="scuro"] .mappa-tessere > img { filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9); }
+.mappa-viva .spillo-l { overflow: visible; }
+.mappa-viva .spillo-l .spillo { left: 0; top: 0; }
+.mappa-viva .io-l .io-mappa { left: 0; top: 0; }
+.mappa-viva .leaflet-control-attribution { font-size: 10px; border-radius: 4px 0 0 0; background: rgba(255, 255, 255, 0.75); }
+.mappa-viva .leaflet-control-zoom { border: 0; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18); border-radius: 12px; overflow: hidden; }
+.mappa-viva .leaflet-control-zoom a { width: 36px; height: 36px; line-height: 36px; font-size: 20px; color: #1C2430; }
+.mappa-st .apri-mappe { z-index: 1000; }
+@media (prefers-color-scheme: dark) { html[data-tema="auto"] .mappa-viva .leaflet-tile-pane, html[data-tema="auto"] .mappa-tessere > img { filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9); } }
+.mappa-viva .leaflet-control-attribution { border-radius: 0 4px 0 0; }
+/* la stazione già scelta resta su una riga (la classe .scelta serve anche alla scelta del tema) */
+.voce-st.scelta { flex-direction: row; align-items: center; text-align: left; padding: 8px 12px 8px 8px; font-weight: inherit; border-width: 1.5px; }
+.mappa-st { isolation: isolate; }
