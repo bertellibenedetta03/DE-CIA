@@ -2053,3 +2053,40 @@ html[data-tema="scuro"] .mappa-viva .leaflet-tile-pane, html[data-tema="scuro"] 
 .voce-via { display: flex; align-items: center; gap: 12px; padding: 12px 8px; border: 0; border-bottom: 1px solid var(--linea); background: none; font: inherit; font-size: 17px; color: var(--testo); text-align: left; cursor: pointer; }
 .voce-via svg { width: 18px; height: 18px; color: var(--testo-3); }
 .campo-via.scrivi-via input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; display: none; }
+
+/* ---------- Giro 10: schede dei viaggi e statistiche più compatte e gerarchiche ---------- */
+.titolo-v2 { font-size: 22px; margin: 20px 0 10px; }
+.card-viaggio2 { border-radius: 18px; margin-bottom: 14px; }
+.testa-v2 { gap: 10px; padding: 9px 14px 9px 10px; }
+.num-v2 { width: 28px; height: 28px; font-size: 14px; border-width: 2px; }
+.giorno-v2 { font-size: 16px; font-weight: 500; }
+.stato-v2 { font-size: 15px; }
+.corpo-v2 { padding: 12px 16px 14px; }
+.sigle-v2 { gap: 8px; }
+.sigle-v2 .sigla-t { font-size: 13px; }
+.via-v2 { font-size: 13px; margin-top: 3px; }
+.riga-v2 { margin-top: 10px; font-size: 17px; gap: 6px; }
+.riga-v2 > b { font-weight: 700; }
+.rit-v2 { font-size: 16px; }
+.st-v2 { font-weight: 500; }
+.dur-v2 { margin-top: 6px; font-size: 14px; gap: 8px; }
+.dur-v2 svg { width: 17px; height: 17px; }
+
+.stat-testa { padding: 14px 16px; border-radius: 16px; }
+.stat-testa h2 { font-size: 21px; }
+.stat-testa p { font-size: 15px; }
+.foglio-stat .etichetta-sezione { text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 400; color: var(--testo-2); margin: 16px 0 6px; }
+.foglio-stat .segmenti button { font-size: 15px; }
+.stat-card { padding: 14px 16px; border-radius: 16px; }
+.stat-card h3 { font-size: 17px; }
+.stat-card > p.muto { font-size: 14px; margin: 1px 0 10px; }
+.riga-dist { grid-template-columns: 84px 1fr 38px; gap: 10px; margin: 8px 0; font-size: 14px; }
+.barra-dist { height: 10px; border-radius: 5px; }
+.barra-dist i { border-radius: 5px; }
+.riga-dist b { font-weight: 500; font-size: 14px; }
+.riga-giorno { padding: 10px 0; font-size: 15px; }
+.fermata-media > b { font-size: 15px; }
+.riga-media { font-size: 14px; }
+.grafico-rit .g-griglia { stroke: var(--linea); stroke-width: 0.6; }
+.grafico-rit .g-asse { font-size: 9px; fill: var(--testo-3); }
+.leggenda-g { font-size: 13px; }

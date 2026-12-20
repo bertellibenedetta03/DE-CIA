@@ -1689,25 +1689,25 @@
     const giorni = [];
     for (let i = 29; i >= 0; i -= 1) giorni.push(ymdDi(new Date(oggi.getFullYear(), oggi.getMonth(), oggi.getDate() - i)));
     const per = Object.fromEntries(serie.map((x) => [x.d, x.v]));
-    const L = 320; const H = 120; const zero = 80; const passo = L / 30; const scala = 2.4;
+    const L = 320; const H = 130; const zero = 92; const X0 = 24; const passo = (L - X0) / 30; const scala = 4;
     let barre = '';
     const punti = [];
     giorni.forEach((d, i) => {
       const v = per[d];
-      const x = i * passo + passo * 0.2;
-      if (v && v.soppresso) barre += `<rect x="${x.toFixed(1)}" y="${zero - 30}" width="${(passo * 0.6).toFixed(1)}" height="4" rx="2" class="g-sop"/>`;
+      const x = X0 + i * passo + passo * 0.2;
+      if (v && v.soppresso) barre += `<rect x="${x.toFixed(1)}" y="${zero - 68}" width="${(passo * 0.6).toFixed(1)}" height="4" rx="2" class="g-sop"/>`;
       else if (v) {
-        const h = Math.max(2, Math.min(Math.abs(v.rit), 30) * scala);
+        const h = Math.max(2, Math.min(Math.abs(v.rit), v.rit < 0 ? 5 : 20) * scala);
         barre += `<rect x="${x.toFixed(1)}" y="${(v.rit >= 0 ? zero - h : zero).toFixed(1)}" width="${(passo * 0.6).toFixed(1)}" height="${h.toFixed(1)}" rx="2" class="g-${classeRit(v)}"/>`;
       }
       // media degli ultimi 14 giorni con dati
       const fin = giorni.slice(Math.max(0, i - 13), i + 1).map((g) => per[g]).filter((y) => y && !y.soppresso);
-      if (fin.length && v) punti.push([i * passo + passo / 2, zero - (fin.reduce((a, y) => a + Math.min(y.rit, 30), 0) / fin.length) * scala]);
+      if (fin.length && v) punti.push([X0 + i * passo + passo / 2, zero - (fin.reduce((a, y) => a + Math.max(-5, Math.min(y.rit, 20)), 0) / fin.length) * scala]);
     });
     const linea = punti.length > 1 ? `<polyline points="${punti.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ')}" class="g-media"/>` : '';
-    const etichette = [0, 7, 14, 21, 29].map((i) => { const g = ymdData(giorni[i]); return `<text x="${i === 29 ? L : i === 0 ? 0 : (i * passo + passo / 2).toFixed(1)}" y="${H - 4}" text-anchor="${i === 29 ? 'end' : i === 0 ? 'start' : 'middle'}">${g.getDate()}/${g.getMonth() + 1}</text>`; }).join('');
+    const etichette = [0, 7, 14, 21, 29].map((i) => { const g = ymdData(giorni[i]); return `<text x="${i === 29 ? L : (X0 + i * passo + passo / 2).toFixed(1)}" y="${H - 4}" text-anchor="${i === 29 ? 'end' : 'middle'}">${g.getDate()}/${g.getMonth() + 1}</text>`; }).join('');
     return `<svg class="grafico-rit" viewBox="0 0 ${L} ${H}" role="img" aria-label="Storico ritardi degli ultimi 30 giorni">
-        <line x1="0" x2="${L}" y1="${zero}" y2="${zero}" class="g-zero"/>${barre}${linea}${etichette}</svg>`;
+        <text x="0" y="9" class="g-asse">min</text>${[0, 5, 10, 15].map((v) => `<line x1="22" x2="${L}" y1="${zero - v * scala}" y2="${zero - v * scala}" class="${v ? 'g-griglia' : 'g-zero'}"/><text x="0" y="${zero - v * scala + 3}" class="g-asse">${v}</text>`).join('')}${barre}${linea}${etichette}</svg>`;
   }
 
   function apriStatistiche(t) {
