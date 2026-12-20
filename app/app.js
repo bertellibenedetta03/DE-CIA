@@ -859,7 +859,7 @@
     // il viaggio di prova di oggi (16955 + 3963)
     const tratti = D.viaggio.treni.map((t) => ({ categoria: t.numero.length > 4 ? 'REG' : 'RV', numero: t.numero, da: t.da, a: t.a, partenza: minuti(t.partenza), arrivo: minuti(t.arrivo) }));
     const p = tratti[0].partenza; const a = tratti[tratti.length - 1].arrivo;
-    return { s: { tratti, cambi: [{ stazione: D.viaggio.cambio }], partenza: p, arrivo: a, durata: a - p }, data: isoOggi() };
+    return { s: { tratti, cambi: [{ stazione: D.viaggio.cambio }], partenza: p, arrivo: a, durata: a - p }, data: isoOggi(), prova: true };
   }
   function statoViaggio(data, partenza, arrivo) {
     const oggi = isoOggi();
@@ -871,14 +871,26 @@
     if (ora < arrivo) return ['viaggio', 'In viaggio'];
     return ['arrivato', 'Arrivato'];
   }
-  const viaggioFinito = (v) => { const { s, data } = solDelViaggio(v); return statoViaggio(data, s.partenza, s.arrivo)[0] === 'arrivato'; };
+  // Il viaggio di prova (16955 → 3963) si usa nei test a ogni ora con la Regia: è sempre "in corso"
+  const statoDi = (v) => { const x = solDelViaggio(v); return x.prova ? ['viaggio', 'In viaggio'] : statoViaggio(x.data, x.s.partenza, x.s.arrivo); };
+  const viaggioFinito = (v) => statoDi(v)[0] === 'arrivato';
+  const viaggioInCorso = (v) => ['viaggio', 'partenza'].includes(statoDi(v)[0]);
+  // I dati per avvisare il capotreno sul viaggio attuale (primo cambio)
+  function ctxAvviso(s) {
+    if (!s.cambi.length) return null;
+    const a = s.tratti[0]; const b = s.tratti[1];
+    const t = (x) => ({ numero: x.numero, da: x.da, a: x.a, partenza: daMinuti(x.partenza), arrivo: daMinuti(x.arrivo) });
+    return { t1: t(a), t2: t(b), cambio: s.cambi[0].stazione };
+  }
   function cardViaggio(v, i) {
     const { s, data } = solDelViaggio(v);
     const p = s.tratti[0];
     const u = s.tratti[s.tratti.length - 1];
-    const [cl, testo] = statoViaggio(data, s.partenza, s.arrivo);
-    return `<button class="card-viaggio2" data-apri="${esc(v.id)}">
-        <span class="testa-v2 sv-${cl}" data-sv data-data="${esc(data)}" data-p="${s.partenza}" data-a="${s.arrivo}">
+    const [cl, testo] = statoDi(v);
+    const prova = !v.soluzione;
+    const avviso = viaggioInCorso(v) && s.cambi.length;
+    return `<div class="gruppo-v2 ${avviso ? 'con-azione' : ''}"><button class="card-viaggio2" data-apri="${esc(v.id)}">
+        <span class="testa-v2 sv-${cl}" ${prova ? '' : `data-sv data-data="${esc(data)}" data-p="${s.partenza}" data-a="${s.arrivo}"`}>
           <span class="num-v2">${(i || 0) + 1}</span>
           <span class="giorno-v2">${esc(giornoTitolo(data))}</span>
           <b class="stato-v2">${esc(testo)}</b>
@@ -890,7 +902,7 @@
           <span class="dur-v2">${ico('giu')}${durataTesto(s.durata)}</span>
           <span class="riga-v2"><b>${daMinuti(s.arrivo)}</b><span class="rit-v2" data-rit-a="${esc(u.numero)}" data-st="${esc(u.a)}" data-d="${esc(data)}"></span><span class="st-v2" translate="no">${esc(u.a)}</span></span>
         </span>
-      </button>`;
+      </button>${avviso ? `<button type="button" class="azione-v2" data-avvisa-v="${esc(v.id)}">${ico('invia')}<span><b>Avvisa il capotreno</b><small>Se rischi di perdere il cambio</small></span>${ico('avanti')}</button>` : ''}</div>`;
   }
   // Ritardi veri (dallo storico raccolto dall'app) per i viaggi già fatti
   function riempiRitardiViaggi(radice) {
@@ -920,6 +932,12 @@
   }, 20000);
   function collegaCard() {
     riempiRitardiViaggi(schermo);
+    schermo.querySelectorAll('[data-avvisa-v]').forEach((b) => b.addEventListener('click', () => {
+      const v = leggiViaggi().find((x) => x.id === b.dataset.avvisaV);
+      if (!v) return;
+      vibra(10);
+      if (!v.soluzione || eProva(v.soluzione)) apriConferma(); else apriConferma(ctxAvviso(v.soluzione));
+    }));
     schermo.querySelectorAll('[data-apri]').forEach((b) => b.addEventListener('click', () => {
       scrivi('coinc_viaggio_aperto', b.dataset.apri);
       vai('viaggio');
@@ -1834,8 +1852,18 @@
           ${chiaveStazione(c.stazione) ? `<button class="link-d" data-stazione="${esc(chiaveStazione(c.stazione))}">Stazione, mappa e tabellone${ico('avanti')}</button>` : ''}
         </div>`;
     };
+    // Sul viaggio attuale (oggi, non ancora arrivato) c'è "Avvisa il capotreno", subito dopo il cambio
+    const attuale = s.cambi.length && data === isoOggi() && statoViaggio(data, s.partenza, s.arrivo)[0] !== 'arrivato';
+    const ctxA = attuale ? (prova ? null : ctxAvviso(s)) : null;
+    const avvisoHtml = () => {
+      if (!attuale) return '';
+      const mia = stato && stato.mia && (!ctxA || !stato.mia.treno || stato.mia.treno === ctxA.t1.numero) ? stato.mia : null;
+      const ritardo = prova && stato && stato.viaggio ? stato.viaggio.ritardo_min > 0 : true;
+      const c = prova && stato && stato.viaggio ? colore(stato.viaggio.margine_reale) : 'giallo';
+      return `<div class="momento-azione avviso-sol">${richiestaHtml(mia, c, ritardo, ctxA || undefined)}</div>`;
+    };
     let corpo = trattoHtml(primo, 0);
-    s.cambi.forEach((c, i) => { corpo += cambioHtml(c, i) + trattoHtml(s.tratti[i + 1], i + 1); });
+    s.cambi.forEach((c, i) => { corpo += cambioHtml(c, i) + (i === 0 ? avvisoHtml() : '') + trattoHtml(s.tratti[i + 1], i + 1); });
     const nelViaggio = paginaCorrente === 'viaggio';
     const idAvvisi = giaSalvato ? giaSalvato.id : prova ? ID_VIAGGIO : id;
     // Quanto manca alla partenza e all'arrivo (solo per i viaggi di oggi)
@@ -1884,6 +1912,15 @@
     collegaStazioni(schermo);
     schermo.querySelectorAll('[data-tratto]').forEach((b) => b.addEventListener('click', () => apriFermateTratto(s.tratti[+b.dataset.tratto])));
     riempiPille(schermo, s.tratti);
+    const bAvv = $('avvisa');
+    if (bAvv) bAvv.addEventListener('click', () => apriConferma(ctxA || undefined));
+    const bAnn = $('annulla');
+    if (bAnn) bAnn.addEventListener('click', async () => {
+      bAnn.disabled = true;
+      if (leggiCoda()) { scriviCoda(null); notifica('info', 'Richiesta annullata', 'Non la manderemo al capotreno.'); ultimaFirma = ''; disegna(); return; }
+      try { await chiama('annulla', { vid }); notifica('info', 'Richiesta annullata', 'Il capotreno è stato informato dell\'annullamento.'); } catch (e) { toast('errore', 'Non riesco ad annullare', e.message); }
+      aggiorna(true);
+    });
     const agg = $('aggiungi-sol');
     if (agg) agg.addEventListener('click', () => {
       vibra(20);
@@ -2158,13 +2195,15 @@
   function paginaViaggi() {
     const l = leggiViaggi();
     const chiave = (v) => { const { s, data } = solDelViaggio(v); return `${data} ${String(s.partenza).padStart(4, '0')}`; };
-    const prossimi = l.filter((v) => !viaggioFinito(v)).sort((a, b) => (chiave(a) < chiave(b) ? -1 : 1));
+    const inCorso = l.filter(viaggioInCorso).sort((a, b) => (chiave(a) < chiave(b) ? -1 : 1));
+    const prossimi = l.filter((v) => !viaggioFinito(v) && !viaggioInCorso(v)).sort((a, b) => (chiave(a) < chiave(b) ? -1 : 1));
     const passati = l.filter(viaggioFinito).sort((a, b) => (chiave(a) < chiave(b) ? 1 : -1));
     mostra(`
       <h1>I miei viaggi</h1>
       <p class="muto">Viaggi salvati. Ogni viaggio contiene tutte le informazioni utili.</p>
       ${l.length
-        ? `${prossimi.length ? `<h2 class="titolo-v2">Prossimi viaggi</h2>${prossimi.map(cardViaggio).join('')}` : ''}
+        ? `${inCorso.length ? `<h2 class="titolo-v2">Viaggio in corso</h2>${inCorso.map(cardViaggio).join('')}` : ''}
+           ${prossimi.length ? `<h2 class="titolo-v2">Prossimi viaggi</h2>${prossimi.map(cardViaggio).join('')}` : ''}
            ${passati.length ? `<h2 class="titolo-v2">Viaggi passati</h2>${passati.map(cardViaggio).join('')}` : ''}
            <a class="btn btn-secondario" href="#home">${ico('cerca')}Aggiungi un viaggio</a>`
         : `<div class="vuoto"><div class="icona-vuoto">${ico('biglietto')}</div><p class="sottotitolo" style="margin:0 0 4px;color:var(--testo)">Nessun viaggio salvato</p><p class="muto">I viaggi si aggiungono dalla Home: partenza, arrivo, data e ora, poi "Trova treni".</p></div>
@@ -2312,7 +2351,7 @@
       vai('viaggi');
     });
     const bAvvisa = $('avvisa');
-    if (bAvvisa) bAvvisa.addEventListener('click', apriConferma);
+    if (bAvvisa) bAvvisa.addEventListener('click', () => apriConferma());
     const bAnnulla = $('annulla');
     if (bAnnulla) bAnnulla.addEventListener('click', async () => {
       bAnnulla.disabled = true;
@@ -2387,7 +2426,10 @@
     }));
   }
 
-  function richiestaHtml(mia, c, inRitardo) {
+  function richiestaHtml(mia, c, inRitardo, ctx) {
+    const T1 = ctx ? ctx.t1 : D.viaggio.treni[0];
+    const T2 = ctx ? ctx.t2 : D.viaggio.treni[1];
+    const CAMBIO = ctx ? ctx.cambio : D.viaggio.cambio;
     const coda = leggiCoda();
     const attivi = ['inviata', 'vista', 'stiamo_chiedendo', 'nessuna_risposta'];
     if (coda && !(mia && attivi.includes(mia.stato))) {
@@ -2403,14 +2445,14 @@
         return `<div data-tour="avvisa"><button class="btn btn-primario" disabled>${ico('invia')}Avvisa il capotreno</button></div>`;
       }
       return `<div data-tour="avvisa"><button class="btn btn-primario" id="avvisa">${ico('invia')}Avvisa il capotreno</button>
-        <p class="piccolo" style="text-align:center;margin-top:-2px">Il capotreno verifica con la stazione la possibilità di attesa del treno per ${esc(D.viaggio.treni[1].a)}.</p></div>`;
+        <p class="piccolo" style="text-align:center;margin-top:-2px">Il capotreno verifica con la stazione la possibilità di attesa del treno per ${esc(T2.a)}.</p></div>`;
     }
     const ordine = { inviata: 0, vista: 1, nessuna_risposta: 1, stiamo_chiedendo: 2, confermata: 3, rifiutata: 3, non_serve_piu: 3 };
     const n = ordine[mia.stato];
     const passi = [
-      `Richiesta inviata al capotreno del treno delle ${ora(D.viaggio.treni[0].partenza)}`,
+      `Richiesta inviata al capotreno del treno delle ${ora(T1.partenza)}`,
       'Richiesta letta dal capotreno',
-      `Verifica in corso con la stazione di ${D.viaggio.cambio}`,
+      `Verifica in corso con la stazione di ${CAMBIO}`,
       'Risposta',
     ];
     const li = passi
@@ -2419,7 +2461,7 @@
         return `<li class="${cls}">${esc(t)}${i === 0 ? ` <span class="piccolo">alle ${orario(mia.creata_il)}</span>` : ''}</li>`;
       })
       .join('');
-    const t2 = D.viaggio.treni[1];
+    const t2 = T2;
     let esito = '';
     if (mia.stato === 'confermata') esito = `<div class="esito verde">${ico('spunta')}<span>Il treno delle ${ora(t2.partenza)} attenderà il passeggero${D.binari_certi ? `, al binario ${esc(t2.binario_partenza)}` : ''}.</span></div>`;
     if (mia.stato === 'rifiutata') esito = `<div class="esito rosso">${ico('x')}<span>Il treno delle ${ora(t2.partenza)} non può attendere. I treni alternativi sono disponibili alla voce "Se si perde la coincidenza".</span></div>`;
@@ -2641,13 +2683,17 @@
   }
 
   // Conferma prima di avvisare (il campo "nome" è stato tolto: basta un tocco)
-  function apriConferma() {
-    const t1 = D.viaggio.treni[0];
-    const t2 = D.viaggio.treni[1];
+  // ctx (facoltativo): il viaggio attuale { t1, t2, cambio }, con partenza come "7.44".
+  // Senza ctx è il viaggio di prova (16955 → 3963).
+  function apriConferma(ctx) {
+    const c0 = ctx && ctx.t1 ? ctx : null;
+    const t1 = c0 ? c0.t1 : D.viaggio.treni[0];
+    const t2 = c0 ? c0.t2 : D.viaggio.treni[1];
+    const cambioA = c0 ? c0.cambio : D.viaggio.cambio;
     const { f, chiudi } = apriFoglio(`
         <div class="icona-foglio">${ico('invia')}</div>
         <h2>Avvisare il capotreno?</h2>
-        <p class="muto">Il capotreno del treno delle ${ora(t1.partenza)} riceve la richiesta di cambio a ${esc(D.viaggio.cambio)} per il treno delle ${ora(t2.partenza)} per ${esc(t2.a)} e verifica con la stazione la possibilità di attesa.</p>
+        <p class="muto">Il capotreno del treno delle ${ora(t1.partenza)} riceve la richiesta di cambio a ${esc(cambioA)} per il treno delle ${ora(t2.partenza)} per ${esc(t2.a)} e verifica con la stazione la possibilità di attesa.</p>
         <label class="voce-switch" style="text-align:left;margin:0 0 12px;border-top:1px solid var(--linea);border-bottom:1px solid var(--linea)">${ico('assistenza')}<span class="testi-s"><b>Assistenza necessaria</b><span>Disabilità o mobilità ridotta: il capotreno ne è informato e attiva l\'assistenza.</span></span>
           <span class="switch"><input type="checkbox" role="switch" id="assist-c" ${pref().assistenza ? 'checked' : ''}><i></i></span></label>
         <button class="btn btn-conferma" id="conferma">${ico('spunta')}Sì, avvisa il capotreno</button>
@@ -2659,7 +2705,7 @@
     if (bSmsC) bSmsC.addEventListener('click', () => { chiudi(false); setTimeout(apriSms, 230); });
     f.querySelector('#conferma').addEventListener('click', async (e) => {
       e.currentTarget.disabled = true;
-      const extra = { assistenza: f.querySelector('#assist-c').checked, lingua: window.LINGUA.attuale };
+      const extra = { assistenza: f.querySelector('#assist-c').checked, lingua: window.LINGUA.attuale, treno: t1.numero, coincidenza: t2.numero };
       try {
         await chiama('richiesta', { vid, ...extra });
         notifica('ok', 'Messaggio inviato', `Il capotreno del treno delle ${ora(t1.partenza)} ha ricevuto la richiesta.`);
