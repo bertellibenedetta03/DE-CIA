@@ -173,6 +173,7 @@ async function raccogli({ forza = false, max = 24 } = {}) {
   };
   await Promise.all([lavora(), lavora(), lavora(), lavora(), lavora()]);
   st.tentativi = tentativi;
+  if (errori.length) st.errori = errori.map((e) => `${r.ymd} ${e}`);
   // si tengono solo gli ultimi giorni
   const limite = roma(new Date(Date.now() - GIORNI * 86400000)).ymd;
   Object.keys(st.corse).forEach((k) => { if (k.slice(0, 8) < limite) delete st.corse[k]; });
@@ -194,7 +195,8 @@ async function statistiche(treno) {
     .filter((x) => x.n === n)
     .sort((a, b) => (a.d < b.d ? 1 : -1))
     .map((x) => ({ d: x.d, s: x.s, f: x.f.map(([i, ra, rp, s]) => [O.nomi[i], ra, rp, s]) }));
-  return { ok: true, treno: n, dal: st.inizio || null, oggi: roma().ymd, corse };
+  const tentativi = st.tentativi && st.tentativi.n ? st.tentativi.n[n] || 0 : 0;
+  return { ok: true, treno: n, dal: st.inizio || null, oggi: roma().ymd, giri: st.giri || 0, ultimo_giro: st.ultimo ? new Date(st.ultimo).toISOString() : null, salvate_totali: Object.keys(st.corse || {}).length, tentativi_oggi: tentativi, ultimi_errori: st.errori || [], corse };
 }
 
 module.exports = { raccogli, statistiche };
