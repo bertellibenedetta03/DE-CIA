@@ -1219,3 +1219,11 @@ Object.assign(window.TESTI, {"Ritorno": "Rückfahrt", "Calendario": "Kalender"})
     [/^(\d+) tipi di mezzo$/, (n) => `${n} Verkehrsmittel`]
   );
 })();
+
+// ---------- Giro 9 (20/12/2026): statistiche di puntualità, i miei viaggi, via ----------
+(function () {
+  Object.assign(window.TESTI, {"Prossimi viaggi": "Nächste Reisen", "Viaggi passati": "Vergangene Reisen", "In programma": "Geplant", "Arrivato": "Angekommen", "In viaggio": "Unterwegs", "In partenza": "Fährt gleich ab", "via": "über", "Statistiche di puntualità": "Pünktlichkeitsstatistik", "Statistiche": "Statistik", "Soppressi": "Ausgefallen", "Mostra le statistiche per": "Statistik anzeigen für", "Stazione": "Bahnhof", "Caricamento…": "Wird geladen…", "Distribuzione dei ritardi": "Verteilung der Verspätungen", "Ultimi 30 giorni": "Letzte 30 Tage", "In anticipo": "Zu früh", "5-9 min": "5-9 Min.", "10-14 min": "10-14 Min.", "15-29 min": "15-29 Min.", "30+ min": "30+ Min.", "Soppresso": "Ausgefallen", "Storico dei ritardi": "Verspätungsverlauf", "Storico ritardi degli ultimi 30 giorni": "Verspätungsverlauf der letzten 30 Tage", "Media degli ultimi 14 giorni": "Durchschnitt der letzten 14 Tage", "Giorno per giorno": "Tag für Tag", "Ultimi 30 giorni · ritardo in partenza": "Letzte 30 Tage · Verspätung bei Abfahrt", "Ultimi 30 giorni · ritardo in arrivo": "Letzte 30 Tage · Verspätung bei Ankunft", "Ieri": "Gestern", "Oggi": "Heute", "Mostra altri giorni": "Mehr Tage anzeigen", "Ritardo medio per fermata": "Durchschnittliche Verspätung pro Halt", "Dati di esempio": "Beispieldaten", "Lo storico vero di questo treno si sta raccogliendo: ogni giorno l'app salva i ritardi reali e questi numeri vengono sostituiti.": "Der echte Verlauf dieses Zuges wird gerade gesammelt: Jeden Tag speichert die App die echten Verspätungen und ersetzt diese Zahlen.", "Ancora nessun giorno raccolto.": "Noch keine Tage gesammelt.", "Ritardi reali raccolti dall'app da ViaggiaTreno.": "Echte Verspätungen, von der App bei ViaggiaTreno gesammelt.", "Giorni raccolti:": "Gesammelte Tage:", "Seleziona la stazione intermedia": "Zwischenbahnhof wählen", "Stazione intermedia": "Zwischenbahnhof", "Nessuna stazione trovata.": "Kein Bahnhof gefunden.", "In orario": "Pünktlich"});
+  window.MODELLI.unshift(
+    [/^Parte tra (\d+) min$/, (n) => `Abfahrt in ${n} Min.`]
+  );
+})();

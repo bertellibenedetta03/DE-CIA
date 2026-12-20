@@ -1219,3 +1219,11 @@ Object.assign(window.TESTI, {"Ritorno": "Vuelta", "Calendario": "Calendario"});
     [/^(\d+) tipi di mezzo$/, (n) => `${n} medios de transporte`]
   );
 })();
+
+// ---------- Giro 9 (20/12/2026): statistiche di puntualità, i miei viaggi, via ----------
+(function () {
+  Object.assign(window.TESTI, {"Prossimi viaggi": "Próximos viajes", "Viaggi passati": "Viajes pasados", "In programma": "Programado", "Arrivato": "Llegado", "In viaggio": "En viaje", "In partenza": "Saliendo", "via": "vía", "Statistiche di puntualità": "Estadísticas de puntualidad", "Statistiche": "Estadísticas", "Soppressi": "Cancelados", "Mostra le statistiche per": "Mostrar estadísticas de", "Stazione": "Estación", "Caricamento…": "Cargando…", "Distribuzione dei ritardi": "Distribución de los retrasos", "Ultimi 30 giorni": "Últimos 30 días", "In anticipo": "Adelantado", "5-9 min": "5-9 min", "10-14 min": "10-14 min", "15-29 min": "15-29 min", "30+ min": "30+ min", "Soppresso": "Cancelado", "Storico dei ritardi": "Historial de retrasos", "Storico ritardi degli ultimi 30 giorni": "Historial de retrasos de los últimos 30 días", "Media degli ultimi 14 giorni": "Media de los últimos 14 días", "Giorno per giorno": "Día a día", "Ultimi 30 giorni · ritardo in partenza": "Últimos 30 días · retraso en la salida", "Ultimi 30 giorni · ritardo in arrivo": "Últimos 30 días · retraso en la llegada", "Ieri": "Ayer", "Oggi": "Hoy", "Mostra altri giorni": "Mostrar más días", "Ritardo medio per fermata": "Retraso medio por parada", "Dati di esempio": "Datos de ejemplo", "Lo storico vero di questo treno si sta raccogliendo: ogni giorno l'app salva i ritardi reali e questi numeri vengono sostituiti.": "El historial real de este tren se está recogiendo: cada día la app guarda los retrasos reales y estos números se sustituyen.", "Ancora nessun giorno raccolto.": "Aún no hay días recogidos.", "Ritardi reali raccolti dall'app da ViaggiaTreno.": "Retrasos reales recogidos por la app desde ViaggiaTreno.", "Giorni raccolti:": "Días recogidos:", "Seleziona la stazione intermedia": "Selecciona la estación intermedia", "Stazione intermedia": "Estación intermedia", "Nessuna stazione trovata.": "No se ha encontrado ninguna estación.", "In orario": "Puntual"});
+  window.MODELLI.unshift(
+    [/^Parte tra (\d+) min$/, (n) => `Sale en ${n} min`]
+  );
+})();

@@ -1300,3 +1300,11 @@ Object.assign(window.TESTI, {"Ritorno": "Return", "Calendario": "Calendar"});
     [/^(\d+) tipi di mezzo$/, (n) => `${n} transportation modes`]
   );
 })();
+
+// ---------- Giro 9 (20/12/2026): statistiche di puntualità, i miei viaggi, via ----------
+(function () {
+  Object.assign(window.TESTI, {"Prossimi viaggi": "Upcoming journeys", "Viaggi passati": "Past journeys", "In programma": "Scheduled", "Arrivato": "Arrived", "In viaggio": "On the way", "In partenza": "Departing", "via": "via", "Statistiche di puntualità": "Punctuality statistics", "Statistiche": "Statistics", "Soppressi": "Cancelled", "Mostra le statistiche per": "Show statistics for", "Stazione": "Station", "Caricamento…": "Loading…", "Distribuzione dei ritardi": "Delay distribution", "Ultimi 30 giorni": "Last 30 days", "In anticipo": "Early", "5-9 min": "5-9 min", "10-14 min": "10-14 min", "15-29 min": "15-29 min", "30+ min": "30+ min", "Soppresso": "Cancelled", "Storico dei ritardi": "Delay history", "Storico ritardi degli ultimi 30 giorni": "Delay history for the last 30 days", "Media degli ultimi 14 giorni": "Average of the last 14 days", "Giorno per giorno": "Day by day", "Ultimi 30 giorni · ritardo in partenza": "Last 30 days · departure delay", "Ultimi 30 giorni · ritardo in arrivo": "Last 30 days · arrival delay", "Ieri": "Yesterday", "Oggi": "Today", "Mostra altri giorni": "Show more days", "Ritardo medio per fermata": "Average delay per stop", "Dati di esempio": "Example data", "Lo storico vero di questo treno si sta raccogliendo: ogni giorno l'app salva i ritardi reali e questi numeri vengono sostituiti.": "The real history of this train is being collected: every day the app saves the real delays and these numbers are replaced.", "Ancora nessun giorno raccolto.": "No days collected yet.", "Ritardi reali raccolti dall'app da ViaggiaTreno.": "Real delays collected by the app from ViaggiaTreno.", "Giorni raccolti:": "Days collected:", "Seleziona la stazione intermedia": "Select via station", "Stazione intermedia": "Intermediate station", "Nessuna stazione trovata.": "No station found.", "In orario": "On time"});
+  window.MODELLI.unshift(
+    [/^Parte tra (\d+) min$/, (n) => `Leaves in ${n} min`]
+  );
+})();

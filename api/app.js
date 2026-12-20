@@ -14,6 +14,8 @@
 //   POST ?azione=invia-promemoria manda gli avvisi arrivati all'ora giusta: la chiama
 //                                Supabase ogni minuto (migrazione 008_promemoria.sql)
 //   POST ?azione=sms-regia       la Regia inserisce a mano una richiesta arrivata per SMS
+//   GET  ?azione=statistiche&treno=3988  storico dei ritardi di un treno (ultimi 30 giorni)
+//   POST ?azione=raccogli-ritardi  legge su ViaggiaTreno i treni di oggi già arrivati (api/_ritardi.js)
 //   POST ?azione=prova           salva la prova del ritardo per questo viaggiatore
 //   GET  ?azione=prove&vid=...   le prove del ritardo salvate per questo viaggiatore
 //
@@ -50,6 +52,8 @@ const TESTI_PUSH = {
   non_serve_piu: ['Arrivi in tempo', 'Il treno ha recuperato: nessuna attesa necessaria.'],
   nessuna_risposta: ['Ancora nessuna risposta', 'Ti abbiamo preparato le alternative, per sicurezza.'],
 };
+
+const ritardi = require('./_ritardi');
 
 let webpush = null;
 try {
@@ -570,6 +574,10 @@ module.exports = async function handler(req, res) {
   try {
     if (req.method === 'GET' && azione === 'stato') return res.status(200).json(await stato(req));
     if (req.method === 'GET' && azione === 'prove') return res.status(200).json(await prove(req));
+    if (req.method === 'GET' && azione === 'statistiche') {
+      res.setHeader('Cache-Control', 'public, max-age=120');
+      return res.status(200).json(await ritardi.statistiche(req.query.treno));
+    }
     if (req.method !== 'POST') return res.status(405).json({ ok: false, errore: 'Metodo non permesso' });
     const b = req.body && typeof req.body === 'object' ? req.body : {};
     const azioni = {
@@ -580,7 +588,13 @@ module.exports = async function handler(req, res) {
       'push-iscrivi': pushIscrivi,
       'push-prova': pushProva,
       promemoria,
-      'invia-promemoria': inviaPromemoria,
+      // Il timer di Supabase chiama ogni minuto: ogni 10 minuti si raccolgono anche i ritardi
+      'invia-promemoria': async (x) => {
+        const giro = new Date().getUTCMinutes() % 10 === 3 ? ritardi.raccogli().catch((e) => ({ ok: false, errore: e.message })) : null;
+        const esito = await inviaPromemoria(x);
+        return giro ? { ...esito, ritardi: await giro } : esito;
+      },
+      'raccogli-ritardi': () => ritardi.raccogli(),
       'sms-regia': smsRegia,
       prova: salvaProva,
     };
