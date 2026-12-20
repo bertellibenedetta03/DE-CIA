@@ -1227,3 +1227,6 @@ Object.assign(window.TESTI, {"Ritorno": "Vuelta", "Calendario": "Calendario"});
     [/^Parte tra (\d+) min$/, (n) => `Sale en ${n} min`]
   );
 })();
+
+// ---------- Giro 11 (20/12/2026): avvisa il capotreno sul viaggio in corso ----------
+Object.assign(window.TESTI, {"Viaggio in corso": "Viaje en curso", "Se rischi di perdere il cambio": "Si puedes perder el transbordo"});

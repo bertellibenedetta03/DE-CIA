@@ -2090,3 +2090,19 @@ html[data-tema="scuro"] .mappa-viva .leaflet-tile-pane, html[data-tema="scuro"] 
 .grafico-rit .g-griglia { stroke: var(--linea); stroke-width: 0.6; }
 .grafico-rit .g-asse { font-size: 9px; fill: var(--testo-3); }
 .leggenda-g { font-size: 13px; }
+
+/* ---------- Avvisa il capotreno sul viaggio in corso ---------- */
+.gruppo-v2 { margin: 0 0 14px; }
+.gruppo-v2 .card-viaggio2 { margin: 0; }
+.gruppo-v2.con-azione .card-viaggio2 { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.azione-v2 {
+  display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 16px; border: 0; border-top: 1px solid var(--linea);
+  border-radius: 0 0 18px 18px; background: var(--blu); color: #fff; font: inherit; text-align: left; cursor: pointer; box-shadow: var(--ombra);
+}
+.azione-v2 > svg { width: 20px; height: 20px; flex: none; }
+.azione-v2 > span { flex: 1; }
+.azione-v2 b { display: block; font-size: 16px; }
+.azione-v2 small { display: block; font-size: 13px; opacity: 0.85; }
+.azione-v2:active { filter: brightness(0.92); }
+.avviso-sol { margin: 0 0 14px; }
+.avviso-sol .btn { margin-bottom: 6px; }
