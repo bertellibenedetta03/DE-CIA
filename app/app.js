@@ -103,14 +103,14 @@
       </g>
     </svg>
     <svg class="treno-c" viewBox="0 0 132 22" aria-hidden="true">
-      <path d="M2 3h38v14H2a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" fill="#1A4FA3"/>
-      <path d="M43 3h38v14H43z" fill="#1A4FA3"/>
-      <path d="M84 3h30c8 0 14 6 16 12v1a1 1 0 0 1-1 1H84z" fill="#1A4FA3"/>
+      <path d="M2 3h38v14H2a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" fill="#6E95EF"/>
+      <path d="M43 3h38v14H43z" fill="#6E95EF"/>
+      <path d="M84 3h30c8 0 14 6 16 12v1a1 1 0 0 1-1 1H84z" fill="#6E95EF"/>
       <g fill="#fff"><rect x="5" y="6" width="7" height="4" rx="1"/><rect x="15" y="6" width="7" height="4" rx="1"/><rect x="25" y="6" width="7" height="4" rx="1"/>
       <rect x="47" y="6" width="7" height="4" rx="1"/><rect x="57" y="6" width="7" height="4" rx="1"/><rect x="67" y="6" width="7" height="4" rx="1"/>
       <rect x="88" y="6" width="7" height="4" rx="1"/><rect x="98" y="6" width="7" height="4" rx="1"/><path d="M110 6h4c4 0 8 2 10 5h-14z"/></g>
-      <rect x="1" y="12" width="128" height="1.6" fill="#2E8BD6"/>
-      <g fill="#1C2430"><circle cx="9" cy="19" r="2.4"/><circle cx="33" cy="19" r="2.4"/><circle cx="50" cy="19" r="2.4"/><circle cx="74" cy="19" r="2.4"/><circle cx="91" cy="19" r="2.4"/><circle cx="118" cy="19" r="2.4"/></g>
+      <rect x="1" y="12" width="128" height="1.6" fill="#1F2125"/>
+      <g fill="var(--testo)"><circle cx="9" cy="19" r="2.4"/><circle cx="33" cy="19" r="2.4"/><circle cx="50" cy="19" r="2.4"/><circle cx="74" cy="19" r="2.4"/><circle cx="91" cy="19" r="2.4"/><circle cx="118" cy="19" r="2.4"/></g>
     </svg>`;
 
   // ---------- Memoria del telefono (con riserva se è bloccata) ----------
@@ -1172,7 +1172,7 @@
     : `${r.arrivo ? 'Arrivo' : 'Partenza'} ${giornoTesto(r.data)} ${r.arrivo ? 'entro le' : 'alle'} ${ora(r.ora)}`);
   // Sigla del treno con il segno dei treni regionali (due strisce verde e rossa, disegno stilizzato:
   // il logo ufficiale Trenitalia è un marchio registrato e non va copiato senza permesso)
-  const SEGNO_TRENO = '<svg class="segno-fs" viewBox="0 0 26 16" aria-hidden="true"><path d="M7 15 13.2 3.6C14.3 1.7 15.9 1 18 1h7.5l-1.6 3h-5.6c-1 0-1.6.4-2.1 1.3L10.6 15Z" fill="#00866B"/><path d="M1 15 7.2 3.6C8.3 1.7 9.9 1 12 1h1.6l-1.6 3h-.1c-1 0-1.6.4-2.1 1.3L4.6 15Z" fill="#E2231A"/></svg>';
+  const SEGNO_TRENO = '<svg class="segno-fs" viewBox="0 0 26 16" aria-hidden="true"><path d="M7 15 13.2 3.6C14.3 1.7 15.9 1 18 1h7.5l-1.6 3h-5.6c-1 0-1.6.4-2.1 1.3L10.6 15Z" fill="currentColor"/><path d="M1 15 7.2 3.6C8.3 1.7 9.9 1 12 1h1.6l-1.6 3h-.1c-1 0-1.6.4-2.1 1.3L4.6 15Z" fill="currentColor" opacity="0.55"/></svg>';
   const siglaDa = (categoria, numero) => `<span class="sigla-t" translate="no">${SEGNO_TRENO}${esc(categoria)} ${esc(numero)}</span>`;
   const sigla = (t) => siglaDa(t.categoria, t.numero);
   // Freccia tra partenza e arrivo, con sopra la durata
@@ -2718,7 +2718,7 @@
                       <span class="conta assist ${k.assist ? '' : 'zero'}">${ico('assistenza')}${k.assist}</span>
                     </span></li>`;
                 }).join('')}</ul>
-                <p class="piccolo" style="margin:6px 0 0">Richieste (blu) e richieste con assistenza (viola) per ogni coincidenza.</p></details>`,
+                <p class="piccolo" style="margin:6px 0 0">Richieste (blu) e richieste con assistenza (grigio) per ogni coincidenza.</p></details>`,
             };
           }
           if (tipo === 'nodo') return { classe: 'nodo', sotto: '<span class="tag-f">coincidenze</span>', dopo: `<details class="coinc-f" data-sez="ct-${esc(nome)}" ${aperto(`ct-${nome}`, false)}><summary>Coincidenze a ${esc(nome)}${ico('avanti')}</summary><p class="piccolo" style="margin:6px 0 0">Elenco non disponibile nel prototipo.</p></details>` };
@@ -2955,7 +2955,7 @@
         ${voce('#info', 'info', 'Info sull\'app')}
         <li><button id="elimina" class="rossa">${ico('cestino')}Elimina account</button></li>
       </ul></div>
-      <button class="btn btn-distruttivo" id="esci" style="margin-top:22px">${ico('esci')}Esci</button>
+      <button class="btn btn-secondario" id="esci" style="margin-top:22px">${ico('esci')}Esci</button>
       <p class="piccolo" style="text-align:center">Prototipo DE CIA · dati di prova, nessun costo. <a href="#regia">Area del gruppo (regia)</a></p>`);
     $('esci').addEventListener('click', esci);
     if ($('prove-acc')) $('prove-acc').addEventListener('click', apriProve);
@@ -2999,7 +2999,7 @@
     h.classList.toggle('testo-molto-grande', p.testo === 'molto-grande');
     ['grassetto', 'contrasto', 'forme-bottoni', 'meno-movimento'].forEach((c) => h.classList.toggle(c, Boolean(p[c])));
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', temaScuro(p) ? '#0E131A' : '#F5F7FA');
+    if (meta) meta.setAttribute('content', getComputedStyle(h).getPropertyValue('--sfondo').trim());
   }
   function cambiaPref(k, v) {
     const p = pref();
@@ -3311,7 +3311,7 @@
     mostra(`${tornaAccount()}
       <h1>Info sull'app</h1>
       <div class="card profilo-testa" style="margin-top:14px">
-        <span class="avatar-grande" style="background:var(--blu);color:#fff">${ico('percorso')}</span>
+        <span class="avatar-grande" style="background:var(--blu);color:var(--su-blu)">${ico('percorso')}</span>
         <div><p class="sottotitolo" style="margin:0">Coincidenze</p><p class="muto" style="margin:0">Prototipo 0.4 · dicembre 2026</p></div>
       </div>
       <div class="card">
@@ -3343,7 +3343,7 @@
     const domande = s === 'capotreno' ? [
       ['Come collego il mio treno?', 'In "Il mio treno" si inserisce il numero del treno in servizio e si seleziona "Collega". Nel prototipo è disponibile il treno 16955.'],
       ['Dove vedo le richieste dei passeggeri?', 'In "A bordo", con una notifica per ogni nuova richiesta.'],
-      ['Cosa vuol dire l\'icona viola?', 'Passeggero con disabilità o mobilità ridotta: richiede più tempo per il cambio. Queste richieste sono conteggiate a parte.'],
+      ['Cosa vuol dire l\'icona grigia?', 'Passeggero con disabilità o mobilità ridotta: richiede più tempo per il cambio. Queste richieste sono conteggiate a parte.'],
       ['Un messaggio è in un\'altra lingua', 'Il comando "Traduci" sotto il messaggio lo traduce. I numeri dei treni restano invariati.'],
       ['Come rispondo ai passeggeri?', 'Dopo il contatto con il capostazione si seleziona una risposta, inviata a tutti i passeggeri della coincidenza.'],
     ] : [
@@ -3489,7 +3489,7 @@
 
   function sceltaLingua() {
     const L = window.LINGUA.attuale;
-    const voce = (cod, nome) => `<li><button data-l="${cod}" translate="no">${nome}${L === cod ? `<span class="freccia" style="color:var(--blu)">${ico('spunta')}</span>` : ''}</button></li>`;
+    const voce = (cod, nome) => `<li><button data-l="${cod}" translate="no">${nome}${L === cod ? `<span class="freccia" style="color:var(--blu-testo)">${ico('spunta')}</span>` : ''}</button></li>`;
     const { f, chiudi } = apriFoglio(`<div class="icona-foglio">${ico('lingua')}</div><h2>Lingua</h2>
       <ul class="voci" style="margin-bottom:12px">${Object.entries(window.LINGUA.nomi).map(([c, n]) => voce(c, n)).join('')}</ul>
       <button class="btn btn-terziario" data-chiudi>Annulla</button>`);
@@ -3611,7 +3611,7 @@
     ],
     capotreno: [
       { sel: '[data-tour="treno-ct"]', titolo: 'Treno in corso', testo: 'Inserendo il numero del treno in servizio l\'app mostra fermate, ritardo e passeggeri in coincidenza.' },
-      { sel: '[data-tour="tab-bordo"]', titolo: 'A bordo', testo: 'Qui arrivano in tempo reale le richieste dei passeggeri. Chi ha bisogno di assistenza ha un\'icona viola ed è contato a parte.' },
+      { sel: '[data-tour="tab-bordo"]', titolo: 'A bordo', testo: 'Qui arrivano in tempo reale le richieste dei passeggeri. Chi ha bisogno di assistenza ha un\'icona grigia ed è contato a parte.' },
       { sel: '[data-tour="campanella"]', titolo: 'Le notifiche', testo: 'Nuove richieste e ritardi restano disponibili qui, in alto a destra.' },
       { sel: '[data-tour="tab-account"]', titolo: 'Profilo', testo: 'Numeri utili, aspetto, accessibilità e uscita.' },
       { sel: '#tasto-aiuto', titolo: 'Serve aiuto?', testo: 'Il punto di domanda in alto a sinistra apre l\'aiuto.' },

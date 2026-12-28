@@ -288,3 +288,14 @@ Le misure delle scritte sono state prese dagli screenshot del caso studio (altez
 6. **I miei viaggi**: sopra ogni viaggio "Condividi" ed "Elimina", gli stessi tasti scorrendo la scheda verso sinistra. Il cambio da fare è in evidenza, con i minuti e il colore.
 7. **Stazione**: orari, servizi (biglietteria, bar, bagni…) e mappa al posto del tabellone. Tolte le indicazioni a piedi. I dati sono in `app/dati.js`, voce `servizi` di ogni stazione, con le fonti. **Da verificare sul posto**: orari del bar di Monselice, orari della biglietteria di Ferrara, sala d'attesa di Bevilacqua.
 8. **Viaggio di prova con la Regia**: cercare Bevilacqua → Ferrara la mattina e scegliere il treno delle 6.44.
+
+### H14. Quattordicesimo giro (28 dicembre 2026): nuovi colori
+
+1. **Regola 60-30-10**: 60% sfondo chiaro e schede bianche, 30% testi neri e grigio scuro, 10% colore primario `#6E95EF` (bottoni principali, elementi attivi, linea del viaggio).
+2. **Testo scuro sul colore primario**: il testo bianco su `#6E95EF` ha un contrasto di 2,96 (il minimo leggibile è 4,5); con il testo scuro è 5,4.
+3. **Rosso, giallo e verde**: semaforo del cambio, ritardi, statistiche, salita e discesa, esiti sì/no. Il rosso resta anche per eliminare e per gli errori. Tolti viola, arancione e azzurro.
+4. **Colore di sfondo**: `#FFFCFB`, provvisorio. Il codice ricevuto era `#FFFCGB`, ma nei codici dei colori la lettera G non esiste. Per cambiarlo:
+   1. aprire `app/app.css` e cercare `COLORE DI SFONDO`: è la voce `--sfondo`, l'unica che conta per le pagine;
+   2. scrivere lo stesso codice in `app/index.html` (`theme-color`) e in `app/manifest.webmanifest`, che colorano solo la schermata di avvio;
+   3. in `app/sw.js` aumentare di uno il numero di `coincidenze-v29`.
+5. **Tema scuro**: stesso colore primario, sfondo quasi nero, testi chiari.
