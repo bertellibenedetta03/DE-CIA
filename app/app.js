@@ -76,6 +76,11 @@
     frecciadx: '<path d="M5 12h14M13 6l6 6-6 6"/>',
     su: '<path d="m18 15-6-6-6 6"/>',
     giu: '<path d="m6 9 6 6 6-6"/>',
+    tazza: '<path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5Z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17M8 3v2M12 3v2"/>',
+    bagno: '<circle cx="7" cy="4" r="1.6"/><circle cx="17" cy="4" r="1.6"/><path d="M12 3v18M5 9h4v6H8v5H6v-5H5ZM17 8.5l-3 7h2v4.5h2v-4.5h2Z"/>',
+    acqua: '<path d="M9 2h6M10 2v4l-2 3v11a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V9l-2-3V2M8 13h8"/>',
+    accesso: '<circle cx="11" cy="4" r="1.8"/><path d="M11 8v6h5l2.5 5M11 10.5h4"/><path d="M8.5 11.5a5 5 0 1 0 6 7"/>',
+    salva: '<path d="M7 3h10a2 2 0 0 1 2 2v16l-7-4.5L5 21V5a2 2 0 0 1 2-2Z"/>',
     piu: '<path d="M12 5v14M5 12h14"/>',
     esterno: '<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
     posizione: '<path d="M20 10c0 4.99-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 14.99 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
@@ -375,11 +380,12 @@
   }
 
   // ---------- Fogli dal basso ----------
-  function apriFoglio(html) {
+  // conX: una X sempre visibile in alto a destra, per i fogli lunghi
+  function apriFoglio(html, conX) {
     foglioAperto = true;
     const f = document.createElement('div');
     f.className = 'foglio';
-    f.innerHTML = `<div class="card" role="dialog" aria-modal="true"><div class="maniglia"></div>${html}</div>`;
+    f.innerHTML = `<div class="card" role="dialog" aria-modal="true"><div class="maniglia"></div>${conX ? `<div class="chiudi-x"><button type="button" aria-label="Chiudi">${ico('x')}</button></div>` : ''}${html}</div>`;
     document.body.appendChild(f);
     let chiuso = false;
     const chiudi = (ridisegna) => {
@@ -394,6 +400,7 @@
       }, 200);
     };
     f.addEventListener('click', (e) => { if (e.target === f) chiudi(); });
+    if (conX) f.querySelector('.chiudi-x button').addEventListener('click', () => chiudi(false));
     return { f, chiudi };
   }
 
@@ -573,7 +580,10 @@
       $('tasto-aiuto').hidden = !sessione() || paginaCorrente === 'regia';
     }
     const t = schermo.querySelector('h1, .saluto');
-    const tt = t && t.dataset.titolo;
+    // In Home il nome dell'app, sempre visibile (si scrive in dati.js, voce nome_app)
+    const inHome = paginaCorrente === 'home';
+    const tt = inHome ? D.nome_app : t && t.dataset.titolo;
+    $('barra').classList.toggle('con-nome', inHome);
     $('titolo-barra').textContent = tt || (t ? t.textContent.trim() : '');
     if (tt) $('titolo-barra').setAttribute('translate', 'no'); else $('titolo-barra').removeAttribute('translate');
   }
@@ -865,22 +875,46 @@
     return { t1: t(a), t2: t(b), cambio: s.cambi[0].stazione };
   }
   // Viaggio in corso: scheda grande, con il ritardo reale e "Avvisa il capotreno".
-  // Prossimi viaggi: una riga compatta e neutra. Tutte e due si eliminano scorrendo verso sinistra.
+  // Prossimi viaggi: scheda neutra. Sopra ogni viaggio "Condividi" ed "Elimina";
+  // gli stessi due tasti compaiono scorrendo la scheda verso sinistra.
   function cardViaggio(v) {
-    return `<div class="scorri-v" data-scorri="${esc(v.id)}">
-        <button type="button" class="elimina-v" data-elimina="${esc(v.id)}" aria-label="Elimina il viaggio">${ico('cestino')}</button>
-        <div class="davanti-v">${viaggioInCorso(v) ? cardInCorso(v) : cardProssimo(v)}</div>
+    const id = esc(v.id);
+    return `<div class="voce-v">
+        <div class="testa-sv">
+          <b>${esc(giornoTitolo(solDelViaggio(v).data))}</b>
+          <button type="button" data-condividi="${id}">${ico('condividi')}Condividi</button>
+          <button type="button" class="rosso" data-elimina="${id}">${ico('cestino')}Elimina</button>
+        </div>
+        <div class="scorri-v" data-scorri="${id}">
+          <div class="sotto-v">
+            <button type="button" class="condividi-v" data-condividi="${id}" aria-label="Condividi il viaggio">${ico('condividi')}</button>
+            <button type="button" class="elimina-v" data-elimina="${id}" data-subito aria-label="Elimina il viaggio">${ico('cestino')}</button>
+          </div>
+          <div class="davanti-v">${viaggioInCorso(v) ? cardInCorso(v) : cardProssimo(v)}</div>
+        </div>
       </div>`;
   }
+  // Il cambio da fare, in evidenza nella scheda, con il colore del margine
+  function cambioInScheda(v) {
+    const { s, data, prova } = solDelViaggio(v);
+    if (!s.cambi.length) return '';
+    const V = contestoViaggio(prova ? viaggioProvaSoluzione() : s, data, Boolean(prova));
+    return s.cambi.map((c, i) => {
+      const cl = i ? 'verde' : V.colore;
+      const destra = !i && V.persa ? 'Coincidenza persa' : `${i ? c.minuti : V.minuti} min`;
+      return `<span class="cambio-v ${cl}">${ico('scambia')}<b>Cambio a ${esc(c.stazione)}</b><em>${destra}</em></span>`;
+    }).join('');
+  }
   function cardProssimo(v) {
-    const { s, data } = solDelViaggio(v);
+    const { s } = solDelViaggio(v);
     const u = s.tratti[s.tratti.length - 1];
     return `<button class="riga-pv" data-apri="${esc(v.id)}">
-        <span class="testo-pv"><small>${esc(giornoTitolo(data))}</small>
+        <span class="testo-pv">
           <b><span>${daMinuti(s.partenza)}</span> <span translate="no">${esc(s.tratti[0].da)}</span></b>
           <b><span>${daMinuti(s.arrivo)}</span> <span translate="no">${esc(u.a)}</span></b></span>
         <span class="lato-pv">${s.tratti.map(sigla).join('')}</span>
         ${ico('avanti')}
+        ${cambioInScheda(v)}
       </button>`;
   }
   function cardInCorso(v) {
@@ -894,13 +928,12 @@
     if (!prova) caricaVivo(s.tratti, data);
     return `<div class="gruppo-v2 ${s.cambi.length ? 'con-azione' : ''}"><button class="card-viaggio2" data-apri="${esc(v.id)}">
         <span class="testa-v2 sv-${cl}" ${prova ? '' : `data-sv data-data="${esc(data)}" data-p="${s.partenza}" data-a="${s.arrivo + Math.max(0, ritardoArrivo(s, data))}"`}>
-          <span class="giorno-v2">${esc(giornoTitolo(data))}</span>
           <b class="stato-v2">${esc(testo)}</b>
         </span>
         <span class="corpo-v2">
           <span class="sigle-v2">${s.tratti.map(sigla).join('')}</span>
           <span class="riga-v2"><b>${daMinuti(s.partenza)}</b><span class="st-v2" translate="no">${esc(p.da)}</span>${ritHtml(ritardi[0])}</span>
-          <span class="dur-v2">${ico('giu')}${durataTesto(s.durata)}</span>
+          ${cambioInScheda(v) || `<span class="dur-v2">${ico('giu')}${durataTesto(s.durata)}</span>`}
           <span class="riga-v2"><b>${daMinuti(s.arrivo)}</b><span class="st-v2" translate="no">${esc(u.a)}</span>${ritHtml(ritardi[1])}</span>
         </span>
       </button>${s.cambi.length ? `<button type="button" class="azione-v2" data-avvisa-v="${esc(v.id)}">${ico('invia')}<span><b>Avvisa il capotreno</b><small>Se rischi di perdere il cambio</small></span>${ico('avanti')}</button>` : ''}</div>`;
@@ -928,20 +961,29 @@
       vai('viaggio');
     }));
     schermo.querySelectorAll('[data-scorri]').forEach(collegaScorri);
-    schermo.querySelectorAll('[data-elimina]').forEach((b) => b.addEventListener('click', () => {
+    schermo.querySelectorAll('[data-elimina]').forEach((b) => b.addEventListener('click', async () => {
       vibra(15);
+      if (b.dataset.subito === undefined && !(await confermaRimozione())) return;
       rimuoviViaggio(b.dataset.elimina);
       ultimaFirma = '';
       disegna(true);
     }));
+    schermo.querySelectorAll('[data-condividi]').forEach((b) => b.addEventListener('click', () => {
+      const v = leggiViaggi().find((x) => x.id === b.dataset.condividi);
+      if (!v) return;
+      vibra(6);
+      const { s, data } = solDelViaggio(v);
+      condividiViaggio(s, data);
+    }));
   }
+  const confermaRimozione = () => chiediConferma({ icona: 'cestino', titolo: 'Eliminare il viaggio?', testo: 'Il viaggio sarà tolto da "I miei viaggi" e i suoi avvisi saranno interrotti.', si: 'Elimina', classeSi: 'btn-distruttivo' });
   function rimuoviViaggio(id) {
     salvaViaggi(leggiViaggi().filter((x) => x.id !== id));
     togliAvvisi(id);
     toast('ok', 'Viaggio rimosso');
   }
-  // Scorrere la scheda verso sinistra scopre il riquadro con il cestino
-  const LARGO_CESTINO = 92;
+  // Scorrere la scheda verso sinistra scopre i tasti Condividi ed Elimina
+  const LARGO_TASTI = 160;
   function collegaScorri(el) {
     const davanti = el.querySelector('.davanti-v');
     let x0 = 0; let y0 = 0; let base = 0; let dx = 0; let attivo = false; let mosso = false; let dito = null;
@@ -958,7 +1000,7 @@
     davanti.addEventListener('pointerdown', (e) => {
       if (e.button) return;
       x0 = e.clientX; y0 = e.clientY; dx = 0; attivo = false; mosso = false; dito = e.pointerId;
-      base = el.classList.contains('aperto') ? -LARGO_CESTINO : 0;
+      base = el.classList.contains('aperto') ? -LARGO_TASTI : 0;
     });
     davanti.addEventListener('pointermove', (e) => {
       if (dito !== e.pointerId) return;
@@ -969,21 +1011,21 @@
         chiudiAltri();
         try { davanti.setPointerCapture(e.pointerId); } catch (err) { /* niente */ }
       }
-      metti(Math.max(-LARGO_CESTINO - 24, Math.min(0, base + dx)), false);
+      metti(Math.max(-LARGO_TASTI - 24, Math.min(0, base + dx)), false);
     });
     const fine = (e) => {
       if (dito !== e.pointerId) return;
       dito = null;
       if (!attivo) return;
       attivo = false;
-      const apri = base + dx < -LARGO_CESTINO / 2;
+      const apri = base + dx < -LARGO_TASTI / 2;
       el.classList.toggle('aperto', apri);
-      metti(apri ? -LARGO_CESTINO : 0, true);
+      metti(apri ? -LARGO_TASTI : 0, true);
       if (apri) vibra(6);
     };
     davanti.addEventListener('pointerup', fine);
     davanti.addEventListener('pointercancel', fine);
-    // Dopo lo scorrimento, o con il cestino scoperto, il tocco non apre il viaggio
+    // Dopo lo scorrimento, o con i tasti scoperti, il tocco non apre il viaggio
     davanti.addEventListener('click', (e) => {
       if (!mosso && !el.classList.contains('aperto')) return;
       e.preventDefault(); e.stopPropagation();
@@ -1001,7 +1043,6 @@
     scrivi('coinc_viaggio_aperto', ID_VIAGGIO);
     notifica('ok', c ? 'Viaggio aggiornato' : 'Viaggio salvato', 'Il viaggio è disponibile in "I miei viaggi". Eventuali variazioni saranno notificate.');
     vibra(20);
-    appenaSalvato = true;
     disegna(true);
   }
 
@@ -1013,46 +1054,33 @@
     ['rimborso', 'Con un ritardo all\'arrivo di almeno 60 minuti può spettare un indennizzo, secondo il prezzo del biglietto.'],
     ['assistenza', 'Le persone con disabilità o mobilità ridotta possono richiedere assistenza gratuita alla Sala Blu RFI.'],
   ];
-  let appenaSalvato = false;
   function saluto() {
     const h = Math.floor(oraRoma() / 60);
     return h >= 5 && h < 13 ? 'Buongiorno' : h >= 13 && h < 18 ? 'Buon pomeriggio' : 'Buonasera';
   }
   function paginaHome() {
     const acc = leggiJson('coinc_account', {}) || {};
-    const salvati = leggiViaggi().filter((v) => !viaggioFinito(v));
     const recenti = leggiRecenti();
     mostra(`
       <p class="saluto">${saluto()}${acc.nome ? `, ${esc(acc.nome)}` : ''}</p>
       <p class="sotto-saluto">Aggiungi un treno</p>
       <div data-tour="cerca">
-        ${cercaNumeroHtml()}
-        <p class="oppure"><span>oppure</span></p>
         ${pianificaHtml(leggiRicercaTreni())}
       </div>
       ${recenti.length ? `<p class="etichetta-sezione">Ricerche recenti</p>
       <div class="recenti">${recenti.map((x, i) => `
         <button class="riga-cg" data-recente="${i}">
-          ${x.treno ? `<span class="ic-tr">${ico('trenino')}</span>` : fotoStazione(chiaveStazione(x.da), 'mini')}
-          <span class="t-cg">${x.treno ? siglaDa(x.categoria, x.treno) : ''}<span class="rotta-r"><span translate="no">${esc(x.da)}</span>${ico('frecciadx')}<span translate="no">${esc(x.a)}</span></span></span>
+          ${fotoStazione(chiaveStazione(x.da), 'mini')}
+          <span class="t-cg"><span class="rotta-r"><span translate="no">${esc(x.da)}</span>${ico('frecciadx')}<span translate="no">${esc(x.a)}</span></span></span>
           <span class="freccia">${ico('avanti')}</span>
         </button>`).join('')}</div>` : ''}
-      ${salvati.length ? `<p class="etichetta-sezione" id="sezione-salvati">I miei viaggi</p>${salvati.map(cardViaggio).join('')}` : ''}
       <p class="etichetta-sezione">Lo sapevi che</p>
       <div class="sapevi" role="list">${LO_SAPEVI.map(([i, t], k) => `<div class="sapevi-c" role="listitem" style="--i:${k}"><span>${ico(i)}</span><p>${esc(t)}</p></div>`).join('')}</div>`);
-    collegaCercaNumero();
     collegaPianifica();
     collegaRecenti();
-    if (appenaSalvato) {
-      appenaSalvato = false;
-      const sez = $('sezione-salvati');
-      if (sez) setTimeout(() => { sez.scrollIntoView({ behavior: 'smooth', block: 'start' }); const c = schermo.querySelector('.card-viaggio2'); if (c) c.classList.add('evidenzia'); }, 650);
-    }
-    collegaCard();
   }
 
-  // ---------- Cerca il numero del treno ----------
-  let testoCerca = '';
+  // ---------- Posizione e stazioni preferite ----------
   let posizione = leggiJson('coinc_posizione', null);
   const senzaAccenti = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   function distanzaKm(a, b) {
@@ -1063,30 +1091,7 @@
     return 12742 * Math.asin(Math.sqrt(h));
   }
   const kmTesto = (km) => (km < 1 ? `${Math.round(km * 1000)} m` : `${km.toLocaleString(LOC, { maximumFractionDigits: km < 10 ? 1 : 0 })} km`);
-  const eBiglietto = (q) => /^[A-Z0-9]{8,14}$/.test(q) && /\d/.test(q) && /[A-Z]/.test(q);
 
-  function cercaNumeroHtml() {
-    return `<div class="cerca-g treno">
-        <span class="ic-cg">${ico('trenino')}</span>
-        <label class="testo-cg"><small>Numero del treno</small>
-          <input type="search" id="cg" inputmode="numeric" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Esempio: 16981" aria-label="Numero del treno" value="${esc(testoCerca)}"></label>
-        <button type="button" class="via-cg" id="cg-via" aria-label="Cancella" ${testoCerca.trim() ? '' : 'hidden'}>${ico('x')}</button>
-      </div>
-      <div class="esiti-cg" id="cg-esiti"></div>`;
-  }
-
-  // Il treno con esattamente questo numero: la prossima corsa non ancora conclusa (oggi o nei prossimi giorni)
-  function trovaTreno(numero) {
-    if (!TR || !numero) return null;
-    const nomi = Object.values(STAZ()).map((x) => x.nome);
-    const g = daIso(isoOggi());
-    for (let i = 0; i < 8; i += 1) {
-      const giorno = new Date(g.getFullYear(), g.getMonth(), g.getDate() + i, 12);
-      const sol = TR.treniPerNumero(numero, giorno, nomi).find((x) => x.tratti[0].numero === numero);
-      if (sol && (i || sol.arrivo > oraRoma())) return { sol, data: isoDi(giorno) };
-    }
-    return null;
-  }
 
   // Stazioni preferite (stellina): salvate sul telefono, compaiono per prime nelle liste
   const leggiPreferite = () => leggiJson('coinc_stazioni_preferite', []) || [];
@@ -1113,39 +1118,6 @@
     });
   }
 
-  function collegaCercaNumero() {
-    const inp = $('cg');
-    const box = $('cg-esiti');
-    let trovato = null;
-    const aggiornaEsito = () => {
-      const q = testoCerca.trim().toUpperCase().replace(/\s/g, '');
-      $('cg-via').hidden = !q;
-      trovato = /^\d+$/.test(q) ? trovaTreno(q) : null;
-      if (!q) box.innerHTML = '';
-      else if (trovato) {
-        const t = trovato.sol.tratti[0];
-        box.innerHTML = `<button class="riga-cg" data-treno-trovato>
-            <span class="ic-tr">${ico('trenino')}</span>
-            <span class="t-cg">${sigla(t)}<small><span translate="no">${esc(t.da)}</span> ${daMinuti(t.partenza)} → <span translate="no">${esc(t.a)}</span> ${daMinuti(t.arrivo)}</small><small>${esc(giornoTitolo(trovato.data))}</small></span>
-            <span class="freccia">${ico('avanti')}</span>
-          </button>`;
-      } else if (eBiglietto(q)) {
-        box.innerHTML = `<button class="riga-cg" data-biglietto="${esc(q)}">
-            <span class="ic-tr">${ico('biglietto')}</span>
-            <span class="t-cg"><b>Codice biglietto</b><small translate="no">${esc(q)}</small></span>
-            <span class="freccia">${ico('avanti')}</span>
-          </button>`;
-      } else {
-        box.innerHTML = `<p class="muto vuoto-cg">${q.length < 4 ? 'Scrivere il numero completo del treno.' : 'Nessun treno con questo numero nei prossimi giorni sulla tratta Bevilacqua – Monselice – Ferrara.'}</p>`;
-      }
-      const b = box.querySelector('button');
-      if (b) b.addEventListener('click', () => (b.dataset.biglietto ? apriViaggioProva(b.dataset.biglietto) : apriSoluzioneTreno(trovato)));
-    };
-    inp.addEventListener('input', () => { testoCerca = inp.value; aggiornaEsito(); });
-    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); const b = box.querySelector('button'); if (b) b.click(); } });
-    $('cg-via').addEventListener('click', () => { testoCerca = ''; inp.value = ''; inp.focus(); aggiornaEsito(); });
-    aggiornaEsito();
-  }
 
   function chiediPosizione(conAvviso, dopo) {
     if (!navigator.geolocation) { if (conAvviso) toast('errore', 'Posizione non disponibile', 'Il telefono non permette di leggere la posizione.'); return; }
@@ -1167,32 +1139,12 @@
     }
     return null;
   }
-  function apriViaggioProva(codiceBiglietto) {
-    const x = prossimaProva();
-    if (!x) { toast('info', 'Viaggio di prova non disponibile', 'Il treno 16955 non circola nei prossimi giorni.'); return; }
-    scrivi('coinc_soluzione', JSON.stringify({ soluzione: x.s, data: x.data, codice: codiceBiglietto || null }));
-    vai('soluzione');
-  }
-  function apriSoluzioneTreno(x) {
-    if (!x) return;
-    const t = x.sol.tratti[0];
-    aggiungiRecente({ treno: t.numero, categoria: t.categoria, da: t.da, a: t.a });
-    testoCerca = '';
-    if (D.viaggio.treni.some((y) => y.numero === t.numero)) { apriViaggioProva(null); return; }
-    scrivi('coinc_soluzione', JSON.stringify({ soluzione: x.sol, data: x.data }));
-    vai('soluzione');
-  }
 
   function collegaRecenti() {
     schermo.querySelectorAll('[data-recente]').forEach((b) => b.addEventListener('click', () => {
       const x = leggiRecenti()[+b.dataset.recente];
       if (!x) return;
-      if (x.treno) {
-        const t = trovaTreno(x.treno);
-        if (t) apriSoluzioneTreno(t); else toast('info', 'Treno non disponibile', 'Nessuna corsa nei prossimi giorni.');
-        return;
-      }
-      salvaRicercaTreni({ ...leggiRicercaTreni(), da: x.da, a: x.a, via: '', arrivo: false, data: isoOggi(), ora: oraAdesso() });
+      salvaRicercaTreni({ ...leggiRicercaTreni(), da: x.da, a: x.a, arrivo: false, data: isoOggi(), ora: oraAdesso() });
       scrivi('coinc_inizio_soluzioni', '');
       vai('soluzioni');
     }));
@@ -1244,11 +1196,9 @@
   }
   // Riquadro del binario, come sui monitor di stazione (bordo tratteggiato = indicativo)
   const boxBin = (b) => (b ? `<span class="bin" role="img" aria-label="Binario ${esc(b)}"><b translate="no">${esc(b)}</b></span>` : '');
-  // Quanto manca a un orario (minuti dalla mezzanotte), solo se il viaggio è oggi
-  const traQuanto = (data, min) => (data === isoOggi() ? min - oraRoma() : null);
 
   function leggiRicercaTreni() {
-    const base = { da: 'Bevilacqua', a: 'Ferrara', data: isoOggi(), ora: oraAdesso(), arrivo: false, via: '' };
+    const base = { da: 'Bevilacqua', a: 'Ferrara', data: isoOggi(), ora: oraAdesso(), arrivo: false };
     const r = { ...base };
     const salvata = leggiJson('coinc_ricerca_treni', {}) || {};
     Object.keys(base).forEach((k) => { if (salvata[k] !== undefined) r[k] = salvata[k]; });
@@ -1259,12 +1209,11 @@
     return r;
   }
   const salvaRicercaTreni = (r) => scrivi('coinc_ricerca_treni', JSON.stringify(r));
-  const leggiRecenti = () => leggiJson('coinc_ricerche_recenti', []) || [];
-  // Le ultime ricerche: una tratta { da, a } oppure un treno { treno, categoria, da, a }
+  const leggiRecenti = () => (leggiJson('coinc_ricerche_recenti', []) || []).filter((x) => !x.treno);
+  // Le ultime tratte cercate
   function aggiungiRecente(r) {
-    const chiave = (x) => (x.treno ? x.treno : `${x.da}|${x.a}`);
-    const l = leggiRecenti().filter((x) => chiave(x) !== chiave(r));
-    l.unshift(r.treno ? { treno: r.treno, categoria: r.categoria, da: r.da, a: r.a } : { da: r.da, a: r.a });
+    const l = leggiRecenti().filter((x) => x.da !== r.da || x.a !== r.a);
+    l.unshift({ da: r.da, a: r.a });
     scrivi('coinc_ricerche_recenti', JSON.stringify(l.slice(0, 4)));
   }
 
@@ -1302,11 +1251,8 @@
         <div class="coppia-p">
           ${campo('p-da', 'partenza', false, 'Partenza', r.da)}
           <div class="tasti-p">
-            ${r.via || viaInModifica ? '' : `<button type="button" class="via-p" id="p-via">${ico('piu')}Via</button>`}
             <button type="button" class="tondo-p" id="p-scambia" aria-label="Inverti partenza e arrivo">${ico('scambia')}</button>
           </div>
-          ${viaInModifica ? `<div class="campo-via scrivi-via"><span class="ic-p">${ico('percorso')}</span><label class="testo-p"><small>Via</small><input type="search" id="via-input" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Seleziona la stazione intermedia" aria-label="Stazione intermedia" value="${esc(r.via || '')}"></label><button type="button" class="togli-via" id="via-chiudi" aria-label="Chiudi">${ico('x')}</button></div>
-          <div class="sugg-via" id="via-sugg"></div>` : r.via ? `<div class="campo-via"><span class="ic-p">${ico('percorso')}</span><button type="button" class="testo-p" id="p-via"><small>Via</small><b translate="no">${esc(r.via)}</b></button><button type="button" class="togli-via" id="p-togli-via" aria-label="Togli la stazione intermedia">${ico('x')}</button></div>` : ''}
           ${campo('p-a', 'arrivo', true, 'Destinazione', r.a)}
         </div>
         ${campo('p-quando', 'orologio', false, 'Quando', quandoTesto(r), true)}
@@ -1314,35 +1260,12 @@
       </div>`;
   }
 
-  let viaInModifica = false;
   function collegaPianifica() {
     const r = leggiRicercaTreni();
     const salva = (x) => { salvaRicercaTreni(x); ultimaFirma = ''; disegna(true); };
     $('p-scambia').addEventListener('click', () => { vibra(6); salva({ ...r, da: r.a, a: r.da }); });
     $('p-da').addEventListener('click', () => scegliStazione('da'));
     $('p-a').addEventListener('click', () => scegliStazione('a'));
-    // "Via": toccandolo si apre un campo dove scrivere a mano la stazione intermedia
-    if ($('p-via')) $('p-via').addEventListener('click', () => { viaInModifica = true; ultimaFirma = ''; disegna(true); });
-    const inp = $('via-input');
-    if (inp) {
-      const proposte = () => {
-        const q = senzaAccenti(inp.value.trim());
-        const tutte = (window.ORARI && window.ORARI.nomi) || Object.values(STAZ()).map((x) => x.nome);
-        const tratta = Object.values(STAZ()).map((x) => x.nome);
-        const l = [...new Set([...tratta, ...[...tutte].sort((a, b) => a.localeCompare(b, 'it'))])]
-          .filter((n) => n !== r.da && n !== r.a && (!q || senzaAccenti(n).includes(q))).slice(0, 8);
-        $('via-sugg').innerHTML = l.length
-          ? l.map((n) => `<button type="button" class="voce-via" data-via="${esc(n)}">${ico('percorso')}<span translate="no">${esc(n)}</span></button>`).join('')
-          : '<p class="muto" style="margin:8px 4px">Nessuna stazione trovata.</p>';
-        $('via-sugg').querySelectorAll('[data-via]').forEach((b) => b.addEventListener('click', () => { viaInModifica = false; vibra(6); salva({ ...leggiRicercaTreni(), via: b.dataset.via }); }));
-      };
-      inp.addEventListener('input', proposte);
-      inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); const b = $('via-sugg').querySelector('[data-via]'); if (b) b.click(); } });
-      $('via-chiudi').addEventListener('click', () => { viaInModifica = false; ultimaFirma = ''; disegna(true); });
-      proposte();
-      setTimeout(() => inp.focus(), 50);
-    }
-    if ($('p-togli-via')) $('p-togli-via').addEventListener('click', () => salva({ ...r, via: '' }));
     $('p-quando').addEventListener('click', () => scegliQuando());
     $('p-trova').addEventListener('click', () => {
       const x = leggiRicercaTreni();
@@ -1380,7 +1303,6 @@
         const altro = lato === 'da' ? 'a' : 'da';
         const x = { ...r, [lato]: nome };
         if (x[altro] === nome) x[altro] = r[lato];
-        if (x.via === x.da || x.via === x.a) x.via = '';
         salvaRicercaTreni(x);
         vibra(6);
         chiudi();
@@ -1470,8 +1392,7 @@
       // Solo i treni che ci saranno (o ancora in viaggio): quelli conclusi non interessano
       const adesso = r.data === isoOggi() ? oraRoma() : -1;
       tutte = TR.giornata(r.da, r.a, giorno, { cambioMin: 5 })
-        .filter((x) => x.arrivo > adesso)
-        .filter((x) => !r.via || x.tratti.some((t) => t.fermate.some((f) => f.mia && f.nome === r.via)));
+        .filter((x) => x.arrivo > adesso);
       const rif = minuti(r.ora);
       const salvato = leggi('coinc_inizio_soluzioni');
       if (salvato !== null && salvato !== '') inizio = +salvato;
@@ -1489,7 +1410,6 @@
       <button class="indietro" data-torna>${ico('indietro')}Home</button>
       <div class="card testa-ris">
         <h1 class="rotta-t" data-titolo="${esc(r.da)} → ${esc(r.a)}"><span translate="no">${esc(r.da)}</span><span class="freccia-rotta">${ico('frecciadx')}</span><span translate="no">${esc(r.a)}</span></h1>
-        ${r.via ? `<p class="muto via-ris">Via <span translate="no">${esc(r.via)}</span></p>` : ''}
         <button class="chip-p chip-quando" id="ris-quando">${ico('orologio')}<span>${esc(quandoTesto(r))}</span>${ico('giu')}</button>
       </div>
       ${tutte.length && inizio > 0 ? `<button class="altri-t centro" id="prima">${ico('su')}Prima</button>` : ''}
@@ -1581,7 +1501,7 @@
     return d.partito ? { rit: d.ritardo } : null;
   }
   const ritardoArrivo = (s, data) => { const u = s.tratti[s.tratti.length - 1]; const r = ritardoVivo(u, u.a, 'arrivo', data); return r && r.rit ? r.rit : 0; };
-  const ritHtml = (r) => (!r ? '' : `<span class="rit-v2 ${r.soppresso ? 'rosso' : r.rit <= 0 ? 'verde' : classeRit(r)}">${r.soppresso ? 'Soppresso' : r.rit <= 0 ? 'In orario' : `+${r.rit} min`}</span>`);
+  const ritHtml = (r) => (!r ? '' : `<span class="rit-v2 ${r.soppresso || r.rit > 0 ? 'rosso' : 'verde'}">${r.soppresso ? 'Soppresso' : r.rit <= 0 ? 'In orario' : `+${r.rit} min`}</span>`);
   // Il binario: quello reale se ViaggiaTreno lo dice, altrimenti quello indicativo
   function binario(t, stazione, lato, data) {
     const d = vivoDi(t.numero, data);
@@ -1623,7 +1543,7 @@
       V.colore = soppresso || rifiutata ? 'rosso' : confermata ? 'verde' : colore(V.minuti - V.piedi);
       V.persa = soppresso || rifiutata || (!confermata && V.minuti < 0);
       V.frase = soppresso ? 'Treno soppresso' : confermata ? 'Il treno attende il passeggero' : V.persa ? 'Coincidenza persa'
-        : { verde: 'Tempo sufficiente per il cambio', giallo: 'Margine ridotto per il cambio', rosso: 'Coincidenza a rischio' }[V.colore];
+        : { verde: 'Tempo sufficiente', giallo: 'Margine ridotto', rosso: 'Coincidenza a rischio' }[V.colore];
     } else {
       V.colore = soppresso ? 'rosso' : 'verde';
       V.persa = soppresso;
@@ -1657,14 +1577,15 @@
     const { cambio, t1, t2, colore: c } = V;
     const k = chiaveStazione(cambio.stazione);
     const sem = ['rosso', 'giallo', 'verde'].map((x) => `<i class="${x}${x === c ? ' acceso' : ''}"></i>`).join('');
-    const lato = (nome, orario, rit, b) => `<div class="lato-c"><small>${nome}</small><span class="ora-lc">${rit ? `<s>${daMinuti(orario)}</s> ` : ''}<b>${daMinuti(orario + rit)}</b></span>${b ? `<span class="bin-lc"><small>Binario</small>${boxBin(b)}</span>` : ''}</div>`;
-    const reali = V.prova || V.r1;
+    const lato = (nome, orario, rit, b) => `<div class="lato-c"><small>${nome}</small><span class="ora-lc">${rit ? `<i>${daMinuti(orario)}</i> ` : ''}<b>${daMinuti(orario + rit)}</b></span>${b ? `<span class="bin-lc"><small>Binario</small>${boxBin(b)}</span>` : ''}</div>`;
+    // Treno già in viaggio ma ViaggiaTreno non risponde: i minuti non tengono conto del ritardo
+    const senzaDati = !V.prova && !V.r1 && V.data === isoOggi() && oraRoma() > t1.partenza + 2;
     return `<div class="momento cambio ${c}" role="status" data-tour="margine">
           <div class="testa-m"><span class="segno">${ico('scambia')}</span>${k ? `<button type="button" class="quale" data-stazione="${esc(k)}">Cambio a ${esc(cambio.stazione)}</button>` : `<p class="quale">Cambio a ${esc(cambio.stazione)}</p>`}<span class="semaforo" role="img" aria-label="${esc(V.frase)}">${sem}</span></div>
           <div class="grande">${Math.max(0, V.minuti)}<small>min per il cambio</small></div>
           <p class="stato-c">${esc(V.frase)}</p>
           <div class="lati-c">${lato('Arrivo', t1.arrivo, V.rit1, V.bA)}${ico('frecciadx')}${lato('Partenza', t2.partenza, V.rit2, V.bP)}</div>
-          <p class="nota-c">${V.bA && V.bA !== V.bP ? `<span>${V.piedi} min a piedi tra i binari.</span> ` : ''}<span>${reali ? 'Minuti reali, con il ritardo di adesso.' : V.data === isoOggi() ? 'Minuti da orario: il treno non è ancora partito.' : 'Minuti da orario: quelli reali compaiono il giorno del viaggio.'}</span></p>
+          ${senzaDati ? '<p class="nota-c">Ritardo reale non disponibile: minuti da orario.</p>' : ''}
         </div>`;
   }
   // "Avvisa il capotreno", subito sotto il cambio
@@ -1818,7 +1739,7 @@
     const { f, chiudi } = apriFoglio(`
         <div class="stat-testa"><h2><span>Statistiche</span> <span translate="no">${esc(t.categoria)} ${esc(t.numero)}</span></h2><p class="muto"><span translate="no">${esc(t.da)}</span> → <span translate="no">${esc(t.a)}</span></p></div>
         <div id="stat-corpo"><p class="muto" style="text-align:center;margin:28px 0">Caricamento…</p></div>
-        <button class="btn btn-terziario" data-chiudi>Chiudi</button>`);
+        <button class="btn btn-terziario" data-chiudi>Chiudi</button>`, true);
     f.querySelector('.card').classList.add('foglio-stat');
     f.querySelector('[data-chiudi]').addEventListener('click', () => chiudi(false));
     const disegnaStat = (dati) => {
@@ -1871,24 +1792,12 @@
           <div class="punto-tc secondo">${orarioRit(t.arrivo, ritardoVivo(t, t.a, 'arrivo', data))}<span translate="no">${esc(t.a)}</span>${boxBin(binario(t, t.a, 'arrivo', data))}</div>
           ${t.regionale ? '' : `<p class="nota-tc">${ico('info')}<span>${esc(t.nome_categoria)}: serve un biglietto con prenotazione del posto. Il biglietto regionale non è valido.</span></p>`}
           ${pillaStatHtml(t, i)}
-          <button type="button" class="apri-fermate" data-tratto="${i}">${ico('percorso')}<span>Posizione e fermate del treno</span>${ico('avanti')}</button>
+          <button type="button" class="apri-fermate" data-tratto="${i}"><span>Posizione e fermate del treno</span>${ico('avanti')}</button>
         </div>`;
     let corpo = trattoHtml(primo, 0);
     s.cambi.forEach((c, i) => { corpo += (i === 0 ? cambioHtml(V) + avvisaHtml(V) + treniSuccessiviHtml(V) : '') + trattoHtml(s.tratti[i + 1], i + 1); });
     const nelViaggio = paginaCorrente === 'viaggio';
     const idAvvisi = giaSalvato ? giaSalvato.id : prova ? ID_VIAGGIO : id;
-    // Quanto manca alla partenza e all'arrivo (solo per i viaggi di oggi)
-    const rP = ritardoVivo(primo, primo.da, 'partenza', data);
-    const oraP = s.partenza + (rP && rP.rit > 0 ? rP.rit : 0);
-    const oraA = s.arrivo + V.ritFinale;
-    const mP = traQuanto(data, oraP);
-    const mA = traQuanto(data, oraA);
-    const statoPartenza = mP === null ? `Treno in partenza alle ${daMinuti(oraP)}`
-      : mP > 0 ? (mP <= 240 ? `Partenza tra ${durataTesto(mP)}` : `Treno in partenza alle ${daMinuti(oraP)}`)
-        : mA > 0 ? 'Treno partito' : 'Viaggio concluso';
-    const statoArrivo = mA === null || mA > 240 ? `Arrivo alle ${daMinuti(oraA)}` : mA > 0 ? `Arrivo tra ${durataTesto(mA)}` : 'Treno arrivato';
-    const arrivato = mA !== null && mA <= 0;
-    const partito = mP !== null && mP <= 0;
     mostra(`
       <button class="indietro" data-torna>${ico('indietro')}${nelViaggio ? 'I miei viaggi' : 'Risultati'}</button>
       <div class="testa-viaggio centro">
@@ -1896,15 +1805,7 @@
         <p class="muto">${durataTesto(s.durata)} · ${s.cambi.length ? (s.cambi.length === 1 ? '1 cambio' : `${s.cambi.length} cambi`) : 'Diretto'}</p>
       </div>
       ${testaStazione(kDa, primo.da, 'Partenza')}
-      <div class="card partenza-tc">
-        <p class="muto">${ico('partenza')}<span>Partenza da ${esc(primo.da)}</span></p>
-        <div class="riga-bin"><p class="grande-tc ${partito ? 'spento' : ''}">${statoPartenza}</p>${boxBin(binario(primo, primo.da, 'partenza', data))}</div>
-      </div>
       ${corpo}
-      <div class="card partenza-tc arrivo-tc arrivo-blu ${arrivato ? 'arrivato' : ''}">
-        <p class="muto">${ico('arrivo')}<span>Arrivo a ${esc(ultimo.a)}</span></p>
-        <div class="riga-bin"><p class="grande-tc">${statoArrivo}</p>${boxBin(binario(ultimo, ultimo.a, 'arrivo', data))}</div>
-      </div>
       ${testaStazione(kA, ultimo.a, 'Arrivo')}
       ${sezioneBiglietto(V)}
       ${azioniViaggioHtml(s)}
@@ -1914,7 +1815,7 @@
           ? `<button class="btn btn-distruttivo-tenue" id="rimuovi-sol">${ico('cestino')}Rimuovi dai miei viaggi</button>`
           : giaSalvato
             ? `<button class="btn btn-conferma" id="apri-salvato">${ico('spunta')}Viaggio salvato · Apri</button>`
-            : `<button class="btn btn-primario" id="aggiungi-sol">${ico('piu')}Aggiungi viaggio</button>`}
+            : `<button class="btn btn-primario" id="aggiungi-sol">${ico('salva')}Aggiungi ai miei viaggi</button>`}
       </div>`);
     collegaAzioniViaggio(s, data, idAvvisi);
     collegaSezioneBiglietto(V, nelViaggio ? 'viaggio' : 'soluzione');
@@ -1934,7 +1835,7 @@
     const agg = $('aggiungi-sol');
     if (agg) agg.addEventListener('click', () => {
       vibra(20);
-      if (prova) { salvaViaggio(sel.codice || null); appenaSalvato = false; vai('viaggio'); dopoAggiunta(s, data, ID_VIAGGIO); return; }
+      if (prova) { salvaViaggio(sel.codice || null); vai('viaggio'); dopoAggiunta(s, data, ID_VIAGGIO); return; }
       const l = leggiViaggi().filter((v) => v.id !== id);
       l.unshift({ id, soluzione: s, data, aggiunto_il: new Date().toISOString() });
       salvaViaggi(l);
@@ -1947,14 +1848,14 @@
     if (ap) ap.addEventListener('click', () => { scrivi('coinc_viaggio_aperto', giaSalvato.id); vai('viaggio'); });
     const rim = $('rimuovi-sol');
     if (rim) rim.addEventListener('click', async () => {
-      const si = await chiediConferma({ icona: 'cestino', titolo: 'Rimuovere il viaggio?', testo: 'Il viaggio sarà tolto da "I miei viaggi".', si: 'Rimuovi', classeSi: 'btn-distruttivo' });
+      const si = await confermaRimozione();
       if (!si) return;
       rimuoviViaggio(sel.salvato.id);
       vai('viaggi');
     });
   }
 
-  // ---------- Azioni del viaggio: ritorno, calendario, avvisi, condividi ----------
+  // ---------- Azioni del viaggio: notifiche sulla tratta abituale, condividi ----------
   const hhmm = (m) => `${String(Math.floor(((m % 1440) + 1440) % 1440 / 60)).padStart(2, '0')}:${String(((m % 60) + 60) % 60).padStart(2, '0')}`;
   // Il viaggio di prova (16955 + 3963) di un giorno, come soluzione degli orari
   function soluzioneProva(data) {
@@ -1964,17 +1865,11 @@
   const avvisiAttivi = (idv) => leggi(`coinc_avvisi_${idv}`) === '1' && pushSupportato() && Notification.permission === 'granted';
   function azioniViaggioHtml(s) {
     const ab = s && leggiAbituali()[s.id];
-    const tasto = (az, icona, testo) => `<button class="tasto-az" data-az="${az}">${ico(icona)}<span>${testo}</span></button>`;
     return `<button class="card avvisi-az ${ab ? 'attivi' : ''}" data-az="abituale">
         <span class="ic-az">${ico('campana')}</span>
         <span class="t-az"><b>Fai spesso questa tratta?</b><small>${ab ? `<span>Notifiche attive:</span> <span translate="no">${esc(giorniTesto(ab.giorni))} · ${ora(ab.ora)}</span>` : 'Attiva le notifiche e scegli giorni e orario'}</small></span>
         ${ico('avanti')}
-      </button>
-      <div class="griglia-az">
-        ${tasto('ritorno', 'scambia', 'Ritorno')}
-        ${tasto('calendario', 'calendario', 'Calendario')}
-        ${tasto('condividi', 'condividi', 'Condividi')}
-      </div>`;
+      </button>`;
   }
   function righeViaggio(s) {
     return s.tratti.map((t) => {
@@ -1985,46 +1880,13 @@
   }
   function collegaAzioniViaggio(s, data, idv) {
     if (!s) return;
-    const primo = s.tratti[0];
-    const ultimo = s.tratti[s.tratti.length - 1];
-    const fai = {
-      abituale: () => apriAbituale(s, data, idv),
-      ritorno: () => {
-        const r = leggiRicercaTreni();
-        const x = { ...r, da: ultimo.a, a: primo.da, via: '', data, ora: hhmm(s.arrivo + 30), arrivo: false };
-        salvaRicercaTreni(x);
-        aggiungiRecente(x);
-        scrivi('coinc_inizio_soluzioni', '');
-        vai('soluzioni');
-      },
-      calendario: () => {
-        const z = (min) => istanteRoma(data, min).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
-        const tx = (t) => String(t).replace(/([,;\\])/g, '\\$1');
-        const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//DE CIA//Coincidenze//IT', 'BEGIN:VEVENT',
-          `UID:${idSoluzione(s, data)}@coincidenze`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')}`,
-          `DTSTART:${z(s.partenza)}`, `DTEND:${z(s.arrivo)}`,
-          `SUMMARY:${tx(`${primo.da} → ${ultimo.a} · ${s.tratti.map((t) => `${t.categoria} ${t.numero}`).join(' + ')}`)}`,
-          `DESCRIPTION:${tx(righeViaggio(s).join('\n')).replace(/\n/g, '\\n')}`,
-          `LOCATION:${tx(T(`Stazione di ${primo.da}`))}`,
-          'BEGIN:VALARM', 'TRIGGER:-PT15M', 'ACTION:DISPLAY', `DESCRIPTION:${tx(`${primo.da} → ${ultimo.a}`)}`, 'END:VALARM',
-          'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
-        const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `viaggio-${data}.ics`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 30000);
-        toast('ok', 'Evento del calendario pronto', 'Aprire il file per aggiungere il viaggio al calendario.');
-      },
-      condividi: async () => {
-        const testo = `${primo.da} → ${ultimo.a}, ${giornoTesto(data)}\n${righeViaggio(s).join('\n')}`;
-        if (navigator.share) { try { await navigator.share({ title: `${primo.da} → ${ultimo.a}`, text: testo }); } catch (e) { /* annullato */ } return; }
-        try { await navigator.clipboard.writeText(testo); toast('ok', 'Copiato', 'Il viaggio è stato copiato negli appunti.'); } catch (e) { window.prompt('Copia:', testo); }
-      },
-    };
-    schermo.querySelectorAll('[data-az]').forEach((b) => b.addEventListener('click', () => { vibra(6); fai[b.dataset.az](); }));
+    schermo.querySelectorAll('[data-az="abituale"]').forEach((b) => b.addEventListener('click', () => { vibra(6); apriAbituale(s, data, idv); }));
+  }
+  async function condividiViaggio(s, data) {
+    const rotta = `${s.tratti[0].da} → ${s.tratti[s.tratti.length - 1].a}`;
+    const testo = `${rotta}, ${giornoTesto(data)}\n${righeViaggio(s).join('\n')}`;
+    if (navigator.share) { try { await navigator.share({ title: rotta, text: testo }); } catch (e) { /* annullato */ } return; }
+    try { await navigator.clipboard.writeText(testo); toast('ok', 'Copiato', 'Il viaggio è stato copiato negli appunti.'); } catch (e) { window.prompt('Copia:', testo); }
   }
 
   // Fermate di un treno qualsiasi (dagli orari della tratta), con le stazioni di salita e discesa
@@ -2036,22 +1898,22 @@
         <div id="posizione-f"></div>
         <div class="scorri-f"></div>
         <p class="piccolo" style="text-align:left" id="fonte-f"></p>
-        <button class="btn btn-terziario" data-chiudi>Chiudi</button>`);
+        <button class="btn btn-terziario" data-chiudi>Chiudi</button>`, true);
     const disegnaF = () => {
       if (!f.isConnected) { alNuovoVivo = null; return; }
       caricaVivo([t], data);
       const st = posizioneTreno(t, data);
-      f.querySelector('#posizione-f').innerHTML = `<div class="dove-ora">${ico('treno')}<span><b>Dove si trova adesso</b><span>${esc(st.dove)}</span></span>${ritHtml(st.ritardo)}</div>`;
+      f.querySelector('#posizione-f').innerHTML = `<div class="dove-ora">${ico('treno')}<span><b>Adesso</b><span>${esc(st.dove)}</span></span>${ritHtml(st.ritardo)}</div>`;
       f.querySelector('.scorri-f').innerHTML = lineaFermateHtml(st, (i) => {
         const x = t.fermate[i];
-        return { classe: x.mia ? 'mia' : '', sotto: x.salita ? '<span class="tag-f">Salita</span>' : x.discesa ? '<span class="tag-f">Discesa</span>' : '' };
+        return { classe: x.mia ? 'mia' : '', sotto: x.salita ? TAG_SALITA : x.discesa ? tagDiscesa('Discesa') : '' };
       });
       f.querySelector('#fonte-f').textContent = st.reale ? 'Posizione e ritardo reali da ViaggiaTreno.' : 'Posizione stimata dall\'orario ufficiale Trenitalia (dati aperti).';
     };
     disegnaF();
     alNuovoVivo = disegnaF;
     f.querySelector('[data-chiudi]').addEventListener('click', () => chiudi(false));
-    const qui = f.querySelector('.treno-ora') || f.querySelector('li.qui') || f.querySelector('li.mia');
+    const qui = f.querySelector('li.qui') || f.querySelector('li.mia');
     if (qui) setTimeout(() => qui.scrollIntoView({ block: 'center', behavior: 'smooth' }), 250);
   }
   // Dove si trova un treno qualsiasi: fermate già fatte (dai dati reali o dall'orario) e quanto manca alla prossima
@@ -2073,28 +1935,22 @@
     const fermo = ultima >= 0 && ultima < n - 1 && (reale ? Boolean(dati[ultima] && dati[ultima][2] == null) : adesso < partenze[ultima]);
     const tra = ultima >= 0 && ultima < n - 1 && !fermo;
     const avanti = tra ? Math.max(0.08, Math.min(0.92, (adesso - partenze[ultima]) / Math.max(1, arrivi[ultima + 1] - partenze[ultima]))) : 0;
-    let dove;
-    if (d && d.soppresso) dove = 'Il treno è soppresso.';
-    else if (!oggi || ultima < 0) dove = `Non è ancora partito. Parte da ${t.fermate[0].nome} alle ${daMinuti(partenze[0])}.`;
-    else if (ultima >= n - 1) dove = `È arrivato a ${t.fermate[n - 1].nome}.`;
-    else if (fermo) dove = `È fermo a ${t.fermate[ultima].nome}.`;
-    else dove = `Tra ${t.fermate[ultima].nome} e ${t.fermate[ultima + 1].nome}.`;
+    const nomi = t.fermate.map((x) => x.nome);
+    const dove = d && d.soppresso ? 'Treno soppresso'
+      : doveTesto(nomi, oggi ? ultima : -1, fermo, partenze[0], tra ? arrivi[ultima + 1] - adesso : 0);
     const orari = t.fermate.map((x, i) => (x.salita ? partenze[i] : arrivi[i]));
     return { fermate, orari, ultima, tra, avanti, rit: reale && rit > 0 ? rit : 0, dove, reale, ritardo: d && d.soppresso ? { soppresso: true } : reale ? { rit } : null };
   }
 
-  // ---------- Pagina della stazione: foto, mappa, partenze e arrivi ----------
-  let tabStazione = 'partenze';
-  let giaPartitiAperti = false;
+  // ---------- Pagina della stazione: foto, orari, servizi e mappa ----------
   const suIphone = () => /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
   // Link che aprono proprio l'app Mappe del telefono (su iPhone "maps://", altrove Google Maps).
-  // "Indicazioni" parte dalla posizione attuale del telefono (geolocalizzata da Mappe).
   function linkMappe(s) {
     const nome = encodeURIComponent(`Stazione di ${s.nome}`);
     const ll = `${s.lat},${s.lon}`;
     return suIphone()
-      ? { vedi: `maps://?q=${nome}&ll=${ll}&z=17`, strada: `maps://?daddr=${ll}&dirflg=w`, altra: `https://www.google.com/maps/search/?api=1&query=${s.lat}%2C${s.lon}`, nomeAltra: 'Google Maps' }
-      : { vedi: `https://www.google.com/maps/search/?api=1&query=${s.lat}%2C${s.lon}`, strada: `https://www.google.com/maps/dir/?api=1&destination=${s.lat}%2C${s.lon}&travelmode=walking`, altra: `https://maps.apple.com/?q=${nome}&ll=${ll}&z=17`, nomeAltra: 'Mappe Apple' };
+      ? { vedi: `maps://?q=${nome}&ll=${ll}&z=17`, altra: `https://www.google.com/maps/search/?api=1&query=${s.lat}%2C${s.lon}`, nomeAltra: 'Google Maps' }
+      : { vedi: `https://www.google.com/maps/search/?api=1&query=${s.lat}%2C${s.lon}`, altra: `https://maps.apple.com/?q=${nome}&ll=${ll}&z=17`, nomeAltra: 'Mappe Apple' };
   }
   // Le app (maps://) si aprono nella stessa finestra; i siti in una nuova
   const bersaglio = (u) => (/^https?:/.test(u) ? ' target="_blank" rel="noopener"' : '');
@@ -2174,30 +2030,15 @@
   function paginaStazione(k) {
     const s = STAZ()[k];
     if (!s) { vai(casa()); return; }
-    const oggi = new Date();
-    const adesso = oraRoma();
-    const righe = TR && TR.inOrario(oggi) ? TR.tabellone(s.nome, oggi, tabStazione) : [];
-    const passati = righe.filter((x) => x.ora < adesso - 2);
-    const prossimi = righe.filter((x) => x.ora >= adesso - 2);
-    const altreDellaTratta = Object.values(STAZ()).map((x) => x.nome).filter((n) => n !== s.nome);
-    const ritProva = stato && stato.viaggio && stato.viaggio.ritardo_min ? stato.viaggio.ritardo_min : 0;
-    const riga = (x, i) => {
-      // per le partenze: si ferma in un'altra stazione della tratta? (utile a chi fa il nostro viaggio)
-      const dopo = tabStazione === 'partenze' ? x.tratto.fermate.find((f) => f.mia && !f.salita && altreDellaTratta.includes(f.nome)) : null;
-      const rit = x.numero === D.viaggio.treni[0].numero && ritProva ? `<span class="pillola rossa">+${ritProva} min</span>` : '';
-      return `<button class="riga-tab" data-riga="${i}" style="--i:${Math.min(i, 12)}">
-          <b class="ora-tab">${daMinuti(x.ora)}</b>
-          <span class="corpo-tab">
-            <span class="linea-tab">${sigla(x)}<span class="dir-tab">${tabStazione === 'partenze' ? `→ <span translate="no">${esc(x.verso)}</span>` : `da <span translate="no">${esc(x.da)}</span>`}</span></span>
-            ${dopo ? `<small>Ferma a ${esc(dopo.nome)} alle ${daMinuti(dopo.arrivo)}</small>` : ''}
-          </span>
-          ${rit}${boxBin(binarioDi(x.numero, s.nome))}
-        </button>`;
-    };
-    const tutte = [...passati, ...prossimi];
-    const mostraRighe = (giaPartitiAperti ? tutte : prossimi);
-    const offset = giaPartitiAperti ? 0 : passati.length;
     const m = linkMappe(s);
+    // Primo e ultimo treno di oggi, dall'orario ufficiale (la giornata va dalle 3 alle 3)
+    const oggi = new Date();
+    const passaggi = TR && TR.inOrario(oggi)
+      ? ['partenze', 'arrivi'].flatMap((x) => TR.tabellone(s.nome, oggi, x)).map((x) => x.ora).filter((o) => o >= 180 && o < 1620).sort((x, y) => x - y) : [];
+    const servizio = ([icona, nome, stato2, orari]) => `<li class="${stato2}">
+        <span class="ic-sv">${ico(icona)}</span>
+        <span class="t-sv"><b>${esc(nome)}</b>${orari.map((o) => (Array.isArray(o) ? `<span class="fascia-sv"><span>${esc(o[0])}</span><span translate="no">${esc(o[1])}</span></span>` : `<small>${esc(o)}</small>`)).join('')}</span>
+      </li>`;
     mostra(`
       <button class="indietro" data-torna hidden>${ico('indietro')}Indietro</button>
       <div class="eroe-st">
@@ -2205,34 +2046,22 @@
         <div class="nome-eroe"><small>${esc(s.ruolo)}</small><h1 translate="no">${esc(s.nome)}</h1></div>
       </div>
       ${s.foto_crediti ? `<a class="crediti-foto" href="${esc(s.foto_link || '#')}" target="_blank" rel="noopener">${esc(s.foto_crediti)}</a>` : ''}
+      <p class="etichetta-sezione">Orari della stazione</p>
+      <div class="card orari-st">
+        <p>${ico('orologio')}<span>Aperta dal primo all'ultimo treno del giorno.</span></p>
+        ${passaggi.length ? `<div class="primo-ultimo"><span><small>Primo treno di oggi</small><b>${daMinuti(passaggi[0])}</b></span><span><small>Ultimo treno di oggi</small><b>${daMinuti(passaggi[passaggi.length - 1])}</b></span></div>` : ''}
+      </div>
+      <p class="etichetta-sezione">Servizi</p>
+      <ul class="card servizi-st">${s.servizi.map(servizio).join('')}</ul>
+      <p class="piccolo" style="text-align:left">${esc(s.fonte_servizi)}</p>
+      <p class="etichetta-sezione">Dove si trova</p>
       <div class="mappa-st">
         ${mappaHtml(s)}
         <a class="apri-mappe" href="${esc(m.vedi)}"${bersaglio(m.vedi)}>${ico('esterno')}Apri in Mappe</a>
       </div>
-      <a class="btn btn-primario indicazioni" href="${esc(m.strada)}"${bersaglio(m.strada)}>${ico('navigazione')}Indicazioni a piedi dalla posizione attuale</a>
-      <p class="luogo-st">${ico('posizione')}<span><span translate="no">${esc(s.luogo)}</span>${posizione ? `<small class="dist-st">${kmTesto(distanzaKm(posizione, s))} dalla posizione attuale</small>` : ''}</span><a href="${esc(m.altra)}" target="_blank" rel="noopener">${m.nomeAltra}</a></p>
-      <div class="segmenti" role="group" aria-label="Partenze o arrivi" style="margin-top:18px">
-        <button type="button" data-tab="partenze" aria-pressed="${tabStazione === 'partenze'}">Partenze</button>
-        <button type="button" data-tab="arrivi" aria-pressed="${tabStazione === 'arrivi'}">Arrivi</button>
-      </div>
-      ${passati.length && !giaPartitiAperti ? `<button class="altri-t" id="gia-partiti">${ico('su')}${tabStazione === 'partenze' ? `Treni già partiti oggi (${passati.length})` : `Treni già arrivati oggi (${passati.length})`}</button>` : ''}
-      <div class="tabellone">${mostraRighe.length ? mostraRighe.map((x, i) => riga(x, i + offset)).join('') : `<p class="muto" style="padding:14px 4px">${TR && !TR.inOrario(oggi) ? 'Orario di oggi non disponibile.' : tabStazione === 'partenze' ? 'Nessun altro treno in partenza oggi.' : 'Nessun altro treno in arrivo oggi.'}</p>`}</div>
-      <p class="piccolo" style="text-align:left;margin-top:12px">Oggi, orario programmato: orario ufficiale Trenitalia (dati aperti). Ritardi in tempo reale non disponibili nel prototipo. Binari indicativi, da verificare sui monitor della stazione.</p>
-      ${s.nota_orari ? `<p class="piccolo" style="text-align:left">${esc(s.nota_orari)}</p>` : ''}`);
-    const torna = schermo.querySelector('[data-torna]');
-    torna.addEventListener('click', () => { if (history.length > 1) history.back(); else vai(casa()); });
+      <p class="luogo-st">${ico('posizione')}<span translate="no">${esc(s.luogo)}</span><a href="${esc(m.altra)}" target="_blank" rel="noopener">${m.nomeAltra}</a></p>`);
+    schermo.querySelector('[data-torna]').addEventListener('click', () => { if (history.length > 1) history.back(); else vai(casa()); });
     attivaMappe(schermo);
-    schermo.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => {
-      if (tabStazione === b.dataset.tab) return;
-      tabStazione = b.dataset.tab;
-      giaPartitiAperti = false;
-      vibra(4);
-      ultimaFirma = '';
-      disegna(true);
-    }));
-    const gp = $('gia-partiti');
-    if (gp) gp.addEventListener('click', () => { giaPartitiAperti = true; disegna(true); });
-    schermo.querySelectorAll('[data-riga]').forEach((b) => b.addEventListener('click', () => apriFermateTratto(tutte[+b.dataset.riga].tratto)));
   }
 
   // ---------- I miei viaggi ----------
@@ -2245,11 +2074,10 @@
     mostra(`
       <h1>I miei viaggi</h1>
       ${l.length
-        ? `<p class="muto">Per eliminare un viaggio, scorrere la scheda verso sinistra.</p>
-           ${inCorso.length ? `<h2 class="titolo-v2 ora-v2"><i></i>Viaggio in corso</h2>${inCorso.map(cardViaggio).join('')}` : ''}
+        ? `${inCorso.length ? `<h2 class="titolo-v2 ora-v2"><i></i>Viaggio in corso</h2>${inCorso.map(cardViaggio).join('')}` : ''}
            ${prossimi.length ? `<h2 class="titolo-v2 dopo-v2">Prossimi viaggi</h2>${prossimi.map(cardViaggio).join('')}` : ''}
            <a class="btn btn-secondario" href="#home">${ico('cerca')}Aggiungi un viaggio</a>`
-        : `<div class="vuoto"><div class="icona-vuoto">${ico('biglietto')}</div><p class="sottotitolo" style="margin:0 0 4px;color:var(--testo)">Nessun viaggio in programma</p><p class="muto">I viaggi si aggiungono dalla Home, con il numero del treno oppure con partenza e destinazione.</p></div>
+        : `<div class="vuoto"><div class="icona-vuoto">${ico('biglietto')}</div><p class="sottotitolo" style="margin:0 0 4px;color:var(--testo)">Nessun viaggio in programma</p><p class="muto">I viaggi si aggiungono dalla Home, scegliendo partenza e destinazione.</p></div>
            <a class="btn btn-primario" href="#home">${ico('cerca')}Cerca un viaggio</a>`}`);
     collegaCard();
   }
@@ -2298,8 +2126,11 @@
     const altro = valeSuAltroTreno(V, tipo, null);
     const riga = (si, titolo, testo) => `<li class="${si ? 'si' : 'no'}">${ico(si ? 'spunta' : 'x')}<span><b>${titolo}</b><span>${testo}</span></span></li>`;
     const n = V.alternative.length;
-    return `<p class="etichetta-sezione">Il mio biglietto</p>
-      <div class="card biglietto-c" data-tour="sezioni">
+    // Chiusa finché non serve; si apre da sola se la coincidenza è persa
+    const k = `perso-${V.data}-${treni}-${V.persa ? 1 : 0}`;
+    return `<details class="perso ${V.persa ? 'si' : ''}" data-sez="${esc(k)}" data-tour="sezioni" ${aperto(k, V.persa)}>
+      <summary><span class="ic-az">${ico('treno')}</span><span class="t-az"><b>Hai perso il treno?</b><small>Biglietto, treni alternativi, rimborso e prove di ritardo</small></span><span class="chev">${ico('giu')}</span></summary>
+      <div class="card biglietto-c">
         ${extra || ''}
         <h2 class="titolo-b">Validità del mio biglietto</h2>
         <div class="segmenti" role="group" aria-label="Tipo di biglietto">
@@ -2319,10 +2150,12 @@
       <div class="azioni-viaggio due">
         <button type="button" class="azione" id="vai-rimborso">${ico('rimborso')}<span>Chiedi il rimborso<small>${V.ritFinale >= 60 ? `Ritardo di ${V.ritFinale} min` : 'Condizioni e richiesta'}</small></span></button>
         <button type="button" class="azione" id="vai-prove">${ico('documento')}<span>Prove di ritardo<small>${tutteProve().length === 1 ? '1 salvata' : tutteProve().length ? `${tutteProve().length} salvate` : 'Nessun ritardo'}</small></span></button>
-      </div>`;
+      </div>
+      </details>`;
   }
   // da: la pagina a cui tornare dal rimborso ('viaggio' o 'soluzione')
   function collegaSezioneBiglietto(V, da) {
+    collegaSezioni();
     schermo.querySelectorAll('[data-tipo-b]').forEach((b) => b.addEventListener('click', () => {
       scrivi('coinc_tipo_biglietto', b.dataset.tipoB);
       vibra(4);
@@ -2362,7 +2195,7 @@
             <div class="tratto">${frecciaDurata(minuti(t.arrivo) - minuti(t.partenza))}</div>
             <div class="dx">${extra.arrivo || `<b>${ora(t.arrivo)}</b>`}<span>${esc(t.a)}</span>${boxBin(binarioDi(t.numero, t.a))}</div>
           </div>
-          <div class="apri-fermate">${ico('percorso')}<span>Fermate del treno</span>${ico('avanti')}</div>
+          <div class="apri-fermate"><span>Fermate del treno</span>${ico('avanti')}</div>
         </div>`;
     mostra(`
       <button class="indietro" data-torna>${ico('indietro')}I miei viaggi</button>
@@ -2374,7 +2207,7 @@
       <div class="momenti">
         ${trenoCard(t1, 1, 'Regionale', 'Venezia Mestre', {
           pill: v.ritardo_min ? `<span class="pillola rossa">+${v.ritardo_min} min</span>` : '<span class="pillola verde">In orario</span>',
-          arrivo: v.ritardo_min ? `<b class="tardi"><s>${ora(t1.arrivo)}</s>${piuMinuti(t1.arrivo, v.ritardo_min)}</b>` : '',
+          arrivo: v.ritardo_min ? `<b class="tardi"><i>${ora(t1.arrivo)}</i>${piuMinuti(t1.arrivo, v.ritardo_min)}</b>` : '',
         })}
         ${cambioHtml(V)}
         ${avvisaHtml(V)}
@@ -2383,20 +2216,10 @@
           pill: mia && mia.stato === 'confermata' ? '<span class="pillola verde">In attesa del passeggero</span>' : '',
         })}
       </div>
-      ${(() => {
-        const arr = minuti(t2.arrivo) + V.ritFinale;
-        const mA = arr - oraRoma();
-        const kA = chiaveStazione(t2.a);
-        return `<div class="card partenza-tc arrivo-tc arrivo-blu" style="margin-top:14px">
-          <p class="muto">${ico('arrivo')}<span>Arrivo a ${esc(t2.a)}</span></p>
-          <div class="riga-bin"><p class="grande-tc">${mA > 0 && mA <= 240 ? `Arrivo tra ${durataTesto(mA)}` : `Arrivo alle ${daMinuti(arr)}`}</p>${boxBin(binarioDi(t2.numero, t2.a))}</div>
-        </div>
-        ${kA ? `<button class="testa-st" data-stazione="${esc(kA)}">
+      ${chiaveStazione(t2.a) ? `<button class="testa-st" data-stazione="${esc(chiaveStazione(t2.a))}" style="margin-top:14px">
           <span class="nome-ts"><small>Arrivo</small><b translate="no">${esc(t2.a)}</b>${ico('avanti')}</span>
-          ${fotoStazione(kA, 'sfumata')}
-        </button>` : ''}`;
-      })()}
-
+          ${fotoStazione(chiaveStazione(t2.a), 'sfumata')}
+        </button>` : ''}
       ${sezioneBiglietto(V, `<div class="riga-big">
           <span class="ic-big">${ico('biglietto')}</span>
           <span class="t-big"><b>Biglietto regionale</b><span>Corsa semplice · ${esc(B.classe)}</span></span>
@@ -2421,7 +2244,7 @@
       el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); apri(); } });
     });
     $('rimuovi').addEventListener('click', async () => {
-      const si = await chiediConferma({ icona: 'cestino', titolo: 'Rimuovere il viaggio?', testo: 'Gli avvisi su questo viaggio saranno interrotti. Il viaggio resta ricercabile dalla Home.', si: 'Rimuovi', classeSi: 'btn-distruttivo' });
+      const si = await confermaRimozione();
       if (!si) return;
       rimuoviViaggio(viaggio.id);
       vai('viaggi');
@@ -2440,7 +2263,6 @@
     });
     const bSms = $('apri-sms');
     if (bSms) bSms.addEventListener('click', apriSms);
-    schermo.querySelectorAll('details[data-sez]').forEach((d) => d.addEventListener('toggle', () => { sezioniAperte[d.dataset.sez] = d.open; }));
   }
 
   function durataViaggio() {
@@ -2549,6 +2371,15 @@
     const p = new Intl.DateTimeFormat('it-IT', { timeZone: 'Europe/Rome', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date());
     return minuti(p.replace(':', '.'));
   }
+  // Poche parole: la prossima fermata e tra quanti minuti
+  function doveTesto(nomi, ultima, fermo, partenza, manca) {
+    if (ultima < 0) return `Parte da ${nomi[0]} alle ${daMinuti(partenza)}`;
+    if (ultima >= nomi.length - 1) return `Arrivato a ${nomi[nomi.length - 1]}`;
+    if (fermo) return `Fermo a ${nomi[ultima]}`;
+    return manca > 0 ? `${nomi[ultima + 1]} tra ${manca} min` : `In arrivo a ${nomi[ultima + 1]}`;
+  }
+  const TAG_SALITA = `<span class="tag-f salita">${ico('partenza')}<span>Salita</span></span>`;
+  const tagDiscesa = (testo) => `<span class="tag-f discesa">${ico('arrivo')}<span>${testo}</span></span>`;
   // Dove si trova un treno: fermate fatte, fermata/tratta attuale, fermate da fare
   function statoCorsa(numero, rit) {
     const fermate = (D.percorsi && D.percorsi[numero]) || [];
@@ -2558,24 +2389,26 @@
     const quando = inCorsa ? adesso : minuti(D.ore_prova || '07:04');
     let ultima = -1;
     orari.forEach((o, i) => { if (o <= quando) ultima = i; });
-    let dove;
-    if (ultima < 0) dove = `Non è ancora partito. Parte da ${fermate[0][0]} alle ${ora(fermate[0][1])}.`;
-    else if (ultima >= fermate.length - 1) dove = `È arrivato a ${fermate[fermate.length - 1][0]}.`;
-    else if (orari[ultima] === quando) dove = `È fermo a ${fermate[ultima][0]}.`;
-    else dove = `Tra ${fermate[ultima][0]} e ${fermate[ultima + 1][0]}.`;
     const tra = ultima >= 0 && ultima < fermate.length - 1 && orari[ultima] !== quando;
     const avanti = tra ? Math.max(0.08, Math.min(0.92, (quando - orari[ultima]) / Math.max(1, orari[ultima + 1] - orari[ultima]))) : 0;
+    const dove = doveTesto(fermate.map(([n]) => n), ultima, !tra, orari[0], tra ? orari[ultima + 1] - quando : 0);
     return { fermate, orari, inCorsa, quando, ultima, tra, avanti, dove, rit };
   }
   // La barra a sinistra si riempie fino a dove è arrivato il treno; le stazioni passate sono grigie.
   // extra(i) → { classe, sotto } : evidenze e pillole sotto il nome della stazione
   function lineaFermateHtml(st, extra) {
     const { fermate, orari, ultima, tra, avanti, rit } = st;
-    return `<ol class="linea-f">${fermate.map(([n, o], i) => {
+    // Tra una fermata e l'altra la barra blu avanza: prima metà sotto la fermata fatta, seconda sopra la prossima
+    const metaSotto = Math.round(Math.min(avanti, 0.5) * 100) + 50;
+    const metaSopra = Math.round(Math.max(avanti - 0.5, 0) * 100);
+    const testa = rit ? '<div class="testa-f"><span>Previsto</span><span>Reale</span></div>' : '';
+    return `${testa}<ol class="linea-f ${rit ? 'due-orari' : ''}">${fermate.map(([n, o], i) => {
       const x = extra(i, n) || {};
-      const cls = [i <= ultima ? 'fatta' : 'dafare', i === ultima ? (tra ? 'qui' : 'qui ferma') : '', x.classe || ''].join(' ');
-      const orario2 = rit && i > 0 && i > ultima ? `<s>${ora(o)}</s> <b class="tardi">${daMinuti(orari[i])}</b>` : `<b>${ora(o)}</b>`;
-      return `<li class="${cls}" style="--i:${i}"><span class="pallino"></span><span class="nome-f"><span>${esc(n)}</span>${x.sotto ? `<span class="sotto-f">${x.sotto}</span>` : ''}</span><span class="ora-f">${orario2}</span></li>${x.dopo ? `<li class="dopo-f ${i <= ultima ? 'fatta' : ''}">${x.dopo}</li>` : ''}${i === ultima && tra ? `<li class="treno-ora" style="--p:${Math.round(avanti * 100)}%" aria-label="Il treno è qui">${ico('treno')}</li>` : ''}`;
+      const qui = i === ultima;
+      const prossima = tra && i === ultima + 1;
+      const cls = [i <= ultima ? 'fatta' : 'dafare', qui ? (tra ? 'qui avanza' : 'qui ferma') : prossima ? 'avanza' : '', x.classe || ''].join(' ');
+      const orario2 = rit ? `<span>${ora(o)}</span><b class="${orari[i] > minuti(o) ? 'tardi' : ''}">${daMinuti(orari[i])}</b>` : `<b>${ora(o)}</b>`;
+      return `<li class="${cls}" style="--i:${i}${qui && tra ? `;--p:${metaSotto}%` : prossima ? `;--p:${metaSopra}%` : ''}"><span class="pallino"></span><span class="nome-f"><span>${esc(n)}</span>${x.sotto ? `<span class="sotto-f">${x.sotto}</span>` : ''}</span><span class="ora-f">${orario2}</span></li>${x.dopo ? `<li class="dopo-f ${i < ultima || (qui && avanti > 0.5) ? 'fatta' : ''}">${x.dopo}</li>` : ''}`;
     }).join('')}</ol>`;
   }
   function apriFermate(numero) {
@@ -2589,19 +2422,19 @@
     const scendi = fermate.findIndex(([n]) => n === t.a);
     const lista = lineaFermateHtml(st, (i) => ({
       classe: i >= sali && i <= scendi ? 'mia' : '',
-      sotto: i === sali ? '<span class="tag-f">Salita</span>' : i === scendi ? `<span class="tag-f">${primo ? 'Discesa e cambio' : 'Discesa'}</span>` : '',
+      sotto: i === sali ? TAG_SALITA : i === scendi ? tagDiscesa(primo ? 'Discesa e cambio' : 'Discesa') : '',
     }));
     const { f, chiudi } = apriFoglio(`
         <h2 style="margin-bottom:2px">${primo ? 'Regionale' : 'Regionale Veloce'} ${esc(numero)}</h2>
         <p class="muto" style="margin:0 0 10px">${esc(fermate[0][0])} → ${esc(fermate[fermate.length - 1][0])}</p>
-        <div class="dove-ora">${ico('treno')}<span><b>Dove si trova adesso</b>${esc(st.dove)}</span></div>
+        <div class="dove-ora">${ico('treno')}<span><b>Adesso</b>${esc(st.dove)}</span></div>
         ${st.inCorsa ? '' : `<p class="piccolo" style="margin:6px 0 0">Posizione di prova alle ${ora(D.ore_prova || '07:04')}: il treno vero adesso non è in viaggio.</p>`}
         <div class="scorri-f">${lista}</div>
         <p class="piccolo" style="text-align:left">Orario ufficiale Trenitalia (dati aperti GTFS), aggiornato al 14/12/2026</p>
-        <button class="btn btn-terziario" data-chiudi>Chiudi</button>`);
+        <button class="btn btn-terziario" data-chiudi>Chiudi</button>`, true);
     f.querySelector('[data-chiudi]').addEventListener('click', () => chiudi(false));
     collegaStazioni(f, () => chiudi(false));
-    const qui = f.querySelector('.treno-ora') || f.querySelector('li.qui');
+    const qui = f.querySelector('li.qui');
     if (qui) setTimeout(() => qui.scrollIntoView({ block: 'center', behavior: 'smooth' }), 250);
   }
 
@@ -3514,7 +3347,7 @@
       ['Un messaggio è in un\'altra lingua', 'Il comando "Traduci" sotto il messaggio lo traduce. I numeri dei treni restano invariati.'],
       ['Come rispondo ai passeggeri?', 'Dopo il contatto con il capostazione si seleziona una risposta, inviata a tutti i passeggeri della coincidenza.'],
     ] : [
-      ['Come seguo il mio viaggio?', 'Dalla Home si inserisce il numero del treno (riportato sul biglietto e sui tabelloni) o il codice del biglietto, quindi "Salva il viaggio".'],
+      ['Come seguo il mio viaggio?', 'Dalla Home si scelgono partenza, destinazione e orario, poi "Aggiungi ai miei viaggi".'],
       ['Quando posso avvisare il capotreno?', 'In caso di ritardo si attiva il bottone "Avvisa il capotreno". È sufficiente un tocco.'],
       ['Cosa succede dopo che ho avvisato?', 'Il capotreno legge la richiesta e verifica con la stazione. Ogni passaggio è visibile nella pagina del viaggio e la risposta arriva con una notifica.'],
       ['Passeggeri con disabilità o difficoltà motorie', 'Nella richiesta al capotreno è possibile attivare "Assistenza necessaria", anche in modo permanente da Account, Accessibilità.'],
@@ -3765,7 +3598,7 @@
   // ---------- Guida del primo utilizzo ----------
   const PASSI_GUIDA = {
     viaggiatore: [
-      { sel: '[data-tour="cerca"]', titolo: 'Aggiungi un treno', testo: 'Scrivere il numero del treno, oppure scegliere partenza, destinazione e orario e toccare "Trova treni". Poi salvare il viaggio con "Aggiungi viaggio".' },
+      { sel: '[data-tour="cerca"]', titolo: 'Aggiungi un treno', testo: 'Scegliere partenza, destinazione e orario e toccare "Trova treni". Poi salvare il viaggio con "Aggiungi ai miei viaggi".' },
       { sel: '[data-tour="tab-viaggi"]', titolo: 'I miei viaggi', testo: 'Elenco dei viaggi salvati. Quello in corso è in alto, con il ritardo reale. Sotto, i prossimi.' },
       { sel: '[data-tour="campanella"]', titolo: 'Le notifiche', testo: 'Ritardi, risposte del capotreno e conferme restano disponibili qui.' },
       { sel: '[data-tour="tab-account"]', titolo: 'Account', testo: 'Lingua, aspetto chiaro o scuro, accessibilità, privacy, regole dei biglietti e aiuto.' },

@@ -1419,3 +1419,53 @@ window.MODELLI.unshift(
   [/^Ritardo di (\d+) min all'arrivo: spetta il (\d+)% del prezzo del biglietto\.$/, "$1 min late on arrival: $2% of the ticket price is due."],
   [/^((?:Intercity|Frecci|Euro)[A-Za-z ]* \d+)$/, (x) => x]
 );
+
+// ---------- Giro 13 (28/12/2026): stazioni con i servizi, fermate, I miei viaggi ----------
+Object.assign(window.TESTI, {
+  "Aggiungi ai miei viaggi": "Add to my trips",
+  "Hai perso il treno?": "Missed the train?",
+  "Biglietto, treni alternativi, rimborso e prove di ritardo": "Ticket, alternative trains, refund and delay proofs",
+  "Elimina": "Delete",
+  "Eliminare il viaggio?": "Delete the trip?",
+  "Il viaggio sarà tolto da \"I miei viaggi\" e i suoi avvisi saranno interrotti.": "The trip will be removed from \"My trips\" and its alerts will stop.",
+  "Tempo sufficiente": "Enough time",
+  "Ritardo reale non disponibile: minuti da orario.": "Real delay not available: timetable minutes.",
+  "Previsto": "Scheduled",
+  "Reale": "Actual",
+  "Orari della stazione": "Station hours",
+  "Aperta dal primo all'ultimo treno del giorno.": "Open from the first to the last train of the day.",
+  "Primo treno di oggi": "First train today",
+  "Ultimo treno di oggi": "Last train today",
+  "Servizi": "Services",
+  "Dove si trova": "Location",
+  "Biglietteria": "Ticket office",
+  "Bar": "Café",
+  "Bagni": "Toilets",
+  "Sala d'attesa": "Waiting room",
+  "Edicola": "Newsstand",
+  "Edicola e tabacchi": "Newsstand and tobacconist",
+  "Distributori di snack e bevande": "Snack and drink machines",
+  "Accesso senza gradini": "Step-free access",
+  "Ascensori": "Lifts",
+  "Autobus, bici e auto": "Bus, bike and car",
+  "Fermata dell'autobus, parcheggio bici, bike sharing e parcheggio auto": "Bus stop, bike parking, bike sharing and car park",
+  "Orario non pubblicato": "Hours not published",
+  "Non segnalato": "Not listed",
+  "Non segnalati": "Not listed",
+  "Non segnalata: conviene comprare il biglietto prima di arrivare.": "Not listed: it is better to buy the ticket before arriving.",
+  "Da verificare sul posto": "To be checked on site",
+  "Solo al binario 1. Nessun ascensore.": "Platform 1 only. No lift.",
+  "Lunedì – venerdì": "Monday – Friday",
+  "Fonte: scheda della stazione sul sito RFI, letta il 28/12/2026.": "Source: station page on the RFI website, read on 28/12/2026.",
+  "Fonti: sito RFI, letto il 28/12/2026; orari del bar da Restaurant Guru. Orari indicativi, da confermare in stazione.": "Sources: RFI website, read on 28/12/2026; café hours from Restaurant Guru. Indicative hours, to be confirmed at the station.",
+  "Fonti: sito RFI, letto il 28/12/2026; orari della biglietteria da oraridiapertura24.it. Orari indicativi, da confermare in stazione. Il primo e l'ultimo treno sono quelli Trenitalia: mancano i regionali Trenitalia Tper.": "Sources: RFI website, read on 28/12/2026; ticket office hours from oraridiapertura24.it. Indicative hours, to be confirmed at the station. First and last trains are Trenitalia ones: Trenitalia Tper regional trains are missing.",
+  "I viaggi si aggiungono dalla Home, scegliendo partenza e destinazione.": "Trips are added from the Home page by choosing departure and destination.",
+  "Scegliere partenza, destinazione e orario e toccare \"Trova treni\". Poi salvare il viaggio con \"Aggiungi ai miei viaggi\".": "Choose departure, destination and time and tap \"Find trains\". Then save the trip with \"Add to my trips\".",
+  "Dalla Home si scelgono partenza, destinazione e orario, poi \"Aggiungi ai miei viaggi\".": "From the Home page choose departure, destination and time, then \"Add to my trips\".",
+});
+window.MODELLI.push(
+  [/^Parte da (.+) alle (\S+)$/, "Leaves $1 at $2"],
+  [/^Arrivato a (.+)$/, "Arrived at $1"],
+  [/^Fermo a (.+)$/, "Stopped at $1"],
+  [/^(\D+) tra (\d+) min$/, "$1 in $2 min"]
+);

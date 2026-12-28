@@ -163,6 +163,9 @@
       ],
     },
 
+    // Nome dell'app, in alto nella Home. Provvisorio: quando il nome sarà deciso si scrive qui.
+    nome_app: 'Titolo',
+
     // Le stazioni della tratta: foto, posizione sulla mappa, tabellone arrivi e partenze.
     // Posizione: coordinate della stazione nei dati ufficiali Trenitalia (GTFS), controllate
     // sulla mappa (per Monselice coincidono con le coordinate GPS della foto su Wikimedia).
@@ -180,6 +183,16 @@
         foto_web: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/42/Stazione_di_Bevilaqua%2C_binari.JPG/960px-Stazione_di_Bevilaqua%2C_binari.JPG',
         foto_crediti: 'Foto: Threecharlie, CC BY-SA 4.0, Wikimedia Commons',
         foto_link: 'https://commons.wikimedia.org/wiki/File:Stazione_di_Bevilaqua,_binari.JPG',
+        // Servizi: [icona, nome, 'si' | 'no' | 'forse', [righe]]. Una riga è un testo oppure [giorni, orario].
+        // Fonti (28/12/2026): scheda RFI; sala d'attesa da Wikipedia (dato vecchio, DA VERIFICARE sul posto).
+        servizi: [
+          ['biglietto', 'Biglietteria', 'no', ['Non segnalata: conviene comprare il biglietto prima di arrivare.']],
+          ['tazza', 'Bar', 'no', ['Non segnalato']],
+          ['bagno', 'Bagni', 'no', ['Non segnalati']],
+          ['casa', 'Sala d\'attesa', 'forse', ['Da verificare sul posto']],
+          ['accesso', 'Accesso senza gradini', 'si', ['Solo al binario 1. Nessun ascensore.']],
+        ],
+        fonte_servizi: 'Fonte: scheda della stazione sul sito RFI, letta il 28/12/2026.',
       },
       monselice: {
         nome: 'Monselice',
@@ -190,6 +203,17 @@
         foto_web: 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f8/Stazione_di_Monselice_01.jpg/960px-Stazione_di_Monselice_01.jpg',
         foto_crediti: 'Foto: Threecharlie, CC BY-SA 4.0, Wikimedia Commons',
         foto_link: 'https://commons.wikimedia.org/wiki/File:Stazione_di_Monselice_01.jpg',
+        // Fonti (28/12/2026): scheda RFI; orari del bar da Restaurant Guru (ottobre 2026), DA VERIFICARE sul posto.
+        servizi: [
+          ['biglietto', 'Biglietteria', 'si', [['Tutti i giorni', '5.45 – 12.45'], ['', '13.20 – 20.20']]],
+          ['tazza', 'Bar', 'si', [['Lunedì – venerdì', '6.00 – 19.00'], ['Sabato', '7.00 – 14.00'], ['Domenica', '8.00 – 14.00']]],
+          ['bagno', 'Bagni', 'si', ['Orario non pubblicato']],
+          ['casa', 'Sala d\'attesa', 'si', ['Orario non pubblicato']],
+          ['documento', 'Edicola e tabacchi', 'si', ['Orario non pubblicato']],
+          ['acqua', 'Distributori di snack e bevande', 'si', []],
+          ['accesso', 'Accesso senza gradini', 'si', ['Solo al binario 1. Nessun ascensore.']],
+        ],
+        fonte_servizi: 'Fonti: sito RFI, letto il 28/12/2026; orari del bar da Restaurant Guru. Orari indicativi, da confermare in stazione.',
       },
       ferrara: {
         nome: 'Ferrara',
@@ -200,8 +224,18 @@
         foto_web: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/42/Stazione_di_Ferrara_-_panoramio.jpg/960px-Stazione_di_Ferrara_-_panoramio.jpg',
         foto_crediti: 'Foto: Francesco Boggia, CC BY 3.0, Wikimedia Commons',
         foto_link: 'https://commons.wikimedia.org/wiki/File:Stazione_di_Ferrara_-_panoramio.jpg',
-        // I dati aperti contengono solo i treni Trenitalia: mancano i regionali dell'Emilia-Romagna
-        nota_orari: 'Il tabellone mostra i treni Trenitalia. Non comprende ancora i treni regionali di Trenitalia Tper e TPER (ad esempio verso Ravenna, Rimini e Codigoro), che non sono nei dati aperti usati dal prototipo.',
+        // Fonti (28/12/2026): scheda RFI; biglietteria da oraridiapertura24.it, DA VERIFICARE sul posto.
+        servizi: [
+          ['biglietto', 'Biglietteria', 'si', [['Tutti i giorni', '6.40 – 21.00']]],
+          ['tazza', 'Bar', 'si', ['Orario non pubblicato']],
+          ['bagno', 'Bagni', 'si', ['Orario non pubblicato']],
+          ['casa', 'Sala d\'attesa', 'si', ['Orario non pubblicato']],
+          ['documento', 'Edicola', 'si', ['Orario non pubblicato']],
+          ['acqua', 'Distributori di snack e bevande', 'si', []],
+          ['accesso', 'Ascensori', 'si', [['Tutti i giorni', '5.00 – 0.00']]],
+          ['percorso', 'Autobus, bici e auto', 'si', ['Fermata dell\'autobus, parcheggio bici, bike sharing e parcheggio auto']],
+        ],
+        fonte_servizi: 'Fonti: sito RFI, letto il 28/12/2026; orari della biglietteria da oraridiapertura24.it. Orari indicativi, da confermare in stazione. Il primo e l\'ultimo treno sono quelli Trenitalia: mancano i regionali Trenitalia Tper.',
       },
     },
 

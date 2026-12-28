@@ -1346,3 +1346,53 @@ window.MODELLI.unshift(
   [/^Ritardo di (\d+) min all'arrivo: spetta il (\d+)% del prezzo del biglietto\.$/, "Retard de $1 min à l’arrivée : $2 % du prix du billet est dû."],
   [/^((?:Intercity|Frecci|Euro)[A-Za-z ]* \d+)$/, (x) => x]
 );
+
+// ---------- Giro 13 (28/12/2026): stazioni con i servizi, fermate, I miei viaggi ----------
+Object.assign(window.TESTI, {
+  "Aggiungi ai miei viaggi": "Ajouter à mes voyages",
+  "Hai perso il treno?": "Train manqué ?",
+  "Biglietto, treni alternativi, rimborso e prove di ritardo": "Billet, trains alternatifs, remboursement et preuves de retard",
+  "Elimina": "Supprimer",
+  "Eliminare il viaggio?": "Supprimer le voyage ?",
+  "Il viaggio sarà tolto da \"I miei viaggi\" e i suoi avvisi saranno interrotti.": "Le voyage sera retiré de « Mes voyages » et ses alertes seront arrêtées.",
+  "Tempo sufficiente": "Temps suffisant",
+  "Ritardo reale non disponibile: minuti da orario.": "Retard réel non disponible : minutes selon l’horaire.",
+  "Previsto": "Prévu",
+  "Reale": "Réel",
+  "Orari della stazione": "Horaires de la gare",
+  "Aperta dal primo all'ultimo treno del giorno.": "Ouverte du premier au dernier train de la journée.",
+  "Primo treno di oggi": "Premier train aujourd’hui",
+  "Ultimo treno di oggi": "Dernier train aujourd’hui",
+  "Servizi": "Services",
+  "Dove si trova": "Emplacement",
+  "Biglietteria": "Guichet",
+  "Bar": "Bar",
+  "Bagni": "Toilettes",
+  "Sala d'attesa": "Salle d’attente",
+  "Edicola": "Kiosque à journaux",
+  "Edicola e tabacchi": "Kiosque à journaux et tabac",
+  "Distributori di snack e bevande": "Distributeurs de snacks et boissons",
+  "Accesso senza gradini": "Accès sans marches",
+  "Ascensori": "Ascenseurs",
+  "Autobus, bici e auto": "Bus, vélo et voiture",
+  "Fermata dell'autobus, parcheggio bici, bike sharing e parcheggio auto": "Arrêt de bus, parking à vélos, vélos en libre-service et parking",
+  "Orario non pubblicato": "Horaires non publiés",
+  "Non segnalato": "Non signalé",
+  "Non segnalati": "Non signalées",
+  "Non segnalata: conviene comprare il biglietto prima di arrivare.": "Non signalé : mieux vaut acheter le billet avant d’arriver.",
+  "Da verificare sul posto": "À vérifier sur place",
+  "Solo al binario 1. Nessun ascensore.": "Voie 1 uniquement. Pas d’ascenseur.",
+  "Lunedì – venerdì": "Lundi – vendredi",
+  "Fonte: scheda della stazione sul sito RFI, letta il 28/12/2026.": "Source : page de la gare sur le site RFI, consultée le 28/12/2026.",
+  "Fonti: sito RFI, letto il 28/12/2026; orari del bar da Restaurant Guru. Orari indicativi, da confermare in stazione.": "Sources : site RFI, consulté le 28/12/2026 ; horaires du bar : Restaurant Guru. Horaires indicatifs, à confirmer en gare.",
+  "Fonti: sito RFI, letto il 28/12/2026; orari della biglietteria da oraridiapertura24.it. Orari indicativi, da confermare in stazione. Il primo e l'ultimo treno sono quelli Trenitalia: mancano i regionali Trenitalia Tper.": "Sources : site RFI, consulté le 28/12/2026 ; horaires du guichet : oraridiapertura24.it. Horaires indicatifs, à confirmer en gare. Premier et dernier trains Trenitalia : les régionaux Trenitalia Tper manquent.",
+  "I viaggi si aggiungono dalla Home, scegliendo partenza e destinazione.": "Les voyages s’ajoutent depuis l’accueil, en choisissant le départ et la destination.",
+  "Scegliere partenza, destinazione e orario e toccare \"Trova treni\". Poi salvare il viaggio con \"Aggiungi ai miei viaggi\".": "Choisir le départ, la destination et l’heure, puis lancer la recherche. Enregistrer ensuite avec « Ajouter à mes voyages ».",
+  "Dalla Home si scelgono partenza, destinazione e orario, poi \"Aggiungi ai miei viaggi\".": "Depuis l’accueil, choisir le départ, la destination et l’heure, puis « Ajouter à mes voyages ».",
+});
+window.MODELLI.push(
+  [/^Parte da (.+) alle (\S+)$/, "Part de $1 à $2"],
+  [/^Arrivato a (.+)$/, "Arrivé à $1"],
+  [/^Fermo a (.+)$/, "Arrêté à $1"],
+  [/^(\D+) tra (\d+) min$/, "$1 dans $2 min"]
+);
