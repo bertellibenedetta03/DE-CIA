@@ -1346,3 +1346,53 @@ window.MODELLI.unshift(
   [/^Ritardo di (\d+) min all'arrivo: spetta il (\d+)% del prezzo del biglietto\.$/, "Retraso de $1 min a la llegada: corresponde el $2 % del precio del billete."],
   [/^((?:Intercity|Frecci|Euro)[A-Za-z ]* \d+)$/, (x) => x]
 );
+
+// ---------- Giro 13 (28/12/2026): stazioni con i servizi, fermate, I miei viaggi ----------
+Object.assign(window.TESTI, {
+  "Aggiungi ai miei viaggi": "Añadir a mis viajes",
+  "Hai perso il treno?": "¿Has perdido el tren?",
+  "Biglietto, treni alternativi, rimborso e prove di ritardo": "Billete, trenes alternativos, reembolso y pruebas de retraso",
+  "Elimina": "Eliminar",
+  "Eliminare il viaggio?": "¿Eliminar el viaje?",
+  "Il viaggio sarà tolto da \"I miei viaggi\" e i suoi avvisi saranno interrotti.": "El viaje se quitará de «Mis viajes» y sus avisos se detendrán.",
+  "Tempo sufficiente": "Tiempo suficiente",
+  "Ritardo reale non disponibile: minuti da orario.": "Retraso real no disponible: minutos según el horario.",
+  "Previsto": "Previsto",
+  "Reale": "Real",
+  "Orari della stazione": "Horario de la estación",
+  "Aperta dal primo all'ultimo treno del giorno.": "Abierta desde el primer hasta el último tren del día.",
+  "Primo treno di oggi": "Primer tren de hoy",
+  "Ultimo treno di oggi": "Último tren de hoy",
+  "Servizi": "Servicios",
+  "Dove si trova": "Ubicación",
+  "Biglietteria": "Taquilla",
+  "Bar": "Bar",
+  "Bagni": "Aseos",
+  "Sala d'attesa": "Sala de espera",
+  "Edicola": "Quiosco",
+  "Edicola e tabacchi": "Quiosco y estanco",
+  "Distributori di snack e bevande": "Máquinas de snacks y bebidas",
+  "Accesso senza gradini": "Acceso sin escalones",
+  "Ascensori": "Ascensores",
+  "Autobus, bici e auto": "Autobús, bici y coche",
+  "Fermata dell'autobus, parcheggio bici, bike sharing e parcheggio auto": "Parada de autobús, aparcabicis, bicis compartidas y aparcamiento",
+  "Orario non pubblicato": "Horario no publicado",
+  "Non segnalato": "No indicado",
+  "Non segnalati": "No indicados",
+  "Non segnalata: conviene comprare il biglietto prima di arrivare.": "No indicada: conviene comprar el billete antes de llegar.",
+  "Da verificare sul posto": "Por comprobar in situ",
+  "Solo al binario 1. Nessun ascensore.": "Solo en la vía 1. Sin ascensor.",
+  "Lunedì – venerdì": "Lunes – viernes",
+  "Fonte: scheda della stazione sul sito RFI, letta il 28/12/2026.": "Fuente: página de la estación en la web de RFI, consultada el 28/12/2026.",
+  "Fonti: sito RFI, letto il 28/12/2026; orari del bar da Restaurant Guru. Orari indicativi, da confermare in stazione.": "Fuentes: web de RFI, consultada el 28/12/2026; horario del bar de Restaurant Guru. Horarios indicativos, por confirmar en la estación.",
+  "Fonti: sito RFI, letto il 28/12/2026; orari della biglietteria da oraridiapertura24.it. Orari indicativi, da confermare in stazione. Il primo e l'ultimo treno sono quelli Trenitalia: mancano i regionali Trenitalia Tper.": "Fuentes: web de RFI, consultada el 28/12/2026; horario de la taquilla de oraridiapertura24.it. Horarios indicativos, por confirmar en la estación. El primer y el último tren son de Trenitalia: faltan los regionales de Trenitalia Tper.",
+  "I viaggi si aggiungono dalla Home, scegliendo partenza e destinazione.": "Los viajes se añaden desde Inicio, eligiendo salida y destino.",
+  "Scegliere partenza, destinazione e orario e toccare \"Trova treni\". Poi salvare il viaggio con \"Aggiungi ai miei viaggi\".": "Elegir salida, destino y hora e iniciar la búsqueda. Después guardar con «Añadir a mis viajes».",
+  "Dalla Home si scelgono partenza, destinazione e orario, poi \"Aggiungi ai miei viaggi\".": "Desde Inicio se eligen salida, destino y hora, y después «Añadir a mis viajes».",
+});
+window.MODELLI.push(
+  [/^Parte da (.+) alle (\S+)$/, "Sale de $1 a las $2"],
+  [/^Arrivato a (.+)$/, "Ha llegado a $1"],
+  [/^Fermo a (.+)$/, "Parado en $1"],
+  [/^(\D+) tra (\d+) min$/, "$1 en $2 min"]
+);

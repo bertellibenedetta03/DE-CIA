@@ -277,3 +277,14 @@ Le misure delle scritte sono state prese dagli screenshot del caso studio (altez
 8. **"Fai spesso questa tratta?"** sostituisce "Avvisi sul telefono": si attivano le notifiche e si scelgono giorni e orario. Alla notifica l'app aggiunge il ritardo del treno in quel momento, se è già partito. Le notifiche sono programmate per 4 settimane e si rinnovano aprendo l'app. Non servono nuovi file SQL: si usa la tabella di `008_promemoria.sql`.
 
 **Da dove vengono ritardo, posizione e binari del giorno**: ViaggiaTreno, letto da `/api/app?azione=adesso&treno=NUMERO`. Se ViaggiaTreno non risponde, l'app usa l'orario ufficiale e lo scrive sotto i minuti ("Minuti da orario"). Le regole su biglietto e rimborso vanno sempre confermate con l'impresa ferroviaria.
+
+### H13. Tredicesimo giro (28 dicembre 2026): meno elementi, servizi delle stazioni
+
+1. **Home**: tolti il numero del treno, "+ Via" e "I miei viaggi". In alto c'è "Titolo", provvisorio: quando il nome dell'app sarà deciso si scrive in `app/dati.js`, voce `nome_app`.
+2. **Pagina del viaggio**: tolte le schede "Partenza da…" e "Arrivo a…" (binari e orari sono già nei treni), Ritorno, Calendario e Condividi. Il bottone per salvare è "Aggiungi ai miei viaggi".
+3. **Cambio**: minuti e, sotto, solo "Tempo sufficiente", "Margine ridotto" o "Coincidenza a rischio". Tolti i minuti a piedi, che restano nel calcolo del colore.
+4. **"Hai perso il treno?"**: contiene validità del biglietto, treni alternativi, rimborso e prove di ritardo. È chiusa e si apre da sola se la coincidenza è persa.
+5. **Fermate del treno**: solo la barra che avanza; posizione in poche parole ("Este tra 6 min"); "Salita" verde e "Discesa" rossa accanto al nome; orario previsto e reale della stessa misura; ritardi in rosso. X per chiudere, anche nelle statistiche.
+6. **I miei viaggi**: sopra ogni viaggio "Condividi" ed "Elimina", gli stessi tasti scorrendo la scheda verso sinistra. Il cambio da fare è in evidenza, con i minuti e il colore.
+7. **Stazione**: orari, servizi (biglietteria, bar, bagni…) e mappa al posto del tabellone. Tolte le indicazioni a piedi. I dati sono in `app/dati.js`, voce `servizi` di ogni stazione, con le fonti. **Da verificare sul posto**: orari del bar di Monselice, orari della biglietteria di Ferrara, sala d'attesa di Bevilacqua.
+8. **Viaggio di prova con la Regia**: cercare Bevilacqua → Ferrara la mattina e scegliere il treno delle 6.44.
