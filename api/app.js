@@ -15,6 +15,7 @@
 //                                Supabase ogni minuto (migrazione 008_promemoria.sql)
 //   POST ?azione=sms-regia       la Regia inserisce a mano una richiesta arrivata per SMS
 //   GET  ?azione=statistiche&treno=3988  storico dei ritardi di un treno (ultimi 30 giorni)
+//   GET  ?azione=adesso&treno=3988  il treno in questo momento: ritardo, fermate fatte, binari
 //   POST ?azione=raccogli-ritardi  legge su ViaggiaTreno i treni di oggi già arrivati (api/_ritardi.js)
 //   POST ?azione=prova           salva la prova del ritardo per questo viaggiatore
 //   GET  ?azione=prove&vid=...   le prove del ritardo salvate per questo viaggiatore
@@ -46,9 +47,9 @@ const RISPOSTE = {
 };
 const TESTI_PUSH = {
   vista: ['Il capotreno ha letto la tua richiesta', 'Ti aggiorniamo appena sa qualcosa.'],
-  stiamo_chiedendo: ['Il capotreno sta chiedendo a Monselice', 'Sta parlando con il capostazione.'],
-  confermata: ['Il treno per Ferrara ti aspetta', 'Scendi a Monselice e vai al binario 1.'],
-  rifiutata: ['Il treno per Ferrara non può aspettare', 'Apri l\'app: ti mostriamo le alternative.'],
+  stiamo_chiedendo: ['Il capotreno sta chiedendo alla stazione', 'Sta parlando con il capostazione.'],
+  confermata: ['La coincidenza attende', 'Il treno aspetta: apri l\'app per il binario.'],
+  rifiutata: ['La coincidenza non può attendere', 'Apri l\'app: ci sono i treni successivi.'],
   non_serve_piu: ['Arrivi in tempo', 'Il treno ha recuperato: nessuna attesa necessaria.'],
   nessuna_risposta: ['Ancora nessuna risposta', 'Ti abbiamo preparato le alternative, per sicurezza.'],
 };
@@ -203,9 +204,8 @@ function numeroSms() {
 }
 
 // Data e ora italiane, per la prova del ritardo
-function oggiRoma() {
-  return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Rome' }).format(new Date());
-}
+const giornoRoma = (d) => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Rome' }).format(new Date(d));
+const oggiRoma = () => giornoRoma(Date.now());
 
 function piuMinuti(hmm, min) {
   const [h, m] = hmm.split('.').map(Number);
@@ -245,7 +245,7 @@ async function stato(req) {
   let mia = null;
   if (validoVid(vid)) {
     [mia] = await sb(
-      `app_richieste?viaggiatore_id=eq.${enc(vid)}&viaggio_id=eq.${VIAGGIO}&stato=neq.annullata&select=id,stato,creata_il,aggiornata_il&order=creata_il.desc&limit=1`
+      `app_richieste?viaggiatore_id=eq.${enc(vid)}&viaggio_id=eq.${VIAGGIO}&stato=neq.annullata&select=id,stato,treno,coincidenza,creata_il,aggiornata_il&order=creata_il.desc&limit=1`
     );
   }
   return {
@@ -266,12 +266,14 @@ async function stato(req) {
   };
 }
 
-async function avvisaCapotreno(fonte, assistenza) {
-  const attive = await sb(`app_richieste?viaggio_id=eq.${VIAGGIO}&stato=in.${lista(ATTIVI)}&select=id`);
+async function avvisaCapotreno(fonte, assistenza, coincidenza) {
+  const attive = await sb(`app_richieste?viaggio_id=eq.${VIAGGIO}&stato=in.${lista(ATTIVI)}&select=id,coincidenza`);
+  const altra = coincidenza && coincidenza !== COINCIDENZA_PRINCIPALE ? coincidenza : null;
+  const quante = attive.filter((r) => (altra ? r.coincidenza === altra : !r.coincidenza || r.coincidenza === COINCIDENZA_PRINCIPALE)).length;
   await mandaPush(
     'ruolo=eq.capotreno',
     assistenza ? 'Nuova richiesta con assistenza' : fonte === 'sms' ? 'Nuova richiesta arrivata per SMS' : 'Nuova richiesta di coincidenza',
-    `Monselice, treno per Ferrara ${partenzaCoincidenza()}: ${attive.length} ${attive.length === 1 ? 'persona' : 'persone'}.`,
+    `${altra ? `Coincidenza con il treno ${altra}` : `Monselice, treno per Ferrara ${partenzaCoincidenza()}`}: ${quante} ${quante === 1 ? 'persona' : 'persone'}.`,
     '/app/#bordo'
   );
 }
@@ -285,7 +287,12 @@ async function nuovaRichiesta(b) {
   const [esistente] = await sb(
     `app_richieste?viaggiatore_id=eq.${enc(b.vid)}&viaggio_id=eq.${VIAGGIO}&stato=in.${lista(ATTIVI)}&select=*&limit=1`
   );
-  if (esistente) return { ok: true, richiesta: esistente };
+  if (esistente) {
+    const stessoTreno = (esistente.treno || null) === numeroTreno(b.treno) && (esistente.coincidenza || null) === numeroTreno(b.coincidenza);
+    if (stessoTreno && giornoRoma(esistente.creata_il) === oggiRoma()) return { ok: true, richiesta: esistente };
+    // Richiesta rimasta aperta da un altro viaggio o da un altro giorno: si chiude e se ne apre una nuova
+    await sb(`app_richieste?id=eq.${esistente.id}`, { method: 'PATCH', body: { stato: 'annullata', aggiornata_il: new Date().toISOString() } });
+  }
   // Se la Regia ha già inserito a mano l'SMS di questo viaggiatore (stesso codice),
   // non creiamo un doppione: la richiesta diventa sua e la segue nell'app.
   const [daSms] = await sb(
@@ -315,7 +322,7 @@ async function nuovaRichiesta(b) {
       : { ...base, nome: nome || (assistenza ? 'Assistenza' : null) },
     prefer: 'return=representation',
   }));
-  await avvisaCapotreno(fonte, assistenza);
+  await avvisaCapotreno(fonte, assistenza, numeroTreno(b.coincidenza));
   return { ok: true, richiesta: r };
 }
 
@@ -351,7 +358,7 @@ async function smsRegia(b) {
       ? { ...base, nome: nome || null, assistenza, lingua }
       : { ...base, nome: nome || (assistenza ? 'Assistenza' : null) },
   }));
-  await avvisaCapotreno('sms', assistenza);
+  await avvisaCapotreno('sms', assistenza, coincidenza);
   return { ok: true };
 }
 
@@ -361,7 +368,7 @@ async function salvaProva(b) {
   if (!validoVid(b.vid)) throw new Error('V1 · identificativo non valido');
   const v = await leggiViaggio();
   const [mia] = await sb(
-    `app_richieste?viaggiatore_id=eq.${enc(b.vid)}&viaggio_id=eq.${VIAGGIO}&stato=neq.annullata&select=stato&order=creata_il.desc&limit=1`
+    `app_richieste?viaggiatore_id=eq.${enc(b.vid)}&viaggio_id=eq.${VIAGGIO}&stato=neq.annullata&or=(coincidenza.is.null,coincidenza.eq.${COINCIDENZA_PRINCIPALE})&select=stato&order=creata_il.desc&limit=1`
   );
   // Coincidenza persa: il capotreno ha detto di no, oppure nessuno ha risposto
   const persa = Boolean(mia && ['rifiutata', 'nessuna_risposta'].includes(mia.stato));
@@ -464,7 +471,7 @@ async function regia(b) {
     const m = margine(dopo);
     const titolo = r === 0 ? 'Il 6.44 è in orario' : `Il 6.44 ha ${r} minuti di ritardo previsto a Monselice`;
     const testo =
-      m >= 3 ? 'Il cambio è tranquillo.' : m >= 0 ? `Cambio stretto: ti restano ${m} minuti.` : 'Cambio a rischio. Apri l\'app per avvisare il capotreno.';
+      m >= 3 ? 'Il cambio è tranquillo.' : m >= 0 ? `Cambio stretto: ci sono ${cambioMin() - r} minuti.` : 'Cambio a rischio. Apri l\'app per avvisare il capotreno.';
     inviate = await mandaPush('ruolo=eq.viaggiatore', titolo, testo, '/app/#viaggio');
   }
   return { ok: true, viaggio: dopo, notifiche_inviate: inviate };
@@ -530,7 +537,7 @@ async function promemoria(b) {
   await sbPromemoria(`app_promemoria?endpoint=eq.${enc(b.endpoint)}&viaggio=eq.${enc(viaggio)}&inviato=is.false`, { method: 'DELETE' });
   if (b.togli) return { ok: true, programmati: 0 };
   const adesso = Date.now();
-  const righe = (Array.isArray(b.avvisi) ? b.avvisi : []).slice(0, 12).map((a) => {
+  const righe = (Array.isArray(b.avvisi) ? b.avvisi : []).slice(0, 40).map((a) => {
     const quando = new Date(a && a.invia_alle);
     return {
       endpoint: b.endpoint,
@@ -550,17 +557,41 @@ async function promemoria(b) {
   return { ok: true, programmati: righe.length };
 }
 
+// Il nome del viaggio abituale è "abit:16981:it:…" (treno di partenza e lingua dell'app)
+const SITUAZIONE = {
+  it: ['Adesso è in orario.', 'Adesso ha # min di ritardo.', 'Il treno è soppresso.'],
+  en: ['It is on time right now.', 'It is # min late right now.', 'The train is cancelled.'],
+  fr: ['Il est à l\'heure en ce moment.', 'Il a # min de retard en ce moment.', 'Le train est supprimé.'],
+  de: ['Er ist gerade pünktlich.', 'Er hat gerade # Min. Verspätung.', 'Der Zug fällt aus.'],
+  es: ['Ahora va puntual.', 'Ahora lleva # min de retraso.', 'El tren está suprimido.'],
+};
+function abituale(viaggio) {
+  const m = /^abit:(\d{2,6}):([a-z]{2}):/.exec(viaggio || '');
+  return m ? { treno: m[1], lingua: m[2] } : {};
+}
+
 async function inviaPromemoria() {
   if (!pushPronto()) return { ok: true, inviati: 0, motivo: 'notifiche non configurate' };
   const adesso = new Date();
   const da = new Date(adesso.getTime() - 15 * 60000).toISOString();
   const pronti = await sbPromemoria(
-    `app_promemoria?inviato=is.false&invia_alle=lte.${enc(adesso.toISOString())}&invia_alle=gte.${enc(da)}&select=id,endpoint,titolo,testo,link&order=invia_alle&limit=100`
+    `app_promemoria?inviato=is.false&invia_alle=lte.${enc(adesso.toISOString())}&invia_alle=gte.${enc(da)}&select=id,endpoint,viaggio,titolo,testo,link&order=invia_alle&limit=100`
   );
   if (pronti.length) {
     // Segnati subito come inviati: così non partono due volte
     await sbPromemoria(`app_promemoria?id=in.${lista(pronti.map((r) => r.id))}`, { method: 'PATCH', body: { inviato: true } });
   }
+  // "Fai spesso questa tratta?": al testo si aggiunge com'è messo il treno in questo momento
+  const numeri = [...new Set(pronti.map((r) => abituale(r.viaggio).treno).filter(Boolean))];
+  const situazione = {};
+  await Promise.all(numeri.map(async (n) => { situazione[n] = await ritardi.adesso(n); }));
+  pronti.forEach((r) => {
+    const { treno, lingua } = abituale(r.viaggio);
+    const s = treno && situazione[treno];
+    if (!s || !s.trovato || (!s.partito && !s.soppresso)) return;
+    const [inOrario, ritardo, soppresso] = SITUAZIONE[lingua] || SITUAZIONE.it;
+    r.testo = `${r.testo} ${s.soppresso ? soppresso : s.ritardo > 0 ? ritardo.replace('#', s.ritardo) : inOrario}`;
+  });
   let inviati = 0;
   for (const r of pronti) inviati += await mandaPush(`endpoint=eq.${enc(r.endpoint)}`, r.titolo, r.testo, r.link);
   // Pulizia: avvisi di più di due giorni fa
@@ -577,6 +608,10 @@ module.exports = async function handler(req, res) {
     if (req.method === 'GET' && azione === 'statistiche') {
       res.setHeader('Cache-Control', 'public, max-age=120');
       return res.status(200).json(await ritardi.statistiche(req.query.treno));
+    }
+    if (req.method === 'GET' && azione === 'adesso') {
+      res.setHeader('Cache-Control', 'public, max-age=15, s-maxage=25');
+      return res.status(200).json(await ritardi.adesso(req.query.treno));
     }
     if (req.method !== 'POST') return res.status(405).json({ ok: false, errore: 'Metodo non permesso' });
     const b = req.body && typeof req.body === 'object' ? req.body : {};

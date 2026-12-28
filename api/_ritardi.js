@@ -11,6 +11,9 @@
 //   (contenitore privato "app-dati", creato da solo: nessun SQL da eseguire);
 // - ?azione=statistiche&treno=3988 restituisce i dati di quel treno all'app.
 //
+// - ?azione=adesso&treno=3988 dice dov'è un treno di OGGI in questo momento: ritardo,
+//   fermate già fatte e binari, letti da ViaggiaTreno (posizione e cambio in tempo reale).
+//
 // I file che iniziano con "_" in api/ non diventano indirizzi del sito su Vercel.
 
 const fs = require('fs');
@@ -140,6 +143,54 @@ async function leggiTreno(c, r) {
   return { d: r.ymd, n: c.n, c: c.c, s: soppressoTutto ? 1 : 0, f };
 }
 
+// ---------- Il treno in questo momento ----------
+// Per ogni fermata: [nome, ritardo arrivo, ritardo partenza, soppressa, binario arrivo, binario partenza]
+const binario = (...v) => { const b = v.find((x) => x != null && String(x).trim()); return b ? String(b).trim().slice(0, 6) : null; };
+const cacheAdesso = {};
+async function leggiAdesso(n) {
+  const r = roma();
+  const c = corseDelGiorno(r).find((x) => x.n === n);
+  if (!c) return { ok: true, treno: n, trovato: false };
+  const o = await trovaOrigine(n, r);
+  if (!o || roma(new Date(o.ms)).ymd !== r.ymd) return { ok: true, treno: n, trovato: false };
+  const t = await vt(`andamentoTreno/${o.codice}/${n}/${o.ms}`);
+  if (!t) return { ok: true, treno: n, trovato: false };
+  const j = JSON.parse(t);
+  const tipo = j.tipoTreno || '';
+  const soppresso = tipo === 'ST' || (j.provvedimento === 1 && tipo !== 'PG');
+  const fermate = [];
+  (j.fermate || []).forEach((x) => {
+    if (!x || !x.programmata) return;
+    const m = minutiRoma(x.programmata);
+    const f = c.f.find((y) => y[1] === m || y[2] === m);
+    if (!f) return;
+    fermate.push([
+      orari().nomi[f[0]],
+      x.arrivoReale ? numero(x.ritardoArrivo) : null,
+      x.partenzaReale ? numero(x.ritardoPartenza) : null,
+      soppresso || x.actualFermataType === 3 ? 1 : 0,
+      binario(x.binarioEffettivoArrivoDescrizione, x.binarioProgrammatoArrivoDescrizione),
+      binario(x.binarioEffettivoPartenzaDescrizione, x.binarioProgrammatoPartenzaDescrizione),
+    ]);
+  });
+  const partito = fermate.some((f) => f[1] !== null || f[2] !== null);
+  return { ok: true, treno: n, trovato: true, soppresso, partito, ritardo: partito ? numero(j.ritardo) || 0 : 0, fermate };
+}
+async function adesso(treno) {
+  const n = String(treno || '').replace(/\D/g, '').slice(0, 6);
+  if (!n) throw new Error('V7 · numero del treno mancante');
+  const c = cacheAdesso[n];
+  if (c && Date.now() - c.il < 25000) return c.p;
+  const p = leggiAdesso(n).catch((e) => {
+    delete cacheAdesso[n];
+    // ViaggiaTreno non risponde: l'app usa l'orario ufficiale
+    console.error('adesso', n, e.message);
+    return { ok: true, treno: n, trovato: false, motivo: 'ViaggiaTreno non risponde' };
+  });
+  cacheAdesso[n] = { il: Date.now(), p };
+  return p;
+}
+
 // Un giro di raccolta: i treni di oggi finiti da almeno 15 minuti e non ancora salvati
 async function raccogli({ forza = false, max = 24 } = {}) {
   if (!urlSb()) return { ok: false, motivo: 'manca SUPABASE_URL' };
@@ -199,4 +250,4 @@ async function statistiche(treno) {
   return { ok: true, treno: n, dal: st.inizio || null, oggi: roma().ymd, giri: st.giri || 0, ultimo_giro: st.ultimo ? new Date(st.ultimo).toISOString() : null, salvate_totali: Object.keys(st.corse || {}).length, tentativi_oggi: tentativi, ultimi_errori: st.errori || [], corse };
 }
 
-module.exports = { raccogli, statistiche };
+module.exports = { raccogli, statistiche, adesso };

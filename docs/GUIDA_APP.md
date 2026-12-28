@@ -264,3 +264,16 @@ Le misure delle scritte sono state prese dagli screenshot del caso studio (altez
 3. **Ogni soluzione**: etichette colorate (Diretto viola, Più veloce arancione, Più tranquillo verde, Assistenza al cambio blu), orari con la durata a destra, sigle dei treni, "via" la stazione di cambio, e il blocco **indice di tranquillità** (versione nostra del punteggio del caso studio).
 4. **Indice di tranquillità**: da 10 a 95, calcolato solo dall'orario: diretto 95; con un cambio dipende dai minuti per cambiare (15 o più = 90, 10 = 80, 7 = 68, 5 = 52, meno = 35), meno punti con più cambi. Verde da 80, arancione da 50, rosso sotto. **Non** usa i ritardi reali: i dati storici sui ritardi non sono pubblici e gratuiti. La nota in fondo alla pagina lo dice.
 5. **Prezzo**: non mostrato. Trenitalia non pubblica i prezzi nei dati aperti; inventarlo sarebbe sbagliato.
+
+### H12. Dodicesimo giro (28 dicembre 2026): app più semplice e cambio come prima
+
+1. **Home**: campo "Numero del treno" (compare solo il treno con quel numero esatto), oppure Partenza, Destinazione e Quando. Sotto, "Ricerche recenti". Tolta la scheda "Come funziona l'app": la guida resta in Account → Rivedi la guida.
+2. **Risultati**: solo i treni che devono ancora arrivare. Tolti filtri, ordinamento ed etichette. L'indice di tranquillità è in percentuale.
+3. **I miei viaggi**: "Viaggio in corso" in alto, con il ritardo reale; "Prossimi viaggi" sotto, in schede più piccole. I viaggi conclusi non compaiono più. Scorrendo una scheda da destra a sinistra compare il cestino rosso.
+4. **Posizione e fermate del treno**: posizione attuale, fermate passate in grigio e barra che avanza con il treno.
+5. **Statistiche**: solo per la tratta (ritardo in arrivo), con "Distribuzione dei ritardi" e "Storico dei ritardi".
+6. **Cambio**: minuti reali, binari di arrivo e di partenza, colori verde / giallo / rosso e "Avvisa il capotreno" su tutti i viaggi con un cambio, non solo su quello di prova. Se la coincidenza è a rischio o persa, oppure se il capotreno risponde "Non attende", compaiono i treni successivi.
+7. **Il mio biglietto** (in fondo al viaggio): validità del biglietto di carta o digitale, treni alternativi, richiesta di rimborso, prove di ritardo. Tolto "Serve il biglietto?" e il collegamento al sito Trenitalia. Se il biglietto non vale, l'app dice che ne occorre uno nuovo.
+8. **"Fai spesso questa tratta?"** sostituisce "Avvisi sul telefono": si attivano le notifiche e si scelgono giorni e orario. Alla notifica l'app aggiunge il ritardo del treno in quel momento, se è già partito. Le notifiche sono programmate per 4 settimane e si rinnovano aprendo l'app. Non servono nuovi file SQL: si usa la tabella di `008_promemoria.sql`.
+
+**Da dove vengono ritardo, posizione e binari del giorno**: ViaggiaTreno, letto da `/api/app?azione=adesso&treno=NUMERO`. Se ViaggiaTreno non risponde, l'app usa l'orario ufficiale e lo scrive sotto i minuti ("Minuti da orario"). Le regole su biglietto e rimborso vanno sempre confermate con l'impresa ferroviaria.

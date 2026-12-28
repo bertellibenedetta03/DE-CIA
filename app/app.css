@@ -860,8 +860,6 @@ html[data-tema="scuro"] .cambio-chip { color: #F0A541; }
 .momento.cambio .grande { font-size: 44px; line-height: 1; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; margin: 6px 0 4px; }
 .momento.cambio .grande small { font-size: 18px; font-weight: 600; letter-spacing: 0; margin-left: 4px; }
 .momento.cambio .stato-c { font-weight: 600; font-size: 16px; margin: 0; }
-.momento.cambio .percorso-c { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: rgba(0, 0, 0, 0.14); font-size: 14px; line-height: 19px; }
-.momento.cambio .percorso-c svg { width: 18px; height: 18px; flex: none; }
 
 /* Il mio biglietto: prezzo e validità sul viaggio */
 .mio-biglietto { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: start; }
@@ -1189,14 +1187,7 @@ html[data-tema="scuro"] .cambio-mid .txt-cambio, html[data-tema="scuro"] .cambio
 .riga-big .t-big span { font-size: 14px; color: var(--testo-2); }
 .riga-big .prezzo-p { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .biglietto-c .codice-b { margin-top: 12px; }
-.domande { margin: 8px -4px -6px; }
-.domanda { border-top: 1px solid var(--linea); }
-.domanda summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 13px 4px; font-weight: 600; font-size: 15px; cursor: pointer; }
-.domanda summary::-webkit-details-marker { display: none; }
-.domanda summary svg { width: 18px; height: 18px; color: var(--testo-3); transform: rotate(90deg); transition: transform 0.25s ease; flex: none; }
-.domanda[open] summary svg { transform: rotate(-90deg); }
-.domanda .risposta { padding: 0 4px 12px; font-size: 15px; line-height: 21px; color: var(--testo-2); animation: su 0.25s ease; }
-.domanda .risposta p { margin: 0 0 8px; }
+
 .link-d { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; }
 .link-d svg { width: 16px; height: 16px; }
 
@@ -1304,7 +1295,7 @@ html[data-tema="scuro"] .tipo-r.assist { background: #3A2C5C; color: #D9C8FF; }
 }
 .tondo-p svg { width: 22px; height: 22px; }
 .tondo-p:active { transform: translateY(-50%) rotate(180deg); }
-.filtri-p { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 2px 0 14px; }
+
 .chip-p {
   position: relative; display: inline-flex; align-items: center; gap: 6px;
   padding: 0 12px; min-height: 40px; border: 1.5px solid var(--linea); border-radius: 99px; color: var(--testo-2); background: transparent;
@@ -1316,13 +1307,7 @@ html[data-tema="scuro"] .tipo-r.assist { background: #3A2C5C; color: #D9C8FF; }
 }
 .pianifica .btn-primario { min-height: 56px; border-radius: 28px; font-size: 18px; box-shadow: 0 8px 20px rgba(26, 79, 163, 0.25); }
 .recenti { margin: 10px 0 0; }
-.recente {
-  display: block; width: 100%; padding: 12px 4px; background: none; border: 0; border-bottom: 1px solid var(--linea);
-  font: inherit; color: var(--testo); text-align: left; cursor: pointer;
-}
-.recente .rotta-r { display: flex; align-items: center; gap: 6px; font-size: 17px; font-weight: 500; }
-.recente .rotta-r svg { width: 18px; height: 18px; color: var(--blu); }
-.recente small { display: block; color: var(--testo-3); font-size: 14px; margin-top: 2px; }
+
 details.per-numero { margin: 18px 0 0; background: var(--card); border-radius: var(--raggio); box-shadow: var(--ombra); padding: 0 14px; }
 details.per-numero summary {
   display: flex; align-items: center; gap: 10px; list-style: none; cursor: pointer; padding: 14px 0; font-weight: 500; color: var(--testo-2); font-size: 15px;
@@ -1427,17 +1412,10 @@ details.per-numero[open] { padding-bottom: 14px; }
 .verso-tc { color: var(--testo-2); font-size: 15px; }
 .punto-tc b { display: block; font-size: 18px; }
 .punto-tc span { display: block; font-size: 21px; font-weight: 600; margin-top: 2px; }
-.corsa-tc {
-  display: flex; align-items: center; gap: 12px; margin: 10px 0; padding: 8px 0; background: none; border: 0;
-  font: inherit; font-size: 16px; color: var(--testo-2); cursor: pointer;
-}
-.corsa-tc svg { width: 20px; height: 20px; }
+
 .nota-tc { display: flex; gap: 8px; margin: 12px 0 0; font-size: 14px; line-height: 19px; color: var(--arancio); }
 .nota-tc svg { width: 18px; height: 18px; flex: none; margin-top: 1px; }
-.cambio-tc .titolo-cc { display: flex; align-items: center; gap: 10px; margin: 0; font-weight: 600; font-size: 17px; }
-.cambio-tc .titolo-cc svg { width: 22px; height: 22px; color: var(--blu); }
-.cambio-tc.stretto .titolo-cc svg, .cambio-tc.stretto .muto { color: var(--arancio); }
-.cambio-tc .link-d { margin-top: 8px; background: none; border: 0; padding: 4px 0; font: inherit; }
+
 .barra-azione { position: sticky; bottom: calc(var(--altezza-tab) + 24px + env(safe-area-inset-bottom)); z-index: 5; margin-top: 16px; }
 .barra-azione .btn { min-height: 56px; border-radius: 28px; font-size: 18px; box-shadow: 0 8px 24px rgba(28, 36, 48, 0.22); }
 
@@ -1578,18 +1556,13 @@ html[data-tema="scuro"] .nome-sp { color: #fff; text-shadow: 0 0 3px #000, 0 0 6
 .orari3 > div.tratto { flex-direction: row; }
 .riga-bin { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .riga-bin .grande-tc { flex: 1; }
-.cambio-tc .riga-bin { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--linea); }
+
 .testo-bin { display: flex; flex-direction: column; gap: 2px; }
 .testo-bin b { font-size: 17px; }
 .testo-bin small { font-size: 14px; color: var(--testo-2); }
 .arrivo-tc p.muto svg { color: var(--verde); }
 .partenza-tc:not(.arrivo-tc) p.muto svg { color: var(--blu); }
-.serve-big { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; text-decoration: none; color: inherit; margin-top: 4px; }
-.serve-big .ic-g { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: var(--blu-tenue); color: var(--blu); }
-.serve-big .ic-g svg { width: 24px; height: 24px; }
-.serve-big .t-g b { display: block; font-size: 17px; }
-.serve-big .t-g span { font-size: 14px; color: var(--testo-2); }
-.serve-big .freccia svg { width: 18px; height: 18px; color: var(--testo-3); }
+
 /* Elenco delle azioni del viaggio */
 .lista-az { padding: 4px 0; }
 .voce-az {
@@ -1641,24 +1614,7 @@ html[data-tema="scuro"] .bin { border-color: #A7B1C0; }
 .bin b, .orari3 .bin b, .punto-tc .bin b { display: block; font-size: 32px; line-height: 1; font-weight: 500; margin: 0; letter-spacing: 0; font-variant-numeric: tabular-nums; }
 .riga-tab .bin { min-width: 42px; height: 42px; padding: 0 8px; border-radius: 10px; }
 .riga-tab .bin b { font-size: 24px; }
-.riga-dopo .bin { min-width: 38px; height: 38px; padding: 0 6px; border-radius: 9px; border-width: 2px; }
-.riga-dopo .bin b { font-size: 22px; }
-.cambio-cc .titolo-cc { color: var(--testo-2); font-weight: 500; }
-.cambio-cc .riga-bin { margin-top: 14px; padding-top: 0; border-top: 0; }
-.grande-cc { margin: 0; font-size: 21px; font-weight: 600; letter-spacing: -0.01em; }
-.grande-cc small { display: block; font-size: 14px; font-weight: 500; color: var(--arancio); }
-.grande-cc.spento { color: var(--testo-3); }
-.passaggio-cc { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; font-size: 15px; color: var(--testo-2); }
-.passaggio-cc svg { width: 18px; height: 18px; flex: none; }
-.passaggio-cc span { flex: 1; }
-.dopo-cc { margin-top: 14px; border-top: 1px solid var(--linea); padding-top: 10px; }
-.dopo-cc summary { display: flex; align-items: center; gap: 8px; list-style: none; cursor: pointer; font-size: 15px; color: var(--testo-2); padding: 4px 0; }
-.dopo-cc summary::-webkit-details-marker { display: none; }
-.dopo-cc summary svg { width: 18px; height: 18px; transition: transform 0.2s; }
-.dopo-cc[open] summary svg { transform: rotate(180deg); }
-.riga-dopo { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
-.riga-dopo b { font-size: 18px; margin-left: auto; }
-.riga-dopo > span:not(.sigla-t):not(.bin) { color: var(--testo-2); font-size: 15px; }
+
 /* Arrivo in azzurro, come nel caso studio */
 .arrivo-blu { background: #2E8BD6; color: #fff; box-shadow: 0 8px 22px rgba(46, 139, 214, 0.35); }
 .arrivo-blu p.muto, .arrivo-blu p.muto svg, .arrivo-tc.arrivo-blu p.muto svg { color: rgba(255, 255, 255, 0.92); }
@@ -1695,17 +1651,16 @@ h2, .titolo-sezione { font-size: var(--t-3); line-height: 26px; font-weight: 700
 .testa-st .nome-ts small { font-size: var(--t-6); font-weight: 500; color: var(--testo-3); text-transform: uppercase; letter-spacing: 0.04em; }
 
 /* Etichetta della scheda (icona + "Partenza da…", "Cambio a…", "Arrivo a…") */
-.partenza-tc p.muto, .cambio-tc .titolo-cc, .cambio-cc .titolo-cc { font-size: var(--t-5); font-weight: 400; color: var(--testo-2); margin: 0 0 6px; }
-.cambio-tc .titolo-cc svg, .partenza-tc p.muto svg { width: 20px; height: 20px; }
+.partenza-tc p.muto{ font-size: var(--t-5); font-weight: 400; color: var(--testo-2); margin: 0 0 6px; }
+ .partenza-tc p.muto svg { width: 20px; height: 20px; }
 /* Stato principale della scheda */
-.grande-tc, .grande-cc { font-size: var(--t-3); line-height: 26px; font-weight: 600; letter-spacing: -0.015em; color: var(--testo); }
-.grande-tc.spento, .grande-cc.spento { color: var(--testo-3); }
+.grande-tc{ font-size: var(--t-3); line-height: 26px; font-weight: 600; letter-spacing: -0.015em; color: var(--testo); }
+.grande-tc.spento{ color: var(--testo-3); }
 
 /* Treni: orario sopra (medio), stazione sotto (grande e in grassetto) */
 .riga-tc .verso-tc { font-size: var(--t-5); color: var(--testo-2); }
 .punto-tc b { font-size: var(--t-orario); line-height: 22px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--testo); }
 .punto-tc span:not(.bin) { font-size: var(--t-4); line-height: 24px; font-weight: 700; letter-spacing: -0.01em; margin-top: 1px; }
-.corsa-tc { font-size: var(--t-5); color: var(--testo-2); }
 
 /* Viaggio di prova: stessa gerarchia (stazione in evidenza, orario sopra) */
 .orari3 b { font-size: 22px; line-height: 26px; font-weight: 700; }
@@ -1720,8 +1675,6 @@ h2, .titolo-sezione { font-size: var(--t-3); line-height: 26px; font-weight: 700
 .arrivo-blu.arrivato .bin { background: transparent; color: #fff; border-color: #fff; }
 
 /* Biglietto: titolo in grassetto, testo grigio */
-.serve-big .t-g b { font-size: 18px; font-weight: 700; }
-.serve-big .t-g span { font-size: var(--t-5); color: var(--testo-2); line-height: 20px; }
 
 /* Azioni del viaggio: avvisi in evidenza, poi bottoni a contorno su due colonne */
 .avvisi-az { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; width: 100%; border: 0; font: inherit; color: var(--testo); text-align: left; cursor: pointer; }
@@ -1771,10 +1724,10 @@ h2, .titolo-sezione { font-size: var(--t-3); line-height: 26px; font-weight: 700
 :root { --t-1: 34px; --t-2: 26px; --t-3: 16px; --t-4: 18px; --t-orario: 16px; --t-5: 14px; --t-6: 12px; }
 /* Binari: piccoli come nel caso studio */
 .bin, .punto-tc span.bin, .orari3 span.bin, .bin.indicativo, .punto-tc span.bin.indicativo, .orari3 span.bin.indicativo,
-.riga-tab .bin, .riga-dopo .bin {
+.riga-tab .bin{
   min-width: 25px; height: 27px; padding: 0 5px; border-radius: 6px; border-width: 2px;
 }
-.bin b, .orari3 .bin b, .punto-tc .bin b, .riga-tab .bin b, .riga-dopo .bin b { font-size: 20px; line-height: 1; font-weight: 400; }
+.bin b, .orari3 .bin b, .punto-tc .bin b, .riga-tab .bin b{ font-size: 20px; line-height: 1; font-weight: 400; }
 .orari3 > div .bin { margin-top: 4px; }
 /* Titoli */
 h2, .titolo-sezione { font-size: 20px; line-height: 25px; }
@@ -1783,14 +1736,11 @@ h2, .titolo-sezione { font-size: 20px; line-height: 25px; }
 .testa-st .nome-ts b { font-size: var(--t-2); line-height: 31px; font-weight: 800; }
 .testa-st .nome-ts small { font-size: var(--t-6); }
 /* Schede del viaggio */
-.partenza-tc p.muto, .cambio-tc .titolo-cc, .cambio-cc .titolo-cc { font-size: var(--t-5); }
-.cambio-tc .titolo-cc svg, .partenza-tc p.muto svg { width: 18px; height: 18px; }
-.grande-tc, .grande-cc, .arrivo-blu .grande-tc { font-size: var(--t-3); line-height: 21px; font-weight: 600; letter-spacing: 0; }
-.grande-cc small { font-size: var(--t-6); }
-.passaggio-cc, .dopo-cc summary { font-size: var(--t-5); }
-.riga-dopo b { font-size: var(--t-3); }
-.riga-dopo > span:not(.sigla-t):not(.bin) { font-size: var(--t-5); }
-.riga-tc .verso-tc, .corsa-tc { font-size: var(--t-5); }
+.partenza-tc p.muto{ font-size: var(--t-5); }
+ .partenza-tc p.muto svg { width: 18px; height: 18px; }
+.grande-tc, .arrivo-blu .grande-tc { font-size: var(--t-3); line-height: 21px; font-weight: 600; letter-spacing: 0; }
+
+.riga-tc .verso-tc{ font-size: var(--t-5); }
 .punto-tc b { font-size: var(--t-orario); line-height: 21px; font-weight: 500; }
 .punto-tc span:not(.bin) { font-size: var(--t-4); line-height: 23px; font-weight: 700; }
 .sigla-t, .treno-n .sigla-t { font-size: 14px; font-weight: 400; padding: 1px 7px; }
@@ -1804,11 +1754,11 @@ h2, .titolo-sezione { font-size: 20px; line-height: 25px; }
 .momento.cambio .grande { font-size: 30px; }
 .momento.cambio .grande small { font-size: var(--t-3); }
 .momento.cambio .stato-c { font-size: var(--t-3); }
-.momento.cambio .percorso-c { font-size: var(--t-5); }
+
 .apri-fermate { font-size: var(--t-5); }
 /* Biglietto e azioni */
-.serve-big .t-g b, .avvisi-az .t-az b { font-size: var(--t-3); font-weight: 600; }
-.serve-big .t-g span, .avvisi-az .t-az small, .tasto-az { font-size: var(--t-5); }
+ .avvisi-az .t-az b { font-size: var(--t-3); font-weight: 600; }
+ .avvisi-az .t-az small, .tasto-az { font-size: var(--t-5); }
 .biglietto-c .t-big b { font-size: var(--t-3); }
 /* Liste: risultati, viaggi salvati, tabelloni */
 .card-sol .orari-sol b { font-size: 18px; font-weight: 600; }
@@ -1825,12 +1775,7 @@ h2, .titolo-sezione { font-size: 20px; line-height: 25px; }
 /* =========================================================================
    Giro 7 (17/12/2026): "Aggiungi un treno" e risultati come il caso studio
    ========================================================================= */
-.chiudi-p {
-  display: grid; place-items: center; width: 40px; height: 40px; margin: 2px 0 10px -6px; padding: 0;
-  border: 0; border-radius: 50%; background: transparent; color: var(--testo); cursor: pointer;
-}
-.chiudi-p svg { width: 24px; height: 24px; }
-.titolo-p { font-size: 34px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; margin: 0 0 18px; }
+
 .pianifica .coppia-p { gap: 8px; margin-bottom: 8px; }
 .pianifica .campo-p {
   min-height: 64px; padding: 10px 20px; border-radius: 36px; box-shadow: none; border: 1px solid var(--linea); background: var(--card);
@@ -1864,16 +1809,12 @@ h2, .titolo-sezione { font-size: 20px; line-height: 25px; }
 .togli-via svg { width: 16px; height: 16px; }
 /* con la stazione "via" i tasti restano tra Da e Via */
 .coppia-p:has(.campo-via) .tasti-p { top: 68px; }
-.filtri-p { justify-content: flex-start; gap: 8px; margin: 0 0 18px; }
+
 .chip-p { min-height: 36px; padding: 0 10px 0 12px; border: 1px solid var(--linea); gap: 2px; }
 .chip-p select { font-size: 14px; font-weight: 500; color: var(--testo); padding: 6px 0; }
 .chip-p > svg:last-child { width: 15px; height: 15px; color: var(--testo-3); pointer-events: none; }
 .pianifica .btn-primario#p-trova { min-height: 58px; border-radius: 29px; font-size: 17px; font-weight: 600; }
 .recenti { margin: 18px 0 8px; }
-.recente { padding: 14px 2px; }
-.recente .rotta-r { font-size: 17px; font-weight: 600; }
-.recente .rotta-r svg { color: var(--azzurro); }
-.recente small { font-size: 14px; }
 
 /* Risultati */
 .testa-ris { padding: 16px 18px 14px; margin: 0 0 14px; }
@@ -1883,15 +1824,7 @@ h2, .titolo-sezione { font-size: 20px; line-height: 25px; }
 .via-ris { margin: -4px 0 10px; font-size: 14px; }
 .chip-quando { cursor: pointer; font: inherit; font-size: 14px; font-weight: 500; color: var(--testo); margin: 0 0 10px; background: var(--card); }
 .chip-quando svg:first-child { width: 16px; height: 16px; color: var(--testo-2); }
-.testa-ris .filtri-p { margin: 0; }
-.ordini { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px 10px; padding: 2px 16px 4px; scrollbar-width: none; }
-.ordini::-webkit-scrollbar { display: none; }
-.ordine {
-  flex: none; display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 14px; border-radius: 19px;
-  border: 1px solid var(--linea); background: var(--card); color: var(--testo); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
-}
-.ordine svg { width: 16px; height: 16px; }
-.ordine.attivo { background: var(--testo); color: var(--card); border-color: var(--testo); }
+
 .altri-t.centro { justify-content: center; font-size: 15px; font-weight: 600; color: var(--testo-2); }
 .altri-t.centro svg { width: 18px; height: 18px; }
 .card-sol { grid-template-columns: 1fr; border-left: 0; border: 1px solid var(--linea); padding: 14px 16px; gap: 8px; border-radius: 20px; }
@@ -1920,8 +1853,7 @@ h2, .titolo-sezione { font-size: 20px; line-height: 25px; }
 .met + .met { border-left: 1px solid var(--linea); }
 .met b { font-size: 16px; font-weight: 700; }
 .met small { font-size: 12px; color: var(--testo-3); }
-.filtri-p { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-left: -2px; padding-left: 2px; }
-.filtri-p::-webkit-scrollbar { display: none; }
+
 .chip-p { flex: none; }
 .chip-quando { gap: 6px; }
 
@@ -1935,14 +1867,6 @@ h2, .titolo-sezione { font-size: 20px; line-height: 25px; }
 /* Filtro dei mezzi di trasporto (bottone a pillola che apre la lista con le spunte) */
 button.chip-p { font: inherit; font-size: 14px; font-weight: 500; color: var(--testo); cursor: pointer; }
 button.chip-p .val-chip { padding: 6px 2px 6px 4px; white-space: nowrap; }
-.lista-tipi { display: grid; gap: 2px; }
-.voce-tipo {
-  display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 6px; border: 0; border-bottom: 1px solid var(--linea);
-  background: none; font: inherit; font-size: 17px; color: var(--testo); text-align: left; cursor: pointer;
-}
-.voce-tipo .spunta-tipo { width: 24px; height: 24px; display: grid; place-items: center; color: var(--blu); flex: none; }
-.voce-tipo .spunta-tipo svg { width: 22px; height: 22px; }
-.voce-tipo[aria-pressed="false"] .spunta-tipo { visibility: hidden; }
 
 /* Mappa vera (OpenStreetMap + Leaflet): si sposta e si ingrandisce con le dita */
 .mappa-viva { position: absolute; inset: 0; z-index: 3; background: transparent; font: inherit; }
@@ -1998,16 +1922,7 @@ html[data-tema="scuro"] .mappa-viva .leaflet-tile-pane, html[data-tema="scuro"] 
 .grafico-rit .g-media { fill: none; stroke: var(--blu); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
 .leggenda-g { display: flex; align-items: center; gap: 8px; font-size: 14px; margin: 8px 0 0; }
 .leggenda-g i { width: 14px; height: 14px; border-radius: 50%; background: var(--blu); }
-.riga-giorno { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--linea); font-size: 16px; }
-.riga-giorno b { font-weight: 600; }
-.fermata-media { padding: 10px 0; border-bottom: 1px solid var(--linea); }
-.fermata-media > b { font-size: 16px; }
-.fermata-media.mia > b { color: var(--blu); }
-.riga-media { display: grid; grid-template-columns: 18px 44px 36px 1fr; align-items: center; gap: 8px; margin-top: 6px; font-size: 15px; }
-.riga-media svg { width: 17px; height: 17px; color: var(--testo-3); }
-.rit-media { font-weight: 600; }
-.barra-media { position: relative; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #34C759, #F5CB2E 45%, #F0913A 70%, #E5484D); }
-.barra-media i { position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: #111; border: 2px solid #fff; }
+
 .esempio-stat { display: flex; gap: 10px; margin: 14px 0 0; padding: 12px; border-radius: 14px; border: 1.5px dashed var(--arancio); background: var(--arancio-tenue, #FFF4E0); font-size: 14px; line-height: 19px; }
 .esempio-stat svg { width: 20px; height: 20px; flex: none; color: var(--arancio); }
 .esempio-stat b { display: block; }
@@ -2025,15 +1940,15 @@ html[data-tema="scuro"] .mappa-viva .leaflet-tile-pane, html[data-tema="scuro"] 
 .card-viaggio2.evidenzia { box-shadow: 0 0 0 3px var(--blu), var(--ombra); }
 .testa-v2 { display: flex; align-items: center; gap: 12px; padding: 12px 18px 12px 14px; color: #fff; transition: background 0.4s; }
 .sv-arrivato { background: #34A853; }
-.sv-viaggio { background: #7B3FE4; }
+.sv-viaggio { background: var(--blu); }
 .sv-partenza { background: var(--blu); }
 .sv-attesa { background: #6B7585; }
-.num-v2 { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; flex: none; background: #3B1F7A; border: 2.5px solid #fff; font-weight: 700; font-size: 16px; }
+
 .giorno-v2 { flex: 1; font-size: 18px; }
 .stato-v2 { font-size: 18px; font-weight: 700; white-space: nowrap; }
 .corpo-v2 { display: block; padding: 14px 18px 16px; }
 .sigle-v2 { display: flex; flex-wrap: wrap; gap: 10px; }
-.via-v2 { display: block; margin-top: 4px; font-size: 14px; color: var(--testo-2); }
+
 .riga-v2 { display: flex; align-items: baseline; gap: 8px; margin-top: 12px; font-size: 21px; }
 .riga-v2 > b { font-weight: 600; font-variant-numeric: tabular-nums; }
 .rit-v2 { font-weight: 600; }
@@ -2058,13 +1973,13 @@ html[data-tema="scuro"] .mappa-viva .leaflet-tile-pane, html[data-tema="scuro"] 
 .titolo-v2 { font-size: 22px; margin: 20px 0 10px; }
 .card-viaggio2 { border-radius: 18px; margin-bottom: 14px; }
 .testa-v2 { gap: 10px; padding: 9px 14px 9px 10px; }
-.num-v2 { width: 28px; height: 28px; font-size: 14px; border-width: 2px; }
+
 .giorno-v2 { font-size: 16px; font-weight: 500; }
 .stato-v2 { font-size: 15px; }
 .corpo-v2 { padding: 12px 16px 14px; }
 .sigle-v2 { gap: 8px; }
 .sigle-v2 .sigla-t { font-size: 13px; }
-.via-v2 { font-size: 13px; margin-top: 3px; }
+
 .riga-v2 { margin-top: 10px; font-size: 17px; gap: 6px; }
 .riga-v2 > b { font-weight: 700; }
 .rit-v2 { font-size: 16px; }
@@ -2084,9 +1999,7 @@ html[data-tema="scuro"] .mappa-viva .leaflet-tile-pane, html[data-tema="scuro"] 
 .barra-dist { height: 10px; border-radius: 5px; }
 .barra-dist i { border-radius: 5px; }
 .riga-dist b { font-weight: 500; font-size: 14px; }
-.riga-giorno { padding: 10px 0; font-size: 15px; }
-.fermata-media > b { font-size: 15px; }
-.riga-media { font-size: 14px; }
+
 .grafico-rit .g-griglia { stroke: var(--linea); stroke-width: 0.6; }
 .grafico-rit .g-asse { font-size: 9px; fill: var(--testo-3); }
 .leggenda-g { font-size: 13px; }
@@ -2104,5 +2017,131 @@ html[data-tema="scuro"] .mappa-viva .leaflet-tile-pane, html[data-tema="scuro"] 
 .azione-v2 b { display: block; font-size: 16px; }
 .azione-v2 small { display: block; font-size: 13px; opacity: 0.85; }
 .azione-v2:active { filter: brightness(0.92); }
-.avviso-sol { margin: 0 0 14px; }
-.avviso-sol .btn { margin-bottom: 6px; }
+
+
+/* ---------- Giro 12 (28/12/2026): app più semplice, cambio con il semaforo, treno in tempo reale ---------- */
+/* Home: numero del treno oppure partenza e destinazione */
+.oppure { display: flex; align-items: center; gap: 12px; margin: 14px 4px; font-size: 14px; color: var(--testo-2); }
+.oppure::before, .oppure::after { content: ''; flex: 1; height: 1px; background: var(--linea); }
+.recenti { margin: 0 0 8px; }
+.recenti .rotta-r { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 16px; font-weight: 600; }
+.recenti .rotta-r svg { width: 17px; height: 17px; color: var(--azzurro); }
+.recenti .sigla-t { margin-bottom: 4px; }
+
+/* I miei viaggi: in corso (grande, colorato) e prossimi (righe neutre) */
+.titolo-v2.ora-v2 { display: flex; align-items: center; gap: 10px; }
+.ora-v2 i { width: 11px; height: 11px; border-radius: 50%; background: var(--verde); animation: pulsa 1.4s ease-in-out infinite; }
+.titolo-v2.dopo-v2 { margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--linea); font-size: 17px; font-weight: 600; color: var(--testo-2); }
+.riga-pv {
+  display: flex; align-items: center; gap: 12px; width: 100%; padding: 13px 16px; border: 1px solid var(--linea); border-radius: 16px;
+  background: var(--card); color: var(--testo); font: inherit; text-align: left; cursor: pointer;
+}
+.testo-pv { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.testo-pv small { font-size: 13px; font-weight: 600; color: var(--testo-2); }
+.testo-pv b { font-size: 16px; font-weight: 500; }
+.testo-pv b span:first-child { display: inline-block; min-width: 44px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.lato-pv { display: grid; justify-items: end; gap: 6px; }
+.lato-pv .sigla-t { font-size: 12px; }
+.riga-pv > svg { width: 18px; height: 18px; flex: none; color: var(--testo-3); }
+.riga-v2 .rit-v2 { margin-left: auto; }
+
+/* Scorrere verso sinistra: riquadro con il cestino rosso */
+.scorri-v { position: relative; margin: 0 0 12px; }
+.scorri-v .gruppo-v2 { margin: 0; }
+.davanti-v { position: relative; z-index: 1; touch-action: pan-y; transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1); -webkit-user-select: none; user-select: none; }
+.elimina-v {
+  position: absolute; top: 0; right: 0; bottom: 0; width: 82px; display: grid; place-items: center; visibility: hidden;
+  border: 0; border-radius: 18px; background: #FAD9D9; color: var(--rosso); cursor: pointer;
+}
+.scorri-v.scoperto .elimina-v, .elimina-v:focus-visible { visibility: visible; }
+.elimina-v svg { width: 27px; height: 27px; }
+html[data-tema="scuro"] .elimina-v { background: #4A2226; color: #FF8A8A; }
+
+/* Pagina del viaggio */
+.riga-tc .durata-tc { margin-left: auto; font-size: 15px; font-weight: 600; white-space: nowrap; }
+.riga-tc .verso-tc { min-width: 0; }
+.punto-tc.secondo { margin-top: 14px; }
+.punto-tc b .rit-v2 { display: inline; margin: 0 0 0 8px; font-size: 14px; font-weight: 600; }
+.punto-tc .rit-v2.verde { color: var(--verde-testo); } .punto-tc .rit-v2.arancio { color: var(--arancio); } .punto-tc .rit-v2.rosso { color: var(--rosso-testo); }
+button.apri-fermate { width: calc(100% + 32px); border-width: 1px 0 0; border-style: solid; background: none; font: inherit; font-size: var(--t-5); font-weight: 600; text-align: left; cursor: pointer; }
+
+/* Il cambio: minuti reali e semaforo */
+.pagina > .momento.cambio, #schermo .momento.cambio { margin-bottom: 0; }
+.momento.cambio, .momento.cambio .grande, .semaforo i.acceso { animation: none; }
+.pagina .momento.cambio .grande { animation: pop 0.45s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+.momento.cambio::before, .momento-azione::before { display: none; }
+.momenti .momento.cambio::before, .momenti .momento-azione::before { display: block; }
+.momento.cambio button.quale { padding: 0; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 600; text-align: left; text-transform: none; letter-spacing: 0; color: #fff; cursor: pointer; }
+.momento.cambio p.quale { text-transform: none; font-size: 15px; letter-spacing: 0; color: #fff; }
+.momento.cambio .grande { font-size: 46px; margin: 10px 0 2px; }
+.momento.cambio .grande small { font-size: 18px; margin-left: 8px; }
+.momento.cambio .stato-c { font-size: 17px; }
+.lati-c { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: rgba(0, 0, 0, 0.16); }
+.lati-c > svg { width: 20px; height: 20px; opacity: 0.8; }
+.lato-c > small { display: block; font-size: 13px; opacity: 0.9; }
+.lato-c .ora-lc { display: block; font-size: 18px; font-variant-numeric: tabular-nums; }
+.lato-c .ora-lc s { font-size: 14px; opacity: 0.8; }
+.bin-lc { display: flex; align-items: center; gap: 7px; margin-top: 6px; font-size: 14px; }
+.bin-lc small { font-size: 14px; }
+.momento.cambio .bin { border-color: #fff; background: #fff; color: #1C2430; }
+.momento.cambio .bin b { font-weight: 700; }
+.nota-c { margin: 10px 0 0; font-size: 13px; line-height: 18px; opacity: 0.92; }
+#schermo .momento-azione { margin: 12px 0 14px; }
+#schermo .momento-azione .btn { margin-bottom: 6px; }
+.successivi { margin: 0 0 14px; padding: 14px; border-radius: 18px; border: 2px solid var(--rosso); background: var(--rosso-tenue); }
+.testa-su { display: flex; gap: 10px; margin: 0 0 12px; color: var(--rosso-testo); }
+.testa-su svg { width: 24px; height: 24px; flex: none; }
+.testa-su b { display: block; font-size: 18px; line-height: 23px; }
+.testa-su small { display: block; margin-top: 2px; font-size: 14px; line-height: 19px; color: var(--testo); }
+.successivi .alt-card { box-shadow: none; }
+.successivi .alt-card:last-child { margin-bottom: 0; }
+.alt-card .nome-a { min-width: 0; }
+
+/* Il mio biglietto */
+.titolo-b { margin: 0 0 12px; font-size: 18px; }
+.codice-b + .titolo-b { margin-top: 18px; }
+.biglietto-c .segmenti { margin-bottom: 14px; }
+.cosa-b { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.cosa-b li { display: flex; gap: 12px; }
+.cosa-b li > svg { width: 26px; height: 26px; padding: 5px; flex: none; border-radius: 50%; background: var(--verde); color: #fff; }
+.cosa-b li.no > svg { background: var(--rosso); }
+.cosa-b b, .compra-b b { display: block; font-size: 16px; }
+.cosa-b li > span > span, .compra-b span > span { font-size: 15px; line-height: 20px; color: var(--testo-2); }
+.compra-b { display: flex; gap: 12px; margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: var(--arancio-tenue); }
+.compra-b > svg { width: 24px; height: 24px; flex: none; color: var(--arancio); }
+.biglietto-c .tasto-alt { margin-top: 16px; }
+.azioni-viaggio .azione { font: inherit; text-align: left; cursor: pointer; }
+.prezzo-r { display: inline-flex; align-items: center; gap: 6px; }
+.prezzo-r input { width: 84px; min-height: 0; padding: 7px 10px; text-align: right; }
+
+/* Fermate: la barra a sinistra si riempie fino al treno, le stazioni passate sono grigie */
+.linea-f li::before { border-left-color: var(--linea); }
+.linea-f li.fatta::before { border-left-color: var(--blu); }
+.linea-f li.fatta .pallino { border-color: var(--blu); background: var(--blu); }
+.linea-f li.fatta .nome-f, .linea-f li.fatta .ora-f { color: var(--testo-3); opacity: 1; font-weight: 400; }
+.linea-f li.dafare .pallino, .linea-f li.mia.dafare .pallino { border-color: var(--testo-3); }
+.linea-f li.ferma::before { border-left: 0; width: 3px; background: linear-gradient(var(--blu) 50%, var(--linea) 50%); }
+.linea-f li.ferma:first-child::before { background: var(--linea); }
+.linea-f li.treno-ora { min-height: 56px; padding: 0; }
+.linea-f li.treno-ora::before { border-left: 0; width: 3px; background: linear-gradient(var(--blu) var(--p, 50%), var(--linea) var(--p, 50%)); }
+.linea-f li.treno-ora svg { position: absolute; left: -2px; top: var(--p, 50%); width: 26px; height: 26px; margin-top: -13px; padding: 4px; }
+.linea-f li.forte.ferma::before { left: 19px; }
+.dove-ora > span:not(.rit-v2) { flex: 1; }
+.dove-ora .rit-v2 { font-size: 15px; font-weight: 700; white-space: nowrap; }
+.dove-ora .rit-v2.verde { color: var(--verde-testo); } .dove-ora .rit-v2.arancio { color: var(--arancio); } .dove-ora .rit-v2.rosso { color: var(--rosso-testo); }
+
+/* Fai spesso questa tratta? */
+.riga-ab { margin: 0; text-align: left; }
+#ab-scelte { text-align: left; transition: opacity 0.2s; }
+#ab-scelte.spente { opacity: 0.4; pointer-events: none; }
+.giorni-ab { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.giorni-ab button { aspect-ratio: 1; min-width: 0; padding: 0; border: 0; border-radius: 50%; background: var(--segmenti); color: var(--testo); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.giorni-ab button[aria-pressed="true"] { background: var(--blu); color: #fff; }
+.ora-ab { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 8px 14px; border-radius: 16px; background: var(--sfondo); color: var(--blu); }
+.ora-ab svg { width: 22px; height: 22px; }
+.ora-ab input { width: auto; min-width: 110px; border: 0; background: none; box-shadow: none; font: inherit; font-size: 26px; font-weight: 700; color: var(--testo); text-align: center; }
+.due-bottoni { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
+.due-bottoni .btn { margin: 0; }
+.scorri-f .linea-f li { animation: none; }
+.tratto-c { padding-bottom: 0; }
+.tratto-c > button.apri-fermate { margin-bottom: 0; }
