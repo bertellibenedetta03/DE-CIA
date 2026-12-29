@@ -1593,7 +1593,7 @@
       V.colore = soppresso || rifiutata ? 'rosso' : confermata ? 'verde' : colore(V.minuti - V.piedi);
       V.persa = soppresso || rifiutata || (!confermata && V.minuti < 0);
       V.frase = soppresso ? 'Treno soppresso' : confermata ? 'Il treno attende il passeggero' : V.persa ? 'Coincidenza persa'
-        : { verde: 'Tempo sufficiente', giallo: 'Margine ridotto', rosso: 'Coincidenza a rischio' }[V.colore];
+        : { verde: 'Tempo sufficiente per il cambio', giallo: 'Margine ridotto per il cambio', rosso: 'Coincidenza a rischio' }[V.colore];
     } else {
       V.colore = soppresso ? 'rosso' : 'verde';
       V.persa = soppresso;
@@ -1634,7 +1634,7 @@
     const senzaDati = !V.prova && !V.r1 && V.data === isoOggi() && oraRoma() > t1.partenza + 2;
     return `<div class="momento cambio ${c}" role="status" data-tour="margine">
           <div class="testa-m"><span class="segno">${ico('scambia')}</span>${k ? `<button type="button" class="quale" data-stazione="${esc(k)}">Cambio a ${esc(cambio.stazione)}</button>` : `<p class="quale">Cambio a ${esc(cambio.stazione)}</p>`}<span class="semaforo" role="img" aria-label="${esc(V.frase)}">${sem}</span></div>
-          <div class="grande">${Math.max(0, V.minuti)}<small>min per il cambio</small></div>
+          <div class="grande">${Math.max(0, V.minuti)} min</div>
           <p class="stato-c">${esc(V.frase)}</p>
           <div class="lati-c">${lato('Arrivo', t1.arrivo, V.rit1, V.bA)}${ico('frecciadx')}${lato('Partenza', t2.partenza, V.rit2, V.bP)}</div>
           ${senzaDati ? '<p class="nota-c">Ritardo reale non disponibile: minuti da orario.</p>' : ''}
@@ -1650,10 +1650,10 @@
     return `<div class="momento-azione">${richiestaHtml(V.mia, V.colore, V.prova ? V.rit1 > 0 : true, V.prova ? undefined : ctxAvviso(V.s), (msg) => persoHtml(V, msg))}</div>`;
   }
   // "Hai perso il treno?": compare solo con la coincidenza a rischio o persa (o il treno soppresso)
-  // e quando il capotreno non risponde. Sta nella card della richiesta, attaccato al messaggio (msg)
+  // e quando il capotreno non risponde. Sta nella card della richiesta, sotto il messaggio (msg)
   function persoHtml(V, msg) {
     if (!V.rischio && !V.persa && !(V.mia && V.mia.stato === 'nessuna_risposta')) return msg || '';
-    return `<div class="perso" data-tour="sezioni">${msg || ''}<button type="button" id="apri-perso">${ico('treno')}<span>Hai perso il treno?</span>${ico('avanti')}</button></div>`;
+    return `<div class="perso" data-tour="sezioni">${msg || ''}<button type="button" class="btn btn-primario" id="apri-perso">Hai perso il treno?${ico('avanti')}</button></div>`;
   }
 
   // ---------- Riepilogo del viaggio scelto (prima di aggiungerlo) ----------
@@ -1822,27 +1822,16 @@
           <span class="nome-ts"><small>${cosa}</small><b translate="no">${esc(nome)}</b>${ico('avanti')}</span>
           ${fotoStazione(k, 'sfumata')}
         </button>` : '');
-  // In alto, sul colore primario: etichette, poi partenza e arrivo uniti dalla barra. La punta porta alle tappe
-  function testataBlu({ chip, titolo, da, a, sotto }) {
-    const ferma = ([nome, orario, rit]) => `<span class="stop-tc"><span class="nome-tc" translate="no">${esc(nome)}</span><span class="ora-tc"><b>${orario}</b>${rit > 0 ? `<span class="rit-lc">+${rit} min</span>` : ''}</span></span>`;
-    return `<div class="riassunto-v">
-          <p class="chip-r">${chip.map((c) => `<span>${c}</span>`).join('')}</p>
-          <h1 class="rotaia" data-titolo="${esc(titolo)}">${ferma(da)}${ferma(a)}</h1>
+  // In alto: le due stazioni, poi giorno, durata e cambi
+  function riassuntoHtml(s, data, V, sotto) {
+    const da = s.tratti[0].da;
+    const a = s.tratti[s.tratti.length - 1].a;
+    const voci = [esc(giornoTitolo(data)), durataTesto(s.durata), s.cambi.length ? (s.cambi.length === 1 ? '1 cambio' : `${s.cambi.length} cambi`) : 'Diretto', ...(V.soppresso ? ['Soppresso'] : [])];
+    return `<div class="testa-viaggio centro">
+          <h1 class="rotta-v" data-titolo="${esc(da)} → ${esc(a)}"><span translate="no">${esc(da)}</span><span class="freccia-rotta">${ico('frecciadx')}</span><span translate="no">${esc(a)}</span></h1>
+          <p class="muto">${voci.map((c) => `<span>${c}</span>`).join(' · ')}</p>
           ${sotto || ''}
         </div>`;
-  }
-  function riassuntoHtml(s, data, V, sotto) {
-    const p = s.tratti[0];
-    const u = s.tratti[s.tratti.length - 1];
-    const inizio = V.prova ? null : ritardoVivo(p, p.da, 'partenza', data);
-    const fine = V.prova ? null : ritardoVivo(u, u.a, 'arrivo', data);
-    return testataBlu({
-      chip: [esc(giornoTitolo(data)), durataTesto(s.durata), s.cambi.length ? (s.cambi.length === 1 ? '1 cambio' : `${s.cambi.length} cambi`) : 'Diretto', ...(V.soppresso ? ['Soppresso'] : [])],
-      titolo: `${p.da} → ${u.a}`,
-      da: [p.da, daMinuti(s.partenza), inizio ? inizio.rit : 0],
-      a: [u.a, daMinuti(s.arrivo), fine ? fine.rit : 0],
-      sotto,
-    });
   }
 
   // La scheda di un treno: sigla e direzione, poi una barra che unisce partenza e arrivo
@@ -2239,11 +2228,9 @@
       const nuova = box.querySelector('.binari-a');
       if (nuova) {
         nuova.scrollLeft = x;
-        // La freccia a destra resta finché ci sono altri treni da scorrere
-        const altri = box.querySelector('.altri-a');
-        const mostraAltri = () => { altri.hidden = nuova.scrollLeft + nuova.clientWidth >= nuova.scrollWidth - 24; };
+        // L'ultima tessera sfuma finché ci sono altri treni da scorrere
+        const mostraAltri = () => nuova.classList.toggle('sfuma-a', nuova.scrollLeft + nuova.clientWidth < nuova.scrollWidth - 24);
         nuova.addEventListener('scroll', mostraAltri, { passive: true });
-        altri.addEventListener('click', () => nuova.scrollBy({ left: 220, behavior: 'smooth' }));
         mostraAltri();
       }
       box.querySelectorAll('[data-tessera]').forEach((b) => b.addEventListener('click', () => {
@@ -2355,7 +2342,7 @@
     }).join('');
     const x = V.alternative[scelto];
     const dopo = x.arrivo - V.s.arrivo;
-    return `<div class="fila-a"><div class="binari-a">${tessere}</div><button type="button" class="altri-a" aria-label="Altri treni" hidden>${ico('avanti')}</button></div>
+    return `<div class="binari-a">${tessere}</div>
         <div class="scelto-a">
           <div class="rotaia">
             <div class="stop-tc"><span class="nome-tc" translate="no">${esc(x.da)}</span><b class="ora-tc">${daMinuti(x.partenza)}</b></div>
@@ -2408,7 +2395,7 @@
     if (mia.stato === 'confermata') esito = `<div class="esito verde">${ico('spunta')}<span>Il treno delle ${ora(t2.partenza)} attenderà il passeggero${D.binari_certi ? `, al binario ${esc(t2.binario_partenza)}` : ''}.</span></div>`;
     if (mia.stato === 'rifiutata') esito = `<div class="esito rosso">${ico('x')}<span>Il treno delle ${ora(t2.partenza)} non può attendere: la coincidenza è persa.</span></div>`;
     if (mia.stato === 'non_serve_piu') esito = `<div class="esito verde">${ico('spunta')}<span>Ritardo recuperato: arrivo in tempo per la coincidenza.</span></div>`;
-    if (mia.stato === 'nessuna_risposta') esito = `<div class="esito giallo">${ico('orologio')}<span>Nessuna risposta dopo ${stato.viaggio.minuti_timeout} minuti. La risposta può ancora arrivare.</span></div>`;
+    if (mia.stato === 'nessuna_risposta') esito = `<div class="esito giallo">${ico('orologio')}<span>Nessuna risposta dopo ${stato.viaggio.minuti_timeout} ${stato.viaggio.minuti_timeout === 1 ? 'minuto' : 'minuti'}. La risposta può ancora arrivare.</span></div>`;
     if (mia.stato === 'inviata') esito = '<p class="piccolo" style="margin:4px 0 0">In attesa di risposta. La risposta sarà notificata anche ad app chiusa.</p>';
 
     let html = `<div class="card" data-tour="avvisa"><h2>Richiesta al capotreno</h2><ol class="passi">${li}</ol>${perso(esito)}`;
@@ -2786,16 +2773,10 @@
     const stCt = statoCorsa(t1.numero, v.ritardo_min || 0);
     const arrivo = v.ritardo_min ? piuMinuti(t1.arrivo, v.ritardo_min) : ora(t1.arrivo);
     const [origine, capolinea] = [stCt.fermate[0], stCt.fermate[stCt.fermate.length - 1]];
-    const testataCt = testataBlu({
-      chip: ['Oggi', 'Regionale', ...(v.ritardo_min ? [] : ['In orario'])],
-      titolo: `Treno ${n}`,
-      da: [origine[0], ora(origine[1]), 0],
-      a: [capolinea[0], ora(capolinea[1]), v.ritardo_min || 0],
-    });
     mostra(`
       <h1>Treno ${esc(n)}</h1>
-      <div class="viaggio-unico" style="margin-top:14px">
-      ${testataCt}
+      <p class="muto riga-ct"><span>Regionale</span> · <span translate="no">${esc(origine[0])} → ${esc(capolinea[0])}</span>${v.ritardo_min ? '' : ' · <span>In orario</span>'}</p>
+      <div class="viaggio-unico">
       ${bottoneRichieste(rich)}
       <div class="tappa-v"><div class="card tratto-c barra-f" data-tour="treno-ct">
         <div class="riga-tc">${siglaDa('REG', n)}<span class="durata-tc">La corsa di oggi</span></div>
@@ -2908,7 +2889,7 @@
         <p class="verso-tc"><span class="cerchio-v">${ico('frecciadx')}</span><span>per ${esc(x.verso)}</span></p>
         <div class="rotaia">
           ${mioTreno ? `<div class="stop-tc"><span class="nome-tc">Arrivo</span><span class="ora-tc"><b>${daMinuti(arrivoCt)}</b>${ritHtml({ rit: ritCt })}</span></div>
-          <div class="mezzo-tc"><span class="margine-ct ${margineCt < 0 ? 'rosso' : margineCt < 5 ? 'giallo' : 'verde'}">${margineCt < 0 ? 'Già partito all\'arrivo' : `<b>${margineCt}</b> <span>min per il cambio</span>`}</span></div>` : ''}
+          <div class="mezzo-tc"><span class="margine-ct ${margineCt < 1 ? 'rosso' : margineCt < 5 ? 'giallo' : 'verde'}">${margineCt < 0 ? 'Già partito all\'arrivo' : `<b>${margineCt} min</b><span>${margineCt < 1 ? 'Coincidenza a rischio' : margineCt < 5 ? 'Margine ridotto per il cambio' : 'Tempo sufficiente per il cambio'}</span>`}</span></div>` : ''}
           ${x.partenza ? `<div class="stop-tc"><span class="nome-tc">Partenza</span><span class="ora-tc"><b>${esc(x.partenza)}</b></span></div>` : ''}
         </div>
         <div class="tipi-r">${tipi.map(([ic, t, n, cl]) => `<div class="tipo-r ${cl} ${n ? '' : 'zero'}"><span class="n-r">${n}</span><span class="t-r">${ico(ic)}<span>${t}</span></span></div>`).join('')}</div>
