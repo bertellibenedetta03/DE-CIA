@@ -297,7 +297,7 @@ Le misure delle scritte sono state prese dagli screenshot del caso studio (altez
 4. **Colore di sfondo**: `#FFFCFB`, provvisorio. Il codice ricevuto era `#FFFCGB`, ma nei codici dei colori la lettera G non esiste. Per cambiarlo:
    1. aprire `app/app.css` e cercare `COLORE DI SFONDO`: è la voce `--sfondo`, l'unica che conta per le pagine;
    2. scrivere lo stesso codice in `app/index.html` (`theme-color`) e in `app/manifest.webmanifest`, che colorano solo la schermata di avvio;
-   3. in `app/sw.js` aumentare di uno il numero di `coincidenze-v30`.
+   3. in `app/sw.js` aumentare di uno il numero di `coincidenze-v31`.
 5. **Tema scuro**: stesso colore primario, sfondo quasi nero, testi chiari.
 
 ### H15. Quindicesimo giro (29 dicembre 2026): ritocchi da WhatsApp
