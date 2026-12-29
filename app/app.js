@@ -283,11 +283,11 @@
   // ---------- Caricamento tra le pagine (treno animato) ----------
   let timerCaricamento = null;
   let caricamentoVisibile = true;
-  // Schermata iniziale con il nome dell'app: resta almeno 1,6 secondi, poi sfuma
+  // Schermata iniziale con il nome dell'app: resta almeno 1,5 secondi, poi sfuma
   function togliAvvio() {
     const a = $('avvio');
     if (!a) return;
-    const resta = Math.max(0, 1600 - performance.now());
+    const resta = Math.max(0, 1500 - (performance.now() - (window.__avvio || 0)));
     setTimeout(() => {
       a.classList.add('via');
       setTimeout(() => { a.remove(); applicaPref(pref()); forseGuida(); }, 350);
