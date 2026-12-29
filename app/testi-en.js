@@ -1417,6 +1417,7 @@ window.MODELLI.unshift(
   [/^Treno delle (\S+) per (.+)$/, "$1 train to $2"],
   [/^Ritardo di (\d+) min$/, "$1 min late"],
   [/^Il treno delle (\S+) non può attendere: la coincidenza è persa\.$/, "The $1 train cannot wait: the connection is missed."],
+  [/^Nessuna risposta dopo 1 minuto\. La risposta può ancora arrivare\.$/, "No answer after 1 minute. An answer may still arrive."],
   [/^Nessuna risposta dopo (\d+) minuti\. La risposta può ancora arrivare\.$/, "No answer after $1 minutes. An answer may still arrive."],
   [/^Il treno (\d+) attende il passeggero\.$/, "Train $1 is waiting for the passenger."],
   [/^Il treno delle (\S+) arriva a (.+) alle (\S+)\. Minuti per il cambio: (\d+)\.$/, "The $1 train arrives at $2 at $3. Minutes to change: $4."],

@@ -297,7 +297,7 @@ Le misure delle scritte sono state prese dagli screenshot del caso studio (altez
 4. **Colore di sfondo**: `#FFFCFB`, provvisorio. Il codice ricevuto era `#FFFCGB`, ma nei codici dei colori la lettera G non esiste. Per cambiarlo:
    1. aprire `app/app.css` e cercare `COLORE DI SFONDO`: è la voce `--sfondo`, l'unica che conta per le pagine;
    2. `app/index.html` e `app/manifest.webmanifest` non vanno toccati: contengono il colore primario della schermata iniziale;
-   3. in `app/sw.js` aumentare di uno il numero di `coincidenze-v37`.
+   3. in `app/sw.js` aumentare di uno il numero di `coincidenze-v38`.
 5. **Tema scuro**: stesso colore primario, sfondo quasi nero, testi chiari.
 
 ### H15. Quindicesimo giro (29 dicembre 2026): ritocchi da WhatsApp
@@ -339,3 +339,13 @@ Dove questo punto e H17 dicono cose diverse, vale questo.
 5. **Treni successivi**: sono la prima cosa nella scheda, fino a 8 treni. La tessera tagliata e la freccia a destra fanno capire che si scorre. "Il mio biglietto vale?" apre la risposta subito sotto. Tolta la sezione "Validità del mio biglietto".
 6. **Rimborso**: tornando indietro si ritrova la scheda com'era. Nella pagina c'è la scelta "Salva le prove del ritardo per un secondo momento": le prove restano sul telefono, in Account, "Prove di ritardo". Se il ritardo non c'è ancora, la scelta resta registrata e la prova si salva da sola quando il treno arriva in ritardo, aprendo l'app il giorno del viaggio.
 7. **Capotreno**: stesso stile in "Il mio treno" (riassunto, riquadri con i numeri grandi, barra delle fermate) e in "A bordo" (sigla, direzione, arrivo e partenza con i minuti per il cambio).
+
+### H19. Diciannovesimo giro (29 dicembre 2026): riassunto, cambio e "Hai perso il treno?"
+
+Dove questo punto e H17-H18 dicono cose diverse, vale questo.
+
+1. **In alto**: di nuovo il titolo semplice "Bevilacqua → Ferrara" con giorno, durata e cambi. Niente scheda blu, niente orari grandi e niente sfondo azzurro chiaro sotto le schede.
+2. **Cambio**: i minuti in grassetto ("8 min") sopra, la frase sotto: "Tempo sufficiente per il cambio", "Margine ridotto per il cambio", "Coincidenza a rischio" o "Coincidenza persa". Il ritardo accanto all'orario è semitrasparente.
+3. **"Hai perso il treno?"**: colore primario, perché porta avanti. Il rosso resta per "Annulla la richiesta".
+4. **Treni successivi**: niente freccia, l'ultima tessera sfuma finché ci sono altri treni. Testi più piccoli, ognuno su una riga.
+5. **Capotreno**: stesso titolo semplice, senza scheda blu; minuti sopra e frase sotto.

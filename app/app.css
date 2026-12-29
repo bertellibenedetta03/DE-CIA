@@ -2177,7 +2177,7 @@ button.apri-fermate { width: calc(100% + 32px); border-width: 1px 0 0; border-st
 .avvio.via { opacity: 0; pointer-events: none; }
 @keyframes avvio-fine { to { opacity: 0; visibility: hidden; } } /* se l'app non parte, la schermata non resta bloccata */
 /* Il viaggio: una scheda unica che contiene le tappe, unite dal tratteggio */
-.viaggio-unico { margin: 4px -10px 22px; padding: 18px 10px 10px; border-radius: 28px; background: var(--blu-tenue); }
+.viaggio-unico { margin: 4px 0 22px; }
 .tappa-v { position: relative; }
 .viaggio-unico .tappa-v > :last-child, #schermo .viaggio-unico .tappa-v > .momento-azione:last-child, .viaggio-unico .momenti > :last-child { margin-bottom: 0; }
 .viaggio-unico .momento-azione .piccolo { margin-bottom: 0; }
@@ -2271,10 +2271,6 @@ p.verso-tc { display: flex; align-items: center; gap: 10px; margin: 0 0 18px; fo
 .esito-a { margin-top: 14px; }
 .vale-a svg { width: 18px; height: 18px; transition: transform 0.2s; }
 .vale-a[aria-expanded="true"] svg { transform: rotate(180deg); }
-.fila-a { position: relative; }
-.altri-a { position: absolute; right: -10px; top: calc(50% - 27px); z-index: 2; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: var(--testo); color: var(--card); box-shadow: 0 0 0 4px var(--card); cursor: pointer; }
-.altri-a[hidden] { display: none; }
-.altri-a svg { width: 20px; height: 20px; }
 
 /* Fermate del treno: la stessa barra spessa con i punti bianchi */
 .barra-f .linea-f li:not(:last-child)::before { bottom: -1px; }
@@ -2300,26 +2296,6 @@ p.verso-tc { display: flex; align-items: center; gap: 10px; margin: 0 0 18px; fo
 .bin-lc { margin-top: 8px; }
 .stop-tc:first-child { padding-bottom: 26px; }
 .tratto-c > button.apri-fermate { width: calc(100% + 32px); margin: 16px -16px -16px; padding: 14px 16px; }
-/* Il riassunto: colore primario, barra bianca, la punta porta alla prima tappa */
-.riassunto-v { position: relative; margin: -8px 0 26px; padding: 16px; border-radius: 22px; background: var(--blu); color: var(--su-blu); }
-.riassunto-v::after { content: ''; position: absolute; left: 50%; bottom: -9px; width: 24px; height: 24px; margin-left: -12px; border-radius: 6px; background: var(--blu); transform: rotate(45deg); }
-.chip-r { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
-.chip-r span { padding: 4px 12px; border-radius: 99px; background: #fff; color: #1F2125; font-size: 15px; line-height: 20px; font-weight: 600; }
-.riassunto-v h1.rotaia { position: relative; z-index: 1; display: block; margin: 0; font-size: inherit; line-height: inherit; letter-spacing: 0; }
-.riassunto-v .nome-tc, .riassunto-v .ora-tc { font-size: 27px; line-height: 32px; letter-spacing: -0.02em; }
-.riassunto-v .stop-tc::before { background: #fff; }
-.riassunto-v .stop-tc:first-child::before { top: 4px; }
-.riassunto-v .stop-tc:last-child::before { height: 28px; }
-.riassunto-v .stop-tc::after { top: 12px; background: var(--blu); }
-.riassunto-v .rit-lc { margin-top: 2px; letter-spacing: 0; }
-.riassunto-v .gia-salvato { position: relative; z-index: 1; display: flex; margin: 8px auto -10px; color: var(--su-blu); }
-/* "Hai perso il treno?": rosso, un pezzo solo con il messaggio sopra */
-.perso { margin: 14px 0 0; border-radius: 14px; background: var(--rosso-tenue); color: var(--rosso-testo); overflow: hidden; }
-.perso .esito { margin: 0; border-radius: 0; }
-.perso button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 54px; padding: 12px 14px; border: 0; background: color-mix(in srgb, var(--rosso) 9%, transparent); color: var(--rosso-testo); font: inherit; font-size: 17px; font-weight: 700; text-align: left; cursor: pointer; }
-.perso button span { flex: 1; }
-.perso button svg { width: 22px; height: 22px; flex: none; }
-.tappa-v > .perso { margin-top: 0; }
 /* Rimborso: la seconda scelta */
 .oppure-r { display: flex; align-items: center; gap: 12px; margin: 16px 0; font-size: 15px; color: var(--testo-2); }
 .oppure-r::before, .oppure-r::after { content: ''; flex: 1; height: 1px; background: var(--linea); }
@@ -2339,9 +2315,6 @@ p.verso-tc { display: flex; align-items: center; gap: 10px; margin: 0 0 18px; fo
 .barra-f .coinc-ct .dove-c b { font-size: 17px; }
 .gruppo-ct { margin: 0 0 16px; }
 .gruppo-ct .pillola { margin: 0; }
-.margine-ct { padding: 4px 12px; border-radius: 99px; font-size: 15px; font-weight: 600; background: var(--verde-tenue); color: var(--verde-testo); }
-.margine-ct.giallo { background: var(--arancio-tenue); color: var(--arancio); }
-.margine-ct.rosso { background: var(--rosso-tenue); color: var(--rosso-testo); }
 .gruppo-ct .stop-tc:first-child:not(:last-child) { padding-bottom: 12px; }
 .gruppo-ct .stop-tc:only-child::before { border-radius: 8px; }
 .gruppo-ct .stop-tc:only-child { padding-bottom: 0; }
@@ -2352,3 +2325,30 @@ p.verso-tc { display: flex; align-items: center; gap: 10px; margin: 0 0 18px; fo
 .risposte-g .btn { min-height: 52px; font-size: 16px; }
 .scelto-a .stop-tc:first-child { padding-bottom: 12px; }
 .barra-f .linea-f li.forte { margin: 0 -10px; }
+
+/* ---------- Giro 20 ---------- */
+/* In alto: le due stazioni e una riga con giorno, durata e cambi, senza fondi colorati */
+.rotta-v { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 10px; }
+.riga-ct { margin: 2px 0 18px; }
+/* Cambio: i minuti in grassetto sopra, la frase sotto; il ritardo accanto all'orario è discreto */
+.momento.cambio .grande { font-weight: 700; letter-spacing: -0.02em; }
+.momento.cambio .stato-c { margin-top: 4px; }
+.momento.cambio .rit-lc { background: rgba(255, 255, 255, 0.13); color: inherit; font-weight: 500; }
+.momento.cambio.giallo .rit-lc { background: rgba(31, 33, 37, 0.08); }
+/* "Hai perso il treno?": porta avanti, quindi colore primario */
+.perso { margin: 14px 0 0; }
+.perso .esito, #schermo .perso > p { margin: 0 0 10px; }
+.perso .btn { margin: 0; }
+#schermo .momento-azione .perso .btn { margin-bottom: 0; }
+.tappa-v > .perso { margin-top: 0; }
+/* Treni successivi: testi più piccoli su una riga, l'ultima tessera sfuma */
+.binari-a.sfuma-a { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 96px), transparent 98%); mask-image: linear-gradient(90deg, #000 calc(100% - 96px), transparent 98%); }
+.tessera-a { padding: 12px 6px; }
+.tessera-a b, .tessera-a b.orario-ta { font-size: 26px; line-height: 32px; letter-spacing: -0.02em; }
+.tessera-a span { font-size: 13px; line-height: 17px; font-weight: 500; }
+.tessera-a em { margin-top: 5px; padding: 3px 9px; font-size: 13px; line-height: 17px; font-weight: 600; white-space: nowrap; }
+/* Capotreno: minuti sopra, frase sotto */
+.margine-ct { display: grid; gap: 1px; padding: 8px 14px; border-radius: 12px; font-size: 14px; line-height: 19px; font-weight: 500; background: var(--verde-tenue); color: var(--verde-testo); }
+.margine-ct b { font-size: 24px; line-height: 28px; font-weight: 700; }
+.margine-ct.giallo { background: var(--arancio-tenue); color: var(--arancio); }
+.margine-ct.rosso { background: var(--rosso-tenue); color: var(--rosso-testo); }
