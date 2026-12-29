@@ -1136,7 +1136,7 @@ window.TESTI = {
     "10 minuti prima della partenza": "10 minutes avant le départ",
     "5 minuti prima del cambio, con il binario": "5 minutes avant la correspondance, avec la voie",
     "5 minuti prima dell'arrivo": "5 minutes avant l'arrivée",
-    "Le notifiche sono bloccate. Si riattivano da Impostazioni del telefono, poi Notifiche, poi Coincidenze.": "Les notifications sont bloquées. Elles se réactivent dans Réglages du téléphone, puis Notifications, puis Coincidenze.",
+    "Le notifiche sono bloccate. Si riattivano da Impostazioni del telefono, poi Notifiche, poi fiù.": "Les notifications sont bloquées. Elles se réactivent dans Réglages du téléphone, puis Notifications, puis fiù.",
     "Il riquadro fisso sulla schermata di blocco (Attività in tempo reale) è disponibile solo per le app scaricate dall'App Store. Per un'app web sono possibili i banner delle notifiche.": "Le cadre fixe sur l'écran verrouillé (Activités en direct) n'est disponible que pour les applis téléchargées sur l'App Store. Une appli web peut afficher des bannières de notification.",
     "Indicazioni a piedi dalla posizione attuale": "Itinéraire à pied depuis la position actuelle",
     "Mappe Apple": "Plans d'Apple",
@@ -1396,3 +1396,5 @@ window.MODELLI.push(
   [/^Fermo a (.+)$/, "Arrêté à $1"],
   [/^(\D+) tra (\d+) min$/, "$1 dans $2 min"]
 );
+
+Object.assign(window.TESTI, {"Ultimo rilevamento": "Dernière position relevée"});

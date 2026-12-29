@@ -3,16 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Coincidenze</title>
+  <title>fiù</title>
   <meta name="description" content="Prototipo DE CIA: avvisa il capotreno quando rischi di perdere la coincidenza.">
-  <meta name="theme-color" content="#FFFCFB">
+  <meta name="theme-color" content="#6E95EF">
   <link rel="manifest" href="/app/manifest.webmanifest">
   <link rel="icon" href="/app/icone/icona.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/app/icone/apple-touch-icon.png">
   <link rel="preload" href="/app/font/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/app/font/sora-latin-700.woff2" as="font" type="font/woff2" crossorigin>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Coincidenze">
+  <meta name="apple-mobile-web-app-title" content="fiù">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="stylesheet" href="/app/app.css">
   <script>
@@ -29,11 +30,13 @@
   </script>
 </head>
 <body class="app">
+  <!-- Schermata iniziale: il nome dell'app sul colore primario (la toglie app.js) -->
+  <div class="avvio" id="avvio"><span class="nome-app" translate="no">fiù</span></div>
   <header class="barra" id="barra" hidden>
     <div class="sinistra-barra">
       <button class="tasto-aiuto" id="tasto-aiuto" aria-label="Serve aiuto?" hidden></button>
       <button class="tasto-indietro" id="tasto-indietro" hidden></button>
-      <a class="logo" href="#" id="logo"><span class="marchio" id="marchio"></span>Coincidenze</a>
+      <a class="logo" href="#" id="logo"><span class="marchio" id="marchio"></span>fiù</a>
     </div>
     <div class="titolo-barra" id="titolo-barra" aria-hidden="true"></div>
     <span id="barra-destra"></span>

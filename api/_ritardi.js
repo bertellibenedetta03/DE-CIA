@@ -147,6 +147,15 @@ async function leggiTreno(c, r) {
 // Per ogni fermata: [nome, ritardo arrivo, ritardo partenza, soppressa, binario arrivo, binario partenza]
 const binario = (...v) => { const b = v.find((x) => x != null && String(x).trim()); return b ? String(b).trim().slice(0, 6) : null; };
 const cacheAdesso = {};
+// L'ultimo punto in cui la rete ha visto il treno: ['Terme Euganee', '10.24'], oppure null
+function ultimoRilevamento(j) {
+  const nome = String(j.stazioneUltimoRilevamento || '').trim();
+  const quando = Number(j.oraUltimoRilevamento);
+  if (!/[a-z]/i.test(nome) || !quando) return null;
+  const m = minutiRoma(quando);
+  const bello = nome.toLowerCase().replace(/(^|[\s.'\-/])(\p{L})/gu, (x, a, b) => a + b.toUpperCase()).slice(0, 40);
+  return [bello, `${Math.floor(m / 60)}.${String(m % 60).padStart(2, '0')}`];
+}
 async function leggiAdesso(n) {
   const r = roma();
   const c = corseDelGiorno(r).find((x) => x.n === n);
@@ -174,7 +183,7 @@ async function leggiAdesso(n) {
     ]);
   });
   const partito = fermate.some((f) => f[1] !== null || f[2] !== null);
-  return { ok: true, treno: n, trovato: true, soppresso, partito, ritardo: partito ? numero(j.ritardo) || 0 : 0, fermate };
+  return { ok: true, treno: n, trovato: true, soppresso, partito, ritardo: partito ? numero(j.ritardo) || 0 : 0, ultimo: ultimoRilevamento(j), fermate };
 }
 async function adesso(treno) {
   const n = String(treno || '').replace(/\D/g, '').slice(0, 6);
