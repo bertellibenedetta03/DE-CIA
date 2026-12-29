@@ -838,7 +838,7 @@ window.TESTI = {
   "Restano in Account, alla voce \"Prove di ritardo\".": "It stays in Account, under \"Proof of delay\".",
   "Vedi le prove": "View the proof",
   "Scelta registrata.": "Choice saved.",
-  "Per ora non risulta nessun ritardo. Se il treno arriva in ritardo, la prova si salva da sola: basta aprire l'app il giorno del viaggio.": "No delay so far. If the train arrives late, the proof is saved automatically: just open the app on the day of the trip.",
+  "Per ora i treni di questo viaggio non risultano in ritardo. Se il treno arriva in ritardo, la prova si salva da sola: basta aprire l'app il giorno del viaggio.": "So far the trains of this trip are not late. If the train arrives late, the proof is saved automatically: just open the app on the day of the trip.",
   "Scelta registrata": "Choice saved",
   "Il viaggio è concluso e l'app non ha registrato ritardi.": "The trip is over and the app recorded no delay.",
   "Nessun ritardo registrato per questo viaggio.": "No delay recorded for this trip.",

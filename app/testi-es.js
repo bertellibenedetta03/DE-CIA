@@ -766,7 +766,7 @@ window.TESTI = {
   "Restano in Account, alla voce \"Prove di ritardo\".": "Quedan en Cuenta, en «Pruebas de retraso».",
   "Vedi le prove": "Ver las pruebas",
   "Scelta registrata.": "Elección guardada.",
-  "Per ora non risulta nessun ritardo. Se il treno arriva in ritardo, la prova si salva da sola: basta aprire l'app il giorno del viaggio.": "Por ahora no consta ningún retraso. Si el tren llega con retraso, la prueba se guarda sola: basta con abrir la app el día del viaje.",
+  "Per ora i treni di questo viaggio non risultano in ritardo. Se il treno arriva in ritardo, la prova si salva da sola: basta aprire l'app il giorno del viaggio.": "Por ahora los trenes de este viaje no llevan retraso. Si el tren llega con retraso, la prueba se guarda sola: basta con abrir la app el día del viaje.",
   "Scelta registrata": "Elección guardada",
   "Il viaggio è concluso e l'app non ha registrato ritardi.": "El viaje ha terminado y la app no ha registrado retrasos.",
   "Nessun ritardo registrato per questo viaggio.": "Ningún retraso registrado para este viaje.",

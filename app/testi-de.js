@@ -766,7 +766,7 @@ window.TESTI = {
   "Restano in Account, alla voce \"Prove di ritardo\".": "Sie bleiben im Konto unter „Verspätungsnachweise“.",
   "Vedi le prove": "Nachweise ansehen",
   "Scelta registrata.": "Auswahl gespeichert.",
-  "Per ora non risulta nessun ritardo. Se il treno arriva in ritardo, la prova si salva da sola: basta aprire l'app il giorno del viaggio.": "Bisher keine Verspätung. Kommt der Zug verspätet an, wird der Nachweis automatisch gespeichert: Es genügt, die App am Reisetag zu öffnen.",
+  "Per ora i treni di questo viaggio non risultano in ritardo. Se il treno arriva in ritardo, la prova si salva da sola: basta aprire l'app il giorno del viaggio.": "Bisher sind die Züge dieser Fahrt nicht verspätet. Kommt der Zug verspätet an, wird der Nachweis automatisch gespeichert: Es genügt, die App am Reisetag zu öffnen.",
   "Scelta registrata": "Auswahl gespeichert",
   "Il viaggio è concluso e l'app non ha registrato ritardi.": "Die Fahrt ist beendet und die App hat keine Verspätung erfasst.",
   "Nessun ritardo registrato per questo viaggio.": "Keine Verspätung für diese Fahrt erfasst.",

@@ -2614,7 +2614,7 @@
         <button class="btn btn-secondario" id="vedi-prove" style="margin:0">${ico('documento')}Vedi le prove</button>`;
     }
     if (chiesta) {
-      return `<div class="esito blu" style="margin:0">${ico('orologio')}<span><b>Scelta registrata.</b> <span>Per ora non risulta nessun ritardo. Se il treno arriva in ritardo, la prova si salva da sola: basta aprire l'app il giorno del viaggio.</span></span></div>`;
+      return `<div class="esito blu" style="margin:0">${ico('orologio')}<span><b>Scelta registrata.</b> <span>Per ora i treni di questo viaggio non risultano in ritardo. Se il treno arriva in ritardo, la prova si salva da sola: basta aprire l'app il giorno del viaggio.</span></span></div>`;
     }
     const passato = V.data < isoOggi() && !provaDi(V);
     return `<button class="btn btn-secondario" id="salva-prove" style="margin:0" ${passato ? 'disabled' : ''}>${ico('documento')}Salva le prove del ritardo per un secondo momento</button>
