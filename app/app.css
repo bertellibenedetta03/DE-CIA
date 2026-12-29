@@ -880,13 +880,6 @@ h1 { font-size: 34px; line-height: 40px; letter-spacing: -0.025em; margin: 6px 0
 .alt-card .dett-a { grid-column: 1 / -1; font-size: 14px; line-height: 19px; color: var(--testo-2); }
 
 /* Capotreno: bottone unico diviso in due */
-.bottone-diviso { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; border-radius: 18px; overflow: hidden; margin: 0 0 14px; box-shadow: var(--ombra-alta); }
-.bottone-diviso > a { display: flex; flex-direction: column; gap: 6px; padding: 16px; text-decoration: none; color: var(--su-blu); background: var(--blu); min-height: 112px; }
-.bottone-diviso > a.assist { background: var(--neutro); color: #fff; }
-.bottone-diviso .n { font-size: 40px; line-height: 1; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-.bottone-diviso .t { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; line-height: 19px; }
-.bottone-diviso svg { width: 20px; height: 20px; flex: none; }
-.bottone-diviso .vai { font-size: 13px; font-weight: 500; margin-top: auto; }
 .coinc-ct { list-style: none; margin: 0; padding: 0; }
 .coinc-ct li { display: grid; grid-template-columns: 52px 1fr auto; gap: 4px 12px; padding: 12px 0; border-top: 1px solid var(--linea); align-items: start; }
 .coinc-ct li:first-child { border-top: 0; padding-top: 2px; }
@@ -2185,23 +2178,20 @@ button.apri-fermate { width: calc(100% + 32px); border-width: 1px 0 0; border-st
 @keyframes avvio-fine { to { opacity: 0; visibility: hidden; } } /* se l'app non parte, la schermata non resta bloccata */
 /* Il viaggio: una scheda unica che contiene le tappe, unite dal tratteggio */
 .viaggio-unico { margin: 4px -10px 22px; padding: 18px 10px 10px; border-radius: 28px; background: var(--blu-tenue); }
-.riassunto-v { padding: 0 8px 20px; }
-.quando-r { margin: 0 0 12px; text-align: center; font-size: 15px; font-weight: 500; color: var(--testo-2); }
-.riassunto-v h1 { display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; gap: 8px; margin: 0; font-size: inherit; line-height: inherit; letter-spacing: 0; }
-.lato-r { display: grid; justify-items: start; gap: 2px; min-width: 0; }
-.lato-r:last-child { justify-items: end; text-align: right; }
-.lato-r b { font-size: 34px; line-height: 38px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-.lato-r > span { font-size: 18px; line-height: 23px; font-weight: 600; }
-.lato-r .rit-v2 { font-size: 15px; }
-.freccia-r { margin-top: 7px; color: var(--testo-2); }
-.freccia-r svg { display: block; width: 24px; height: 24px; }
-.riassunto-v .gia-salvato { display: flex; margin: 6px auto -14px; }
 .tappa-v { position: relative; }
 .viaggio-unico .tappa-v > :last-child, #schermo .viaggio-unico .tappa-v > .momento-azione:last-child, .viaggio-unico .momenti > :last-child { margin-bottom: 0; }
 .viaggio-unico .momento-azione .piccolo { margin-bottom: 0; }
 /* Fermate: i bordi sfumano e in cima e in fondo resta spazio vuoto */
 .scorri-f { margin: 2px 0 0; padding: 22px 0 34px; overscroll-behavior: contain; -webkit-mask-image: linear-gradient(transparent, #000 24px, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(transparent, #000 24px, #000 calc(100% - 28px), transparent); }
 .avatar-grande svg { width: 58%; height: 58%; }
+
+/* Elenco dei passeggeri (capotreno) */
+.persone { list-style: none; padding: 0; margin: 12px 0 14px; }
+.persone li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-top: 1px solid var(--linea); }
+.persone .avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--blu-tenue); color: var(--blu-testo); display: grid; place-items: center; flex: none; }
+.persone .avatar svg { width: 20px; height: 20px; }
+.persone .chi { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+.persone .avatar.assist { background: var(--neutro); color: #fff; }
 
 /* ---------- Giro 17: barre e puntini che uniscono le tappe, numeri grandi, schede tutte uguali ---------- */
 /* Schede a comparsa: "Chiudi" sempre in vista in fondo, scorrimento verso il basso per chiudere */
@@ -2241,26 +2231,10 @@ p.verso-tc { display: flex; align-items: center; gap: 10px; margin: 0 0 18px; fo
 .ora-tc .rit-v2 { font-size: 14px; line-height: 19px; font-weight: 600; }
 .bin-tc { grid-column: 1; display: inline-flex; align-items: center; gap: 8px; }
 .stop-tc .ora-tc { grid-row: 1 / span 2; grid-column: 2; }
-.bin-tc small { font-size: 14px; color: var(--testo-2); }
-.bin-tc .bin { min-width: 26px; height: 26px; padding: 0 7px; border: 0; border-radius: 8px; background: var(--segmenti); }
-.bin-tc .bin b { font-size: 15px; font-weight: 700; }
 .mezzo-tc { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 48px; margin: 0; padding-top: 0; padding-bottom: 14px; border: 0; background: none; font: inherit; font-size: 15px; color: var(--testo-2); text-align: left; }
-button.mezzo-tc { font-weight: 600; color: var(--blu-testo); cursor: pointer; }
 .mezzo-tc svg { width: 17px; height: 17px; flex: none; }
 .tratto-c .pilla-stat { margin-top: 18px; border: 0; background: var(--blu-tenue); }
 .tratto-c .nota-tc { margin: 16px 0 0; }
-
-/* Cambio: minuti e binari in rettangoli bianchi stondati */
-.momento.cambio { border-radius: 22px; }
-.momento.cambio .grande { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 14px 0 12px; padding: 12px 16px; border-radius: 18px; background: #fff; color: #1F2125; letter-spacing: 0; }
-.momento.cambio .grande b { font-size: 64px; line-height: 60px; font-weight: 800; letter-spacing: -0.04em; }
-.momento.cambio .grande small { margin: 0; font-size: 19px; line-height: 23px; font-weight: 700; }
-.momento.cambio .lati-c .bin { min-width: 34px; height: 32px; padding: 0 9px; border-radius: 10px; border-width: 0; background: #fff; }
-.momento.cambio .lati-c .bin b { font-size: 19px; font-weight: 800; }
-.momento.cambio .stato-c { text-align: center; }
-.bin-lc { margin-top: 8px; }
-.perso { margin: 12px 0 0; }
-.perso .btn { margin: 0; }
 
 /* La scheda di "Hai perso il treno?" */
 .foglio-perso > h2 { margin-bottom: 14px; }
@@ -2277,7 +2251,7 @@ button.mezzo-tc { font-weight: 600; color: var(--blu-testo); cursor: pointer; }
 /* Treni successivi: tessere affiancate; quella scelta ha la punta verso i dettagli */
 .binari-a { display: flex; gap: 10px; margin: 0 -20px; padding: 0 20px 14px; overflow-x: auto; scrollbar-width: none; }
 .binari-a::-webkit-scrollbar { display: none; }
-.tessera-a { position: relative; flex: 1 0 104px; display: grid; justify-items: center; align-content: center; gap: 2px; padding: 14px 8px 12px; border: 0; border-radius: 20px; background: var(--blu-tenue); color: var(--testo); font: inherit; cursor: pointer; }
+.tessera-a { position: relative; flex: 1 0 101px; display: grid; justify-items: center; align-content: center; gap: 2px; padding: 14px 8px 12px; border: 0; border-radius: 20px; background: var(--blu-tenue); color: var(--testo); font: inherit; cursor: pointer; }
 .tessera-a b { font-size: 46px; line-height: 48px; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .tessera-a b.orario-ta { font-size: 32px; }
 .tessera-a span { font-size: 15px; font-weight: 600; }
@@ -2292,16 +2266,89 @@ button.mezzo-tc { font-weight: 600; color: var(--blu-testo); cursor: pointer; }
 .info-ta { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 14px 0; font-size: 15px; color: var(--testo-2); }
 .info-ta em { padding: 3px 11px; border-radius: 99px; background: var(--segmenti); font-style: normal; font-weight: 700; color: var(--testo); white-space: nowrap; }
 .scelto-a .btn { margin: 0; }
+.scelto-a .esito-a .esito-grande { margin-bottom: 0; }
+.scelto-a .esito-a .muto { margin: 12px 0; }
+.esito-a { margin-top: 14px; }
+.vale-a svg { width: 18px; height: 18px; transition: transform 0.2s; }
+.vale-a[aria-expanded="true"] svg { transform: rotate(180deg); }
+.fila-a { position: relative; }
+.altri-a { position: absolute; right: -10px; top: calc(50% - 27px); z-index: 2; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: var(--testo); color: var(--card); box-shadow: 0 0 0 4px var(--card); cursor: pointer; }
+.altri-a[hidden] { display: none; }
+.altri-a svg { width: 20px; height: 20px; }
 
 /* Fermate del treno: la stessa barra spessa con i punti bianchi */
-.scorri-f .linea-f li:not(:last-child)::before { bottom: -1px; }
-.scorri-f .linea-f li::before { left: 4px; width: 14px; border: 0; background: var(--linea); }
-.scorri-f .linea-f li.fatta::before { background: var(--blu); }
-.scorri-f .linea-f li.ferma::before { background: linear-gradient(var(--blu) 50%, var(--linea) 50%); }
-.scorri-f .linea-f li.avanza::before { width: 14px; background: linear-gradient(var(--blu) var(--p, 50%), var(--linea) var(--p, 50%)); }
-.scorri-f .linea-f li:first-child.avanza::before { background: linear-gradient(var(--blu) calc((var(--p) - 50%) * 2), var(--linea) calc((var(--p) - 50%) * 2)); }
-.scorri-f .linea-f li:last-child.avanza::before { background: linear-gradient(var(--blu) calc(var(--p) * 2), var(--linea) calc(var(--p) * 2)); }
-.scorri-f .linea-f li:first-child::before { top: calc(50% - 7px); border-radius: 7px 7px 0 0; }
-.scorri-f .linea-f li:last-child::before { bottom: calc(50% - 7px); border-radius: 0 0 7px 7px; }
-.scorri-f .linea-f li .pallino, .scorri-f .linea-f li.mia.dafare .pallino { width: 8px; height: 8px; margin-left: 7px; border: 0; background: #fff; }
-.scorri-f .linea-f li.serve-f .pallino, .scorri-f .linea-f li.mia.serve-f .pallino { width: 14px; height: 14px; margin-left: 4px; background: #fff; border: 3px solid var(--su-blu); }
+.barra-f .linea-f li:not(:last-child)::before { bottom: -1px; }
+.barra-f .linea-f li::before { left: 4px; width: 14px; border: 0; background: var(--linea); }
+.barra-f .linea-f li.fatta::before { background: var(--blu); }
+.barra-f .linea-f li.ferma::before { background: linear-gradient(var(--blu) 50%, var(--linea) 50%); }
+.barra-f .linea-f li.avanza::before { width: 14px; background: linear-gradient(var(--blu) var(--p, 50%), var(--linea) var(--p, 50%)); }
+.barra-f .linea-f li:first-child.avanza::before { background: linear-gradient(var(--blu) calc((var(--p) - 50%) * 2), var(--linea) calc((var(--p) - 50%) * 2)); }
+.barra-f .linea-f li:last-child.avanza::before { background: linear-gradient(var(--blu) calc(var(--p) * 2), var(--linea) calc(var(--p) * 2)); }
+.barra-f .linea-f li:first-child::before { top: calc(50% - 7px); border-radius: 7px 7px 0 0; }
+.barra-f .linea-f li:last-child::before { bottom: calc(50% - 7px); border-radius: 0 0 7px 7px; }
+.barra-f .linea-f li .pallino, .barra-f .linea-f li.mia.dafare .pallino { width: 8px; height: 8px; margin-left: 7px; border: 0; background: #fff; }
+.barra-f .linea-f li.serve-f .pallino, .barra-f .linea-f li.mia.serve-f .pallino { width: 14px; height: 14px; margin-left: 4px; background: #fff; border: 3px solid var(--su-blu); }
+
+/* ---------- Giro 18 ---------- */
+/* Binario: parola e numero nello stesso rettangolo */
+.bin.bin-p { display: inline-flex; flex-direction: row; white-space: nowrap; align-items: center; gap: 6px; width: auto; min-width: 0; height: auto; padding: 4px 10px; border: 0; border-radius: 9px; background: var(--segmenti); color: var(--testo); }
+.bin.bin-p small { font-size: 14px; line-height: 20px; font-weight: 500; text-transform: none; letter-spacing: 0; color: inherit; }
+.bin.bin-p b { margin: 0; font-size: 16px; line-height: 20px; font-weight: 700; }
+.momento.cambio { border-radius: 22px; }
+.momento.cambio .lati-c .bin.bin-p { height: auto; padding: 5px 11px; border-radius: 9px; background: #fff; color: #1F2125; }
+.momento.cambio .lati-c .bin.bin-p b { font-size: 17px; font-weight: 700; }
+.bin-lc { margin-top: 8px; }
+.stop-tc:first-child { padding-bottom: 26px; }
+.tratto-c > button.apri-fermate { width: calc(100% + 32px); margin: 16px -16px -16px; padding: 14px 16px; }
+/* Il riassunto: colore primario, barra bianca, la punta porta alla prima tappa */
+.riassunto-v { position: relative; margin: -8px 0 26px; padding: 16px; border-radius: 22px; background: var(--blu); color: var(--su-blu); }
+.riassunto-v::after { content: ''; position: absolute; left: 50%; bottom: -9px; width: 24px; height: 24px; margin-left: -12px; border-radius: 6px; background: var(--blu); transform: rotate(45deg); }
+.chip-r { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.chip-r span { padding: 4px 12px; border-radius: 99px; background: #fff; color: #1F2125; font-size: 15px; line-height: 20px; font-weight: 600; }
+.riassunto-v h1.rotaia { position: relative; z-index: 1; display: block; margin: 0; font-size: inherit; line-height: inherit; letter-spacing: 0; }
+.riassunto-v .nome-tc, .riassunto-v .ora-tc { font-size: 27px; line-height: 32px; letter-spacing: -0.02em; }
+.riassunto-v .stop-tc::before { background: #fff; }
+.riassunto-v .stop-tc:first-child::before { top: 4px; }
+.riassunto-v .stop-tc:last-child::before { height: 28px; }
+.riassunto-v .stop-tc::after { top: 12px; background: var(--blu); }
+.riassunto-v .rit-lc { margin-top: 2px; letter-spacing: 0; }
+.riassunto-v .gia-salvato { position: relative; z-index: 1; display: flex; margin: 8px auto -10px; color: var(--su-blu); }
+/* "Hai perso il treno?": rosso, un pezzo solo con il messaggio sopra */
+.perso { margin: 14px 0 0; border-radius: 14px; background: var(--rosso-tenue); color: var(--rosso-testo); overflow: hidden; }
+.perso .esito { margin: 0; border-radius: 0; }
+.perso button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 54px; padding: 12px 14px; border: 0; background: color-mix(in srgb, var(--rosso) 9%, transparent); color: var(--rosso-testo); font: inherit; font-size: 17px; font-weight: 700; text-align: left; cursor: pointer; }
+.perso button span { flex: 1; }
+.perso button svg { width: 22px; height: 22px; flex: none; }
+.tappa-v > .perso { margin-top: 0; }
+/* Rimborso: la seconda scelta */
+.oppure-r { display: flex; align-items: center; gap: 12px; margin: 16px 0; font-size: 15px; color: var(--testo-2); }
+.oppure-r::before, .oppure-r::after { content: ''; flex: 1; height: 1px; background: var(--linea); }
+/* Capotreno: stessi riquadri con i numeri grandi */
+.bottone-diviso { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.bottone-diviso > a { display: grid; justify-items: center; gap: 4px; padding: 16px 8px 14px; border-radius: 22px; background: var(--card); color: var(--testo); box-shadow: var(--ombra); text-decoration: none; }
+.bottone-diviso b { font-size: 46px; line-height: 48px; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.bottone-diviso .t { display: flex; align-items: center; gap: 6px; font-size: 15px; line-height: 20px; font-weight: 600; }
+.bottone-diviso .t svg { width: 19px; height: 19px; flex: none; }
+.bottone-diviso em { margin-top: 6px; padding: 4px 14px; border-radius: 99px; background: var(--blu); color: var(--su-blu); font-style: normal; font-size: 14px; font-weight: 700; }
+.barra-f .linea-f li.dopo-f::before { background: var(--linea); }
+.barra-f .linea-f li.dopo-f.fatta::before { background: var(--blu); }
+.barra-f .linea-f li.forte::before { left: 14px; }
+.barra-f .linea-f li.nodo .pallino { width: 14px; height: 14px; margin-left: 4px; background: #fff; border: 3px solid var(--su-blu); box-shadow: none; }
+.barra-f .coinc-ct li::before { content: none; }
+.barra-f .coinc-ct li .ora-c { font-size: 21px; line-height: 26px; }
+.barra-f .coinc-ct .dove-c b { font-size: 17px; }
+.gruppo-ct { margin: 0 0 16px; }
+.gruppo-ct .pillola { margin: 0; }
+.margine-ct { padding: 4px 12px; border-radius: 99px; font-size: 15px; font-weight: 600; background: var(--verde-tenue); color: var(--verde-testo); }
+.margine-ct.giallo { background: var(--arancio-tenue); color: var(--arancio); }
+.margine-ct.rosso { background: var(--rosso-tenue); color: var(--rosso-testo); }
+.gruppo-ct .stop-tc:first-child:not(:last-child) { padding-bottom: 12px; }
+.gruppo-ct .stop-tc:only-child::before { border-radius: 8px; }
+.gruppo-ct .stop-tc:only-child { padding-bottom: 0; }
+.tipi-r { gap: 10px; margin: 18px 0 8px; }
+.tipo-r { display: grid; justify-items: center; align-content: start; gap: 4px; padding: 12px 8px; border-radius: 18px; text-align: center; }
+.tipo-r .n-r { font-size: 40px; line-height: 42px; letter-spacing: -0.03em; }
+.tipo-r .t-r { align-items: flex-start; font-size: 14px; line-height: 18px; }
+.risposte-g .btn { min-height: 52px; font-size: 16px; }
+.scelto-a .stop-tc:first-child { padding-bottom: 12px; }
+.barra-f .linea-f li.forte { margin: 0 -10px; }
