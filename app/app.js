@@ -1571,9 +1571,9 @@
     const { cambio, t1, t2, colore: c } = V;
     const k = chiaveStazione(cambio.stazione);
     const sem = ['rosso', 'giallo', 'verde'].map((x) => `<i class="${x}${x === c ? ' acceso' : ''}"></i>`).join('');
-    // Con un ritardo: orario reale con "+N min" accanto e, sotto, quello previsto barrato con la sua etichetta
-    const ritardo = Boolean(V.rit1 || V.rit2);
-    const lato = (nome, orario, rit, b) => `<div class="lato-c"><small>${nome}</small><span class="ora-lc"><b>${daMinuti(orario + rit)}</b>${rit ? `<span class="rit-lc">${rit > 0 ? '+' : ''}${rit} min</span>` : ''}</span>${ritardo ? `<span class="prev-lc">${rit ? `<span>Previsto</span> <s>${daMinuti(orario)}</s>` : '&nbsp;'}</span>` : ''}${b ? `<span class="bin-lc"><small>Binario</small>${boxBin(b)}</span>` : ''}</div>`;
+    // In anticipo o in orario: solo l'orario reale. Con un ritardo: orario reale con "+N min" accanto e, sotto, quello previsto barrato con la sua etichetta
+    const ritardo = V.rit1 > 0 || V.rit2 > 0;
+    const lato = (nome, orario, rit, b) => `<div class="lato-c"><small>${nome}</small><span class="ora-lc"><b>${daMinuti(orario + rit)}</b>${rit > 0 ? `<span class="rit-lc">+${rit} min</span>` : ''}</span>${ritardo ? `<span class="prev-lc">${rit > 0 ? `<span>Previsto</span> <s>${daMinuti(orario)}</s>` : '&nbsp;'}</span>` : ''}${b ? `<span class="bin-lc"><small>Binario</small>${boxBin(b)}</span>` : ''}</div>`;
     // Treno già in viaggio ma ViaggiaTreno non risponde: i minuti non tengono conto del ritardo
     const senzaDati = !V.prova && !V.r1 && V.data === isoOggi() && oraRoma() > t1.partenza + 2;
     return `<div class="momento cambio ${c}" role="status" data-tour="margine">
