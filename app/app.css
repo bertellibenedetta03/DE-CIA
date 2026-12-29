@@ -14,7 +14,7 @@
 
 /* Regola 60-30-10:
    60% sfondo chiaro e schede bianche, 30% testi scuri e grigi, 10% colore primario.
-   Rosso, giallo e verde solo per il semaforo del cambio, i ritardi, salita/discesa e gli esiti sì/no.
+   Rosso, giallo e verde solo per il semaforo del cambio, i ritardi e gli esiti sì/no.
    Sul colore primario il testo è SEMPRE scuro: il bianco avrebbe contrasto 2,96 (minimo 4,5). */
 :root {
   color-scheme: light;
@@ -1265,9 +1265,6 @@ details.piano-b .corpo-pb { padding: 0 14px 12px; animation: su 0.3s ease; }
 .pianifica > .campo-p { margin-bottom: 12px; }
 .campo-p .ic-p { width: 30px; height: 30px; flex: none; display: grid; place-items: center; color: var(--blu-testo); }
 .campo-p .ic-p svg { width: 28px; height: 28px; }
-.campo-p .ic-p.pieno { background: var(--blu); color: var(--su-blu); border-radius: 50%; }
-.campo-p .ic-p.pieno svg { width: 20px; height: 20px; }
-.campo-p .ic-p.pieno svg circle { display: none; }
 .campo-p .testo-p { flex: 1; min-width: 0; }
 .campo-p small { display: block; font-size: 13px; color: var(--testo-3); }
 .campo-p b { display: block; font-size: 19px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1979,19 +1976,9 @@ html[data-tema="scuro"] .mappa-viva .leaflet-tile-pane, html[data-tema="scuro"] 
 .grafico-rit .g-asse { font-size: 9px; fill: var(--testo-3); }
 .leggenda-g { font-size: 13px; }
 
-/* ---------- Avvisa il capotreno sul viaggio in corso ---------- */
+/* ---------- Viaggio in corso ---------- */
 .gruppo-v2 { margin: 0 0 14px; }
 .gruppo-v2 .card-viaggio2 { margin: 0; }
-.gruppo-v2.con-azione .card-viaggio2 { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
-.azione-v2 {
-  display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 16px; border: 0; border-top: 1px solid var(--linea);
-  border-radius: 0 0 18px 18px; background: var(--blu); color: var(--su-blu); font: inherit; text-align: left; cursor: pointer; box-shadow: var(--ombra);
-}
-.azione-v2 > svg { width: 20px; height: 20px; flex: none; }
-.azione-v2 > span { flex: 1; }
-.azione-v2 b { display: block; font-size: 16px; }
-.azione-v2 small { display: block; font-size: 13px; }
-.azione-v2:active { filter: brightness(0.92); }
 
 
 /* ---------- Giro 12 (28/12/2026): app più semplice, cambio con il semaforo, treno in tempo reale ---------- */
@@ -2067,7 +2054,6 @@ button.apri-fermate { width: calc(100% + 32px); border-width: 1px 0 0; border-st
 .lati-c > svg { width: 20px; height: 20px; opacity: 0.8; }
 .lato-c > small { display: block; font-size: 13px; }
 .lato-c .ora-lc { display: block; font-size: 18px; font-variant-numeric: tabular-nums; }
-.lato-c .ora-lc i { font-style: normal; opacity: 0.85; margin-right: 4px; }
 .bin-lc { display: flex; align-items: center; gap: 7px; margin-top: 6px; font-size: 14px; }
 .bin-lc small { font-size: 14px; }
 .momento.cambio .bin { border-color: #fff; background: #fff; color: #1C2430; }
@@ -2138,18 +2124,12 @@ button.apri-fermate { width: calc(100% + 32px); border-width: 1px 0 0; border-st
 .chiudi-x button { flex: none; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: var(--segmenti); color: var(--testo); cursor: pointer; }
 .chiudi-x svg { width: 20px; height: 20px; }
 .chiudi-x ~ h2, .chiudi-x ~ .stat-testa h2 { padding-right: 48px; }
-/* Fermate: due orari della stessa misura, etichette accanto al nome */
+/* Fermate: etichette accanto al nome */
 .scorri-f .linea-f .nome-f { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .linea-f li.avanza::before { border-left: 0; width: 3px; background: linear-gradient(var(--blu) var(--p, 50%), var(--linea) var(--p, 50%)); }
 .linea-f li.forte.avanza::before { left: 19px; }
 .linea-f li:first-child.avanza::before { background: linear-gradient(var(--blu) calc((var(--p) - 50%) * 2), var(--linea) calc((var(--p) - 50%) * 2)); }
 .linea-f li:last-child.avanza::before { background: linear-gradient(var(--blu) calc(var(--p) * 2), var(--linea) calc(var(--p) * 2)); }
-.testa-f { display: flex; justify-content: flex-end; gap: 12px; margin: 10px 0 2px; font-size: 13px; color: var(--testo-2); }
-.testa-f span { width: 48px; text-align: right; }
-.due-orari .ora-f { display: flex; gap: 12px; }
-.due-orari .ora-f > * { width: 48px; text-align: right; font-size: 15px; font-weight: 500; }
-.due-orari .ora-f > span { color: var(--testo-2); }
-.due-orari .ora-f .tardi { color: var(--rosso-testo); font-weight: 600; }
 .linea-f .tag-f.salita, .linea-f .tag-f.discesa { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; }
 .tag-f svg { width: 14px; height: 14px; }
 .orari3 .tardi i { font-style: normal; font-weight: 500; color: var(--testo-2); margin-right: 6px; }
@@ -2184,7 +2164,6 @@ button.apri-fermate { width: calc(100% + 32px); border-width: 1px 0 0; border-st
 .perso .t-az b { display: block; font-size: 16px; font-weight: 600; }
 .perso .t-az small { display: block; margin-top: 2px; font-size: 14px; line-height: 19px; color: var(--testo-2); }
 .perso.si .ic-az { background: var(--rosso); color: #fff; }
-.testa-f { position: sticky; top: 0; z-index: 3; margin: 0; padding: 10px 0 4px; background: var(--card); }
 .foglio .foglio-stat .stat-card { margin: 14px 0 0; border-radius: 16px; }
 .foglio .foglio-stat > .chiudi-x { top: 8px; margin: 0 8px; transform: translateY(8px); }
 .linea-f li.dopo-f::before { border-left-color: var(--linea); }
@@ -2196,8 +2175,27 @@ button.apri-fermate { width: calc(100% + 32px); border-width: 1px 0 0; border-st
 .momento.cambio.giallo .segno { background: rgba(255, 255, 255, 0.45); }
 /* Il numero delle notifiche non copre più la campana */
 .campanella .badge { top: 3px; left: 21px; min-width: 16px; height: 16px; line-height: 16px; padding: 0; border-color: var(--sfondo); }
-/* Salita verde e Discesa rossa, come chiesto il 28/12 */
-.linea-f .tag-f.salita { background: var(--verde-tenue); color: var(--verde-testo); }
-.linea-f .tag-f.discesa { background: var(--rosso-tenue); color: var(--rosso-testo); }
 /* Le frecce delle righe sono grigie: il primario resta per ciò che conta */
 .voci .freccia svg { color: var(--testo-3); }
+
+/* ---------- Giro 15 ---------- */
+/* Fermate: in grassetto solo salita e discesa, il resto in grigio */
+.linea-f .ora-f { text-align: right; }
+.linea-f .ora-f b { display: block; }
+.linea-f .ora-f small.tardi { display: block; font-size: 13px; line-height: 16px; font-weight: 600; }
+.solo-mie li .nome-f, .solo-mie li .ora-f, .solo-mie li .ora-f b, .solo-mie li .nome-f > span:first-child { color: var(--testo-2); font-weight: 400; }
+.solo-mie li.serve-f .nome-f > span:first-child, .solo-mie li.serve-f .ora-f b { color: var(--testo); font-weight: 700; }
+/* Cambio: ritardo chiaro e binario piccolo */
+.lati-c { align-items: start; }
+.lati-c > svg { align-self: center; }
+.lato-c .ora-lc { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 7px; }
+.rit-lc { padding: 1px 7px; border-radius: 99px; background: #fff; color: #B92D29; font-size: 13px; line-height: 18px; font-weight: 700; white-space: nowrap; }
+.prev-lc { display: block; font-size: 13px; line-height: 18px; }
+.bin-lc { gap: 5px; margin-top: 4px; }
+.momento.cambio .lati-c .bin { min-width: 19px; height: 19px; padding: 0 4px; border-radius: 5px; border-width: 0; }
+.momento.cambio .lati-c .bin b { font-size: 13px; font-weight: 600; }
+/* Viaggio già salvato: una riga discreta sotto il titolo */
+.gia-salvato { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; margin: 0 auto -8px; padding: 0 10px; border: 0; background: none; font: inherit; font-size: 14px; color: var(--testo-2); cursor: pointer; }
+.gia-salvato svg { width: 15px; height: 15px; }
+/* I miei viaggi: il ritardo finisce sulla stessa linea dei minuti del cambio */
+.corpo-v2 .riga-v2 { padding-right: 12px; }
