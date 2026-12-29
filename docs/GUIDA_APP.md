@@ -297,7 +297,7 @@ Le misure delle scritte sono state prese dagli screenshot del caso studio (altez
 4. **Colore di sfondo**: `#FFFCFB`, provvisorio. Il codice ricevuto era `#FFFCGB`, ma nei codici dei colori la lettera G non esiste. Per cambiarlo:
    1. aprire `app/app.css` e cercare `COLORE DI SFONDO`: è la voce `--sfondo`, l'unica che conta per le pagine;
    2. `app/index.html` e `app/manifest.webmanifest` non vanno toccati: contengono il colore primario della schermata iniziale;
-   3. in `app/sw.js` aumentare di uno il numero di `coincidenze-v35`.
+   3. in `app/sw.js` aumentare di uno il numero di `coincidenze-v36`.
 5. **Tema scuro**: stesso colore primario, sfondo quasi nero, testi chiari.
 
 ### H15. Quindicesimo giro (29 dicembre 2026): ritocchi da WhatsApp
@@ -337,5 +337,5 @@ Dove questo punto e H17 dicono cose diverse, vale questo.
 3. **Posizione e fermate del treno**: di nuovo in fondo alla scheda del treno.
 4. **"Hai perso il treno?"**: rosso chiaro, dentro la card "Richiesta al capotreno" e unito al messaggio di risposta. Prima della richiesta sta sotto "Avvisa il capotreno".
 5. **Treni successivi**: sono la prima cosa nella scheda, fino a 8 treni. La tessera tagliata e la freccia a destra fanno capire che si scorre. "Il mio biglietto vale?" apre la risposta subito sotto. Tolta la sezione "Validità del mio biglietto".
-6. **Rimborso**: tornando indietro si ritrova la scheda com'era. Nella pagina c'è la scelta "Salva le prove del ritardo per un secondo momento": le prove restano sul telefono, in Account, "Prove di ritardo". Senza un ritardo registrato il bottone è spento.
+6. **Rimborso**: tornando indietro si ritrova la scheda com'era. Nella pagina c'è la scelta "Salva le prove del ritardo per un secondo momento": le prove restano sul telefono, in Account, "Prove di ritardo". Se il ritardo non c'è ancora, la scelta resta registrata e la prova si salva da sola quando il treno arriva in ritardo, aprendo l'app il giorno del viaggio.
 7. **Capotreno**: stesso stile in "Il mio treno" (riassunto, riquadri con i numeri grandi, barra delle fermate) e in "A bordo" (sigla, direzione, arrivo e partenza con i minuti per il cambio).

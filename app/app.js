@@ -1528,7 +1528,7 @@
           timerVivo = setTimeout(() => {
             registraProve();
             if (alNuovoVivo) alNuovoVivo();
-            else if (['home', 'viaggi', 'viaggio', 'soluzione'].includes(paginaCorrente)) { ultimaFirma = ''; disegna(); }
+            else if (['home', 'viaggi', 'viaggio', 'soluzione'].includes(paginaCorrente) || (paginaCorrente === 'rimborso' && !/INPUT|SELECT/.test((document.activeElement || {}).tagName))) { ultimaFirma = ''; disegna(); }
           }, 120);
         });
     });
@@ -2561,13 +2561,14 @@
   const tutteProve = () => [...leggiProveVere(), ...leggiProve()]
     .filter((x, i, l) => l.findIndex((y) => y.data === x.data && y.treno === x.treno && y.stazione === x.stazione) === i).sort((x, y) => (x.data < y.data ? 1 : -1));
   function registraProve() {
-    leggiViaggi().filter((v) => v.soluzione && v.data === isoOggi()).forEach(({ soluzione: s, data }) => {
+    const chiesti = leggiAttese().filter((x) => !x.prova).map((x) => ({ ...x, chiesto: true }));
+    [...leggiViaggi(), ...chiesti].filter((v) => v.soluzione && v.data === isoOggi()).forEach(({ soluzione: s, data, chiesto }) => {
       const V = contestoViaggio(s, data, false);
       // Conta il ritardo misurato all'arrivo: alla stazione del cambio, poi a destinazione
       const punti = [[V.t1, V.r1]];
       if (V.cambio) punti.push([V.ultimo, ritardoVivo(V.ultimo, V.a, 'arrivo', data)]);
       punti.forEach(([t, r], i) => {
-        if (!r || !r.fatto || (r.rit < 5 && !(i === 0 && V.persa))) return;
+        if (!r || !r.fatto || (r.rit < (chiesto ? 1 : 5) && !(i === 0 && V.persa))) return;
         const persa = i === 0 && Boolean(V.cambio) && V.persa;
         const p = {
           data, treno: t.numero, stazione: t.a, orario_previsto: daMinuti(t.arrivo), orario_reale: daMinuti(t.arrivo + r.rit), ritardo_min: r.rit,
@@ -2581,25 +2582,47 @@
       });
     });
   }
-  // Dalla pagina del rimborso: salva sul telefono la prova del ritardo di questo viaggio, se l'app non l'ha già registrata
-  const proveScelte = new Set();
+  // Dalla pagina del rimborso: "Salva le prove del ritardo per un secondo momento".
+  // Se un ritardo c'è, si salva subito; altrimenti il viaggio resta in attesa e ci pensa registraProve
   const chiaveProva = (V) => `${V.data}-${V.s.tratti.map((t) => t.numero).join('-')}`;
+  const leggiAttese = () => (leggiJson('coinc_prove_attese', []) || []).filter((x) => x.data >= isoOggi());
   const provaDi = (V) => tutteProve().find((p) => p.data === V.data && V.s.tratti.some((t) => t.numero === p.treno));
-  const puoSalvareProva = (V) => Boolean(provaDi(V)) || V.rit1 > 0;
+  function ritardoDaSalvare(V) {
+    const punti = V.prova ? [[V.t1, { rit: V.rit1 }]]
+      : [[V.t1, V.r1], ...(V.cambio ? [[V.t2, ritardoVivo(V.t2, V.t2.da, 'partenza', V.data)], [V.ultimo, ritardoVivo(V.ultimo, V.a, 'arrivo', V.data)]] : [])];
+    const x = punti.find(([, r]) => r && r.soppresso) || punti.find(([, r]) => r && r.rit > 0);
+    return x ? { t: x[0], rit: x[1].rit || 0, soppresso: Boolean(x[1].soppresso) } : null;
+  }
   function salvaProva(V) {
-    if (!provaDi(V)) {
-      const persa = Boolean(V.cambio) && V.persa;
-      const p = {
-        data: V.data, treno: V.t1.numero, stazione: V.t1.a, orario_previsto: daMinuti(V.t1.arrivo), orario_reale: daMinuti(V.t1.arrivo + V.rit1), ritardo_min: V.rit1,
-        coincidenza_persa: persa, destinazione: V.a, arrivo_previsto: daMinuti(V.s.arrivo), arrivo_reale: persa && V.alternative[0] ? daMinuti(V.alternative[0].arrivo) : null,
-        creata_il: new Date().toISOString(), vera: !V.prova,
-      };
-      scrivi('coinc_prove_vere', JSON.stringify([p, ...leggiProveVere()].slice(0, 30)));
+    const k = chiaveProva(V);
+    if (V.data >= isoOggi()) scrivi('coinc_prove_attese', JSON.stringify([{ k, soluzione: V.s, data: V.data, prova: Boolean(V.prova) }, ...leggiAttese().filter((x) => x.k !== k)].slice(0, 10)));
+    const r = ritardoDaSalvare(V);
+    if (provaDi(V) || !r) return;
+    const persa = Boolean(V.cambio) && V.persa;
+    const p = {
+      data: V.data, treno: r.t.numero, stazione: r.t.a, orario_previsto: daMinuti(r.t.arrivo), orario_reale: r.soppresso ? null : daMinuti(r.t.arrivo + r.rit), ritardo_min: r.rit, soppresso: r.soppresso,
+      coincidenza_persa: persa, destinazione: V.a, arrivo_previsto: daMinuti(V.s.arrivo), arrivo_reale: persa && V.alternative[0] ? daMinuti(V.alternative[0].arrivo) : null,
+      creata_il: new Date().toISOString(), vera: !V.prova,
+    };
+    scrivi('coinc_prove_vere', JSON.stringify([p, ...leggiProveVere()].slice(0, 30)));
+  }
+  // La scelta nella pagina del rimborso, con quello che è successo dopo averla toccata
+  function sceltaProveHtml(V) {
+    const chiesta = leggiAttese().some((x) => x.k === chiaveProva(V));
+    if (chiesta && provaDi(V)) {
+      return `<div class="esito verde" style="margin:0 0 10px">${ico('spunta')}<span><b>Prove salvate.</b> <span>Restano in Account, alla voce "Prove di ritardo".</span></span></div>
+        <button class="btn btn-secondario" id="vedi-prove" style="margin:0">${ico('documento')}Vedi le prove</button>`;
     }
-    proveScelte.add(chiaveProva(V));
+    if (chiesta) {
+      return `<div class="esito blu" style="margin:0">${ico('orologio')}<span><b>Scelta registrata.</b> <span>Per ora non risulta nessun ritardo. Se il treno arriva in ritardo, la prova si salva da sola: basta aprire l'app il giorno del viaggio.</span></span></div>`;
+    }
+    const passato = V.data < isoOggi() && !provaDi(V);
+    return `<button class="btn btn-secondario" id="salva-prove" style="margin:0" ${passato ? 'disabled' : ''}>${ico('documento')}Salva le prove del ritardo per un secondo momento</button>
+        ${passato ? '<p class="piccolo" style="margin:8px 0 0;text-align:center">Il viaggio è concluso e l\'app non ha registrato ritardi.</p>' : ''}`;
   }
   let provaInVolo = false;
   async function controllaProva() {
+    leggiAttese().forEach((x) => { if (!x.prova) caricaVivo(x.soluzione.tratti, x.data); });
     if (provaInVolo || !stato || !stato.viaggio) return;
     const mia = miaRichiesta(D.viaggio.treni[0].numero, D.viaggio.treni[1].numero);
     const persa = Boolean(mia && ['rifiutata', 'nessuna_risposta'].includes(mia.stato));
@@ -2621,7 +2644,7 @@
   function testoProva(p) {
     // Il testo da copiare resta in italiano: serve per Trenitalia
     const dataItaliana = new Date(`${p.data}T12:00:00`).toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-    let t = `Prova di ritardo (app ${D.nome_app}, DE CIA)\nData: ${dataItaliana}\nTreno: ${p.treno}, arrivo a ${p.stazione}\nOrario previsto: ${p.orario_previsto}\n${p.vera ? 'Orario reale (ViaggiaTreno)' : 'Orario reale previsto dall\'app'}: ${p.orario_reale} (+${p.ritardo_min} min)`;
+    let t = `Prova di ritardo (app ${D.nome_app}, DE CIA)\nData: ${dataItaliana}\nTreno: ${p.treno}, arrivo a ${p.stazione}\nOrario previsto: ${p.orario_previsto}\n${p.soppresso ? 'Treno soppresso' : `${p.vera ? 'Orario reale (ViaggiaTreno)' : 'Orario reale previsto dall\'app'}: ${p.orario_reale} (+${p.ritardo_min} min)`}`;
     if (p.coincidenza_persa) t += `\nCoincidenza persa a ${p.stazione}. Arrivo a ${p.destinazione}: previsto ${p.arrivo_previsto}${p.arrivo_reale ? `, con il treno successivo ${p.arrivo_reale}` : ''}`;
     t += `\nRegistrato il ${new Date(p.aggiornata_il || p.creata_il).toLocaleString('it-IT')}`;
     return t;
@@ -2633,7 +2656,7 @@
     }
     return `${prove.map((p, i) => `<div class="prova">
           <b>${esc(dataIt(p.data))}</b><br>
-          Treno ${esc(p.treno)} a ${esc(p.stazione)}: previsto ${esc(p.orario_previsto)}, reale ${esc(p.orario_reale)} <span class="pillola rossa">+${esc(p.ritardo_min)} min</span>
+          Treno ${esc(p.treno)} a ${esc(p.stazione)}: previsto ${esc(p.orario_previsto)}${p.soppresso ? ' <span class="pillola rossa">Soppresso</span>' : `, reale ${esc(p.orario_reale)} <span class="pillola rossa">+${esc(p.ritardo_min)} min</span>`}
           ${p.coincidenza_persa && p.arrivo_reale ? `<br>Coincidenza persa: a ${esc(p.destinazione)} alle ${esc(p.arrivo_reale)} invece che alle ${esc(p.arrivo_previsto)}` : ''}
           <div class="fila-bottoni" style="margin-top:10px"><button class="btn btn-secondario btn-piccolo" data-copia="${i}">Copia il testo</button>${navigator.share ? `<button class="btn btn-secondario btn-piccolo" data-condividi="${i}">Condividi</button>` : ''}</div>
         </div>`).join('')}
@@ -3522,6 +3545,7 @@
     const { da, V, codice: codiceB } = contestoRimborso();
     const treni = V.s.tratti.map((t) => t.numero).join(' + ');
     const rotta = `${V.t1.da} → ${V.a}`;
+    if (!V.prova) caricaVivo(V.s.tratti, V.data);
     const prova = provaDi(V);
     const prezzo = V.prova ? BV().prezzo : prezzoRimborso;
     const esito = esitoRimborso(V, prezzo);
@@ -3547,11 +3571,7 @@
           <p class="piccolo" style="margin:10px 0 0">${prova ? 'La prova del ritardo salvata dall\'app è allegata.' : 'Nessuna prova del ritardo registrata per questo viaggio.'}</p>` : ''}` : ''}
         <button class="btn btn-primario" id="prepara-r" style="margin:14px 0 0" ${m ? '' : 'disabled'}>${ico('rimborso')}Prepara la richiesta</button>
         <p class="oppure-r"><span>oppure</span></p>
-        ${proveScelte.has(chiaveProva(V))
-          ? `<div class="esito verde" style="margin:0 0 10px">${ico('spunta')}<span><b>Prove salvate.</b> <span>Restano in Account, alla voce "Prove di ritardo".</span></span></div>
-        <button class="btn btn-secondario" id="vedi-prove" style="margin:0">${ico('documento')}Vedi le prove</button>`
-          : `<button class="btn btn-secondario" id="salva-prove" style="margin:0" ${puoSalvareProva(V) ? '' : 'disabled'}>${ico('documento')}Salva le prove del ritardo per un secondo momento</button>
-        ${puoSalvareProva(V) ? '' : '<p class="piccolo" style="margin:8px 0 0;text-align:center">Nessun ritardo registrato per questo viaggio.</p>'}`}
+        ${sceltaProveHtml(V)}
       </div>
       <p class="titolo-gruppo">Condizioni</p>
       <div class="card">
@@ -3567,7 +3587,7 @@
       disegna(true);
     });
     $('motivo-r').addEventListener('change', (e) => { motivoRimborso = e.target.value; e.target.blur(); ultimaFirma = ''; disegna(true); });
-    if ($('salva-prove')) $('salva-prove').addEventListener('click', () => { salvaProva(V); vibra(6); toast('ok', 'Prove salvate'); ultimaFirma = ''; disegna(true); });
+    if ($('salva-prove')) $('salva-prove').addEventListener('click', () => { salvaProva(V); vibra(6); toast('ok', provaDi(V) ? 'Prove salvate' : 'Scelta registrata'); ultimaFirma = ''; disegna(true); });
     if ($('vedi-prove')) $('vedi-prove').addEventListener('click', apriProve);
     $('prepara-r').addEventListener('click', () => {
       const giorno = daIso(V.data).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
