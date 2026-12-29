@@ -296,8 +296,8 @@ Le misure delle scritte sono state prese dagli screenshot del caso studio (altez
 3. **Rosso, giallo e verde**: semaforo del cambio, ritardi, statistiche, esiti sì/no. Il rosso resta anche per eliminare e per gli errori. Tolti viola, arancione e azzurro.
 4. **Colore di sfondo**: `#FFFCFB`, provvisorio. Il codice ricevuto era `#FFFCGB`, ma nei codici dei colori la lettera G non esiste. Per cambiarlo:
    1. aprire `app/app.css` e cercare `COLORE DI SFONDO`: è la voce `--sfondo`, l'unica che conta per le pagine;
-   2. scrivere lo stesso codice in `app/index.html` (`theme-color`) e in `app/manifest.webmanifest`, che colorano solo la schermata di avvio;
-   3. in `app/sw.js` aumentare di uno il numero di `coincidenze-v31`.
+   2. `app/index.html` e `app/manifest.webmanifest` non vanno toccati: contengono il colore primario della schermata iniziale;
+   3. in `app/sw.js` aumentare di uno il numero di `coincidenze-v32`.
 5. **Tema scuro**: stesso colore primario, sfondo quasi nero, testi chiari.
 
 ### H15. Quindicesimo giro (29 dicembre 2026): ritocchi da WhatsApp
@@ -307,3 +307,13 @@ Le misure delle scritte sono state prese dagli screenshot del caso studio (altez
 3. **Viaggio già salvato**: al posto del bottone grande c'è una riga piccola sotto il titolo, "Viaggio salvato". Toccandola si apre il viaggio.
 4. **Cambio**: in evidenza l'orario reale con "+N min"; sotto, "Previsto" e l'orario vecchio barrato. Numero del binario più piccolo.
 5. **I miei viaggi**: tolto "Avvisa il capotreno", che resta dentro il viaggio. Ritardo e minuti del cambio allineati a destra.
+
+### H16. Sedicesimo giro (29 dicembre 2026): nome "fiù", logo e viaggio in una sola scheda
+
+1. **Nome**: "fiù", in `app/dati.js` alla voce `nome_app` (Home, Info, notifiche). Lo stesso nome è scritto anche in `app/index.html`, `app/manifest.webmanifest`, `app/lingua.js` e `app/sw.js`.
+2. **Schermata iniziale**: colore primario con "fiù" al centro, carattere Sora (libero, licenza SIL OFL, file in `app/font`). Resta circa 1 secondo e mezzo all'apertura.
+3. **Icona**: il logo ridisegnato in vettoriale è in `app/icone/icona.svg`; i PNG derivano da quello. Chi ha già l'app sulla schermata Home deve toglierla e aggiungerla di nuovo per vedere nome e icona nuovi.
+4. **Pagina del viaggio**: una scheda azzurro chiaro contiene tutto il viaggio. In alto il riassunto (orari, partenza, arrivo, durata, cambi), poi le tappe unite dal tratteggio. Il semaforo non cambia.
+5. **"Hai perso il treno?"**: con il colore primario; compare solo se la coincidenza è a rischio (rosso) o persa, oppure se il treno è soppresso.
+6. **Fermate del treno**: in alto "Ultimo rilevamento", cioè la stazione e l'ora in cui ViaggiaTreno ha visto il treno l'ultima volta. Prima della partenza resta "Parte da…". L'elenco sfuma ai bordi e ha spazio vuoto in cima e in fondo.
+7. **I miei viaggi**: scorrendo una scheda, "Condividi" è grigio con il simbolo nero.
