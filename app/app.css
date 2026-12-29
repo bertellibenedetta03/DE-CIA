@@ -419,11 +419,6 @@ details.apri .corpo { padding: 0 18px 18px; }
 /* ---------- Capotreno ---------- */
 .conteggio { display: flex; align-items: baseline; gap: 10px; margin: 4px 0 6px; }
 .conteggio .n { font-size: 52px; line-height: 1; font-weight: 700; letter-spacing: -0.03em; color: var(--blu-testo); font-variant-numeric: tabular-nums; }
-.persone { list-style: none; padding: 0; margin: 12px 0 14px; }
-.persone li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-top: 1px solid var(--linea); }
-.persone .avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--blu-tenue); color: var(--blu-testo); display: grid; place-items: center; flex: none; }
-.persone .avatar svg { width: 20px; height: 20px; }
-.persone .chi { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
 .agenda { list-style: none; padding: 0; margin: 0; }
 .agenda li { padding: 12px 0; border-top: 1px solid var(--linea); }
 .agenda li:first-child { border-top: 0; }
@@ -750,7 +745,6 @@ textarea:focus { outline: none; border-color: var(--blu); box-shadow: 0 0 0 4px 
 .contatore.assist .n { color: var(--testo); }
 .icona-assist { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: var(--neutro); color: #fff; vertical-align: -5px; }
 .icona-assist svg { width: 15px; height: 15px; }
-.persone .avatar.assist { background: var(--neutro); color: #fff; }
 .messaggio-p { margin: 6px 0 0; padding: 8px 10px; border-radius: 10px; background: var(--sfondo); font-size: 14px; line-height: 19px; color: var(--testo); }
 .messaggio-p button { display: inline; border: 0; background: none; padding: 0; margin-left: 4px; color: var(--blu-testo); font: inherit; font-weight: 600; cursor: pointer; }
 .fermate-ct { list-style: none; padding: 0; margin: 0; }
@@ -2070,13 +2064,6 @@ button.apri-fermate { width: calc(100% + 32px); border-width: 1px 0 0; border-st
 .nota-c { margin: 10px 0 0; font-size: 13px; line-height: 18px; opacity: 0.92; }
 #schermo .momento-azione { margin: 12px 0 14px; }
 #schermo .momento-azione .btn { margin-bottom: 6px; }
-.successivi { margin: 0 0 14px; padding: 14px; border-radius: 18px; border: 2px solid var(--rosso); background: var(--rosso-tenue); }
-.testa-su { display: flex; gap: 10px; margin: 0 0 12px; color: var(--rosso-testo); }
-.testa-su svg { width: 24px; height: 24px; flex: none; }
-.testa-su b { display: block; font-size: 18px; line-height: 23px; }
-.testa-su small { display: block; margin-top: 2px; font-size: 14px; line-height: 19px; color: var(--testo); }
-.successivi .alt-card { box-shadow: none; }
-.successivi .alt-card:last-child { margin-bottom: 0; }
 .alt-card .nome-a { min-width: 0; }
 
 /* Il mio biglietto */
@@ -2128,11 +2115,6 @@ button.apri-fermate { width: calc(100% + 32px); border-width: 1px 0 0; border-st
 /* ---------- Giro 13 (28/12/2026) ---------- */
 /* Nome dell'app sempre visibile nella Home */
 .barra.con-nome .titolo-barra { opacity: 1; transform: none; font-size: 19px; font-weight: 700; }
-/* X sempre visibile in alto a destra nei fogli lunghi */
-.foglio .card > .chiudi-x { position: sticky; top: 0; z-index: 5; height: 0; display: flex; justify-content: flex-end; animation: none; }
-.chiudi-x button { flex: none; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: var(--segmenti); color: var(--testo); cursor: pointer; }
-.chiudi-x svg { width: 20px; height: 20px; }
-.chiudi-x ~ h2, .chiudi-x ~ .stat-testa h2 { padding-right: 48px; }
 /* Fermate: etichette accanto al nome */
 .scorri-f .linea-f .nome-f { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .linea-f li.avanza::before { border-left: 0; width: 3px; background: linear-gradient(var(--blu) var(--p, 50%), var(--linea) var(--p, 50%)); }
@@ -2142,14 +2124,6 @@ button.apri-fermate { width: calc(100% + 32px); border-width: 1px 0 0; border-st
 .linea-f .tag-f.salita, .linea-f .tag-f.discesa { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; }
 .tag-f svg { width: 14px; height: 14px; }
 .orari3 .tardi i { font-style: normal; font-weight: 500; color: var(--testo-2); margin-right: 6px; }
-/* Hai perso il treno? */
-.perso { margin: 14px 0; }
-.perso > summary { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 18px; background: var(--card); box-shadow: var(--ombra); list-style: none; cursor: pointer; }
-.perso > summary::-webkit-details-marker { display: none; }
-.perso .t-az { flex: 1; }
-.perso .chev svg { width: 20px; height: 20px; color: var(--testo-3); transition: transform 0.25s; }
-.perso[open] .chev svg { transform: rotate(180deg); }
-.perso[open] > summary { margin-bottom: 12px; }
 /* Stazione: orari e servizi */
 .orari-st p { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 16px; }
 .orari-st svg { width: 20px; height: 20px; flex: none; color: var(--blu); }
@@ -2167,12 +2141,7 @@ button.apri-fermate { width: calc(100% + 32px); border-width: 1px 0 0; border-st
 .t-sv small { display: block; margin-top: 1px; font-size: 14px; line-height: 19px; color: var(--testo-2); }
 .fascia-sv { display: flex; justify-content: space-between; gap: 12px; margin-top: 3px; font-size: 15px; font-variant-numeric: tabular-nums; }
 .fascia-sv span:first-child { color: var(--testo-2); }
-.perso .ic-az { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 12px; background: var(--blu-tenue); color: var(--blu-testo); }
-.perso .ic-az svg { width: 21px; height: 21px; }
-.perso .t-az b { display: block; font-size: 16px; font-weight: 600; }
-.perso .t-az small { display: block; margin-top: 2px; font-size: 14px; line-height: 19px; color: var(--testo-2); }
 .foglio .foglio-stat .stat-card { margin: 14px 0 0; border-radius: 16px; }
-.foglio .foglio-stat > .chiudi-x { top: 8px; margin: 0 8px; transform: translateY(8px); }
 .linea-f li.dopo-f::before { border-left-color: var(--linea); }
 .linea-f li.dopo-f.fatta::before { border-left-color: var(--blu); }
 
@@ -2209,9 +2178,9 @@ button.apri-fermate { width: calc(100% + 32px); border-width: 1px 0 0; border-st
 
 /* ---------- Giro 16: nome "fiù", viaggio in una sola scheda ---------- */
 .nome-app, .barra.con-nome .titolo-barra { font-family: 'Sora', var(--font); font-weight: 700; }
-.barra.con-nome .titolo-barra { font-size: 22px; line-height: 28px; }
+.barra.con-nome .titolo-barra { font-size: 22px; line-height: 28px; letter-spacing: 0.08em; padding-left: 0.08em; font-variant-ligatures: none; }
 .avvio { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; background: var(--blu); color: var(--su-blu); transition: opacity 0.3s ease; animation: avvio-fine 0.3s 9s forwards; }
-.avvio .nome-app { font-size: 72px; line-height: 1; letter-spacing: 0.01em; font-variant-ligatures: none; }
+.avvio .nome-app { font-size: 84px; line-height: 1; letter-spacing: 0.12em; padding-left: 0.12em; font-variant-ligatures: none; }
 .avvio.via { opacity: 0; pointer-events: none; }
 @keyframes avvio-fine { to { opacity: 0; visibility: hidden; } } /* se l'app non parte, la schermata non resta bloccata */
 /* Il viaggio: una scheda unica che contiene le tappe, unite dal tratteggio */
@@ -2228,15 +2197,111 @@ button.apri-fermate { width: calc(100% + 32px); border-width: 1px 0 0; border-st
 .freccia-r svg { display: block; width: 24px; height: 24px; }
 .riassunto-v .gia-salvato { display: flex; margin: 6px auto -14px; }
 .tappa-v { position: relative; }
-.tappa-v + .tappa-v, .tappa-v + .momenti, .momenti + .tappa-v { margin-top: 26px; }
-.tappa-v + .tappa-v::before, .tappa-v + .momenti::before, .momenti + .tappa-v::before { content: ''; position: absolute; left: 34px; top: -26px; height: 26px; border-left: 3px dashed var(--blu); }
-.viaggio-unico .momenti { position: relative; }
 .viaggio-unico .tappa-v > :last-child, #schermo .viaggio-unico .tappa-v > .momento-azione:last-child, .viaggio-unico .momenti > :last-child { margin-bottom: 0; }
 .viaggio-unico .momento-azione .piccolo { margin-bottom: 0; }
-/* Hai perso il treno? In evidenza con il colore primario */
-.perso > summary { background: var(--blu); color: var(--su-blu); }
-.perso > summary .t-az small, .perso > summary .chev svg { color: var(--su-blu); }
-.perso > summary .ic-az { background: rgba(255, 255, 255, 0.35); color: var(--su-blu); }
 /* Fermate: i bordi sfumano e in cima e in fondo resta spazio vuoto */
 .scorri-f { margin: 2px 0 0; padding: 22px 0 34px; overscroll-behavior: contain; -webkit-mask-image: linear-gradient(transparent, #000 24px, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(transparent, #000 24px, #000 calc(100% - 28px), transparent); }
 .avatar-grande svg { width: 58%; height: 58%; }
+
+/* ---------- Giro 17: barre e puntini che uniscono le tappe, numeri grandi, schede tutte uguali ---------- */
+/* Schede a comparsa: "Chiudi" sempre in vista in fondo, scorrimento verso il basso per chiudere */
+.foglio .card { max-height: 92vh; max-height: 92dvh; overflow: hidden auto; overscroll-behavior: contain; }
+.campi-q { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+.campo-q, .campo-q > span { min-width: 0; }
+.campo-q input { width: 100%; min-width: 0; }
+.foglio .maniglia { position: relative; width: 44px; background: var(--testo-3); opacity: 0.55; touch-action: none; }
+.foglio .maniglia::after { content: ''; position: absolute; inset: -12px -120px; }
+.btn-chiudi { --fondo-f: var(--card); position: sticky; bottom: 0; z-index: 6; margin: 10px 0 0; background: var(--segmenti); color: var(--testo); box-shadow: 0 0 0 10px var(--fondo-f), 0 22px 0 14px var(--fondo-f); }
+.foglio .card > .btn-chiudi { animation: none; }
+.foglio-stat .btn-chiudi { --fondo-f: var(--sfondo); }
+.foglio.trascina .card { transition: none; animation: none; }
+.foglio .card { transition: transform 0.2s ease; }
+.foglio.via.chiude .card { animation: none; }
+
+/* Le tappe del viaggio: puntini tra una scheda e l'altra, sulla stessa linea della barra */
+.tappa-v + .tappa-v { margin-top: 38px; }
+.tappa-v + .tappa-v::before { content: ''; position: absolute; left: 24px; top: -33px; width: 8px; height: 28px; background: radial-gradient(circle at 4px 3px, var(--blu) 3px, transparent 3.6px) 0 0 / 8px 11px repeat-y; }
+.tratto-c { padding: 16px; border: 0; border-radius: 22px; }
+.tratto-c .riga-tc { margin: 0 0 12px; justify-content: space-between; }
+.tratto-c .sigla-t { padding: 5px 12px; border: 0; border-radius: 10px; background: var(--blu); color: var(--su-blu); font-size: 15px; font-weight: 700; }
+.tratto-c .durata-tc { padding: 5px 12px; border-radius: 99px; background: var(--segmenti); font-size: 15px; }
+p.verso-tc { display: flex; align-items: center; gap: 10px; margin: 0 0 18px; font-size: 21px; line-height: 26px; font-weight: 700; letter-spacing: -0.01em; color: var(--testo); }
+.cerchio-v { display: grid; place-items: center; width: 28px; height: 28px; margin-left: -2px; flex: none; border-radius: 50%; border: 2px solid currentColor; }
+.cerchio-v svg { width: 17px; height: 17px; }
+/* La barra: spessa, stondata, con un punto bianco a ogni fermata */
+.stop-tc, .mezzo-tc { position: relative; padding-left: 38px; }
+.stop-tc { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: start; }
+.stop-tc:first-child { padding-bottom: 14px; }
+.stop-tc::before, .mezzo-tc::before { content: ''; position: absolute; left: 4px; top: 0; bottom: -1px; width: 16px; background: var(--blu); }
+.stop-tc:first-child::before { top: 1px; border-radius: 8px 8px 0 0; }
+.stop-tc:last-child::before { bottom: auto; height: 23px; border-radius: 0 0 8px 8px; }
+.stop-tc::after { content: ''; position: absolute; left: 8px; top: 8px; width: 8px; height: 8px; border-radius: 50%; background: #fff; }
+.nome-tc { min-width: 0; font-size: 19px; line-height: 24px; font-weight: 700; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.ora-tc { display: grid; justify-items: end; font-size: 19px; line-height: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ora-tc .rit-v2 { font-size: 14px; line-height: 19px; font-weight: 600; }
+.bin-tc { grid-column: 1; display: inline-flex; align-items: center; gap: 8px; }
+.stop-tc .ora-tc { grid-row: 1 / span 2; grid-column: 2; }
+.bin-tc small { font-size: 14px; color: var(--testo-2); }
+.bin-tc .bin { min-width: 26px; height: 26px; padding: 0 7px; border: 0; border-radius: 8px; background: var(--segmenti); }
+.bin-tc .bin b { font-size: 15px; font-weight: 700; }
+.mezzo-tc { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 48px; margin: 0; padding-top: 0; padding-bottom: 14px; border: 0; background: none; font: inherit; font-size: 15px; color: var(--testo-2); text-align: left; }
+button.mezzo-tc { font-weight: 600; color: var(--blu-testo); cursor: pointer; }
+.mezzo-tc svg { width: 17px; height: 17px; flex: none; }
+.tratto-c .pilla-stat { margin-top: 18px; border: 0; background: var(--blu-tenue); }
+.tratto-c .nota-tc { margin: 16px 0 0; }
+
+/* Cambio: minuti e binari in rettangoli bianchi stondati */
+.momento.cambio { border-radius: 22px; }
+.momento.cambio .grande { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 14px 0 12px; padding: 12px 16px; border-radius: 18px; background: #fff; color: #1F2125; letter-spacing: 0; }
+.momento.cambio .grande b { font-size: 64px; line-height: 60px; font-weight: 800; letter-spacing: -0.04em; }
+.momento.cambio .grande small { margin: 0; font-size: 19px; line-height: 23px; font-weight: 700; }
+.momento.cambio .lati-c .bin { min-width: 34px; height: 32px; padding: 0 9px; border-radius: 10px; border-width: 0; background: #fff; }
+.momento.cambio .lati-c .bin b { font-size: 19px; font-weight: 800; }
+.momento.cambio .stato-c { text-align: center; }
+.bin-lc { margin-top: 8px; }
+.perso { margin: 12px 0 0; }
+.perso .btn { margin: 0; }
+
+/* La scheda di "Hai perso il treno?" */
+.foglio-perso > h2 { margin-bottom: 14px; }
+.sez-p { margin: 0 0 24px; }
+.sez-p h3 { margin: 0 0 12px; font-size: 18px; line-height: 23px; font-weight: 700; }
+.sez-p .segmenti { margin: 14px 0; }
+.riga-p { display: flex; align-items: center; gap: 12px; width: 100%; padding: 13px 0; border: 0; border-top: 1px solid var(--linea); background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.riga-p .ic-ta { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 12px; background: var(--blu-tenue); color: var(--blu-testo); }
+.riga-p .ic-ta svg { width: 21px; height: 21px; }
+.riga-p .t-ta { flex: 1; }
+.riga-p b { display: block; font-size: 17px; }
+.riga-p small { display: block; font-size: 14px; color: var(--testo-2); }
+.riga-p > svg { width: 18px; height: 18px; color: var(--testo-3); }
+/* Treni successivi: tessere affiancate; quella scelta ha la punta verso i dettagli */
+.binari-a { display: flex; gap: 10px; margin: 0 -20px; padding: 0 20px 14px; overflow-x: auto; scrollbar-width: none; }
+.binari-a::-webkit-scrollbar { display: none; }
+.tessera-a { position: relative; flex: 1 0 104px; display: grid; justify-items: center; align-content: center; gap: 2px; padding: 14px 8px 12px; border: 0; border-radius: 20px; background: var(--blu-tenue); color: var(--testo); font: inherit; cursor: pointer; }
+.tessera-a b { font-size: 46px; line-height: 48px; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.tessera-a b.orario-ta { font-size: 32px; }
+.tessera-a span { font-size: 15px; font-weight: 600; }
+.tessera-a em { margin-top: 6px; padding: 3px 12px; border-radius: 99px; background: var(--card); font-style: normal; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tessera-a[aria-pressed="true"] { background: var(--blu); color: var(--su-blu); }
+.tessera-a[aria-pressed="true"] em { background: #fff; color: #1F2125; }
+.tessera-a[aria-pressed="true"]::after { content: ''; position: absolute; left: 50%; bottom: -8px; width: 20px; height: 20px; margin-left: -10px; border-radius: 5px; background: var(--blu); transform: rotate(45deg); z-index: -1; }
+.tessera-a { z-index: 0; }
+.scelto-a { padding: 16px; border: 1px solid var(--linea); border-radius: 20px; }
+.scelto-a .mezzo-tc { min-height: 38px; }
+.scelto-a .stop-tc:last-child { padding-bottom: 0; }
+.info-ta { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 14px 0; font-size: 15px; color: var(--testo-2); }
+.info-ta em { padding: 3px 11px; border-radius: 99px; background: var(--segmenti); font-style: normal; font-weight: 700; color: var(--testo); white-space: nowrap; }
+.scelto-a .btn { margin: 0; }
+
+/* Fermate del treno: la stessa barra spessa con i punti bianchi */
+.scorri-f .linea-f li:not(:last-child)::before { bottom: -1px; }
+.scorri-f .linea-f li::before { left: 4px; width: 14px; border: 0; background: var(--linea); }
+.scorri-f .linea-f li.fatta::before { background: var(--blu); }
+.scorri-f .linea-f li.ferma::before { background: linear-gradient(var(--blu) 50%, var(--linea) 50%); }
+.scorri-f .linea-f li.avanza::before { width: 14px; background: linear-gradient(var(--blu) var(--p, 50%), var(--linea) var(--p, 50%)); }
+.scorri-f .linea-f li:first-child.avanza::before { background: linear-gradient(var(--blu) calc((var(--p) - 50%) * 2), var(--linea) calc((var(--p) - 50%) * 2)); }
+.scorri-f .linea-f li:last-child.avanza::before { background: linear-gradient(var(--blu) calc(var(--p) * 2), var(--linea) calc(var(--p) * 2)); }
+.scorri-f .linea-f li:first-child::before { top: calc(50% - 7px); border-radius: 7px 7px 0 0; }
+.scorri-f .linea-f li:last-child::before { bottom: calc(50% - 7px); border-radius: 0 0 7px 7px; }
+.scorri-f .linea-f li .pallino, .scorri-f .linea-f li.mia.dafare .pallino { width: 8px; height: 8px; margin-left: 7px; border: 0; background: #fff; }
+.scorri-f .linea-f li.serve-f .pallino, .scorri-f .linea-f li.mia.serve-f .pallino { width: 14px; height: 14px; margin-left: 4px; background: #fff; border: 3px solid var(--su-blu); }

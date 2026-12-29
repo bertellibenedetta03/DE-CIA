@@ -760,6 +760,8 @@ window.TESTI = {
   "Come funziona l'app": "Fonctionnement de l'application",
   "Uscire dall'account?": "Se déconnecter du compte ?",
   "Uscita effettuata": "Déconnexion effectuée",
+  "Validità del biglietto, treni successivi, rimborso e prove di ritardo.": "Validité du billet, trains suivants, remboursement et preuves de retard.",
+  "minuti": "minutes",
   "Validità del biglietto, rimborso, prove di ritardo e treni alternativi.": "Validité du billet, remboursement, preuves de retard et trains alternatifs.",
   "Valutazione dell'app": "Évaluation de l'application",
   "Valutazione dell'esperienza con l'app. Richiede pochi secondi.": "Évaluation de l'expérience avec l'application. Quelques secondes suffisent.",
