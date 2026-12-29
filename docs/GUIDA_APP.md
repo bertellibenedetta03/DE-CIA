@@ -297,7 +297,7 @@ Le misure delle scritte sono state prese dagli screenshot del caso studio (altez
 4. **Colore di sfondo**: `#FFFCFB`, provvisorio. Il codice ricevuto era `#FFFCGB`, ma nei codici dei colori la lettera G non esiste. Per cambiarlo:
    1. aprire `app/app.css` e cercare `COLORE DI SFONDO`: è la voce `--sfondo`, l'unica che conta per le pagine;
    2. `app/index.html` e `app/manifest.webmanifest` non vanno toccati: contengono il colore primario della schermata iniziale;
-   3. in `app/sw.js` aumentare di uno il numero di `coincidenze-v33`.
+   3. in `app/sw.js` aumentare di uno il numero di `coincidenze-v34`.
 5. **Tema scuro**: stesso colore primario, sfondo quasi nero, testi chiari.
 
 ### H15. Quindicesimo giro (29 dicembre 2026): ritocchi da WhatsApp
@@ -317,3 +317,13 @@ Le misure delle scritte sono state prese dagli screenshot del caso studio (altez
 5. **"Hai perso il treno?"**: con il colore primario; compare solo se la coincidenza è a rischio (rosso) o persa, oppure se il treno è soppresso.
 6. **Fermate del treno**: in alto "Ultimo rilevamento", cioè la stazione e l'ora in cui ViaggiaTreno ha visto il treno l'ultima volta. Prima della partenza resta "Parte da…". L'elenco sfuma ai bordi e ha spazio vuoto in cima e in fondo.
 7. **I miei viaggi**: scorrendo una scheda, "Condividi" è grigio con il simbolo nero.
+
+### H17. Diciassettesimo giro (29 dicembre 2026): nuovo stile del viaggio e schede tutte uguali
+
+1. **Schermata iniziale**: "fiù" più grande e con le lettere distanziate; stessa spaziatura per il nome nella Home.
+2. **Cambio**: i minuti sono in un rettangolo bianco stondato; anche i numeri dei binari, più piccoli dei minuti.
+3. **Schede a comparsa**: niente X. Tutte si chiudono con "Chiudi", sempre visibile in fondo, trascinandole verso il basso o toccando fuori. In `app/app.js` se ne occupa `apriFoglio`: ogni scheda nuova deve finire con `${CHIUDI}`.
+4. **"Hai perso il treno?"**: bottone sotto il cambio, al posto del riquadro rosso con i treni successivi. Apre una scheda con, nell'ordine: validità del biglietto, treni successivi, rimborso, prove di ritardo. Compare se la coincidenza è a rischio o persa, se il treno è soppresso o se il capotreno non risponde.
+5. **Treni successivi**: una tessera per treno con i minuti che mancano (o l'orario di partenza se mancano più di 99 minuti); sotto, i dettagli di quello scelto.
+6. **Pagina del viaggio**: barra spessa con i punti bianchi tra partenza e arrivo, puntini tra una tappa e l'altra, sigla del treno piena, direzione con la freccia nel cerchio. La stessa barra è nell'elenco delle fermate.
+7. **Richiesta al capotreno**: tolto l'orario in piccolo accanto a "Richiesta inviata".
