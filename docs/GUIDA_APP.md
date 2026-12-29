@@ -293,9 +293,17 @@ Le misure delle scritte sono state prese dagli screenshot del caso studio (altez
 
 1. **Regola 60-30-10**: 60% sfondo chiaro e schede bianche, 30% testi neri e grigio scuro, 10% colore primario `#6E95EF` (bottoni principali, elementi attivi, linea del viaggio).
 2. **Testo scuro sul colore primario**: il testo bianco su `#6E95EF` ha un contrasto di 2,96 (il minimo leggibile è 4,5); con il testo scuro è 5,4.
-3. **Rosso, giallo e verde**: semaforo del cambio, ritardi, statistiche, salita e discesa, esiti sì/no. Il rosso resta anche per eliminare e per gli errori. Tolti viola, arancione e azzurro.
+3. **Rosso, giallo e verde**: semaforo del cambio, ritardi, statistiche, esiti sì/no. Il rosso resta anche per eliminare e per gli errori. Tolti viola, arancione e azzurro.
 4. **Colore di sfondo**: `#FFFCFB`, provvisorio. Il codice ricevuto era `#FFFCGB`, ma nei codici dei colori la lettera G non esiste. Per cambiarlo:
    1. aprire `app/app.css` e cercare `COLORE DI SFONDO`: è la voce `--sfondo`, l'unica che conta per le pagine;
    2. scrivere lo stesso codice in `app/index.html` (`theme-color`) e in `app/manifest.webmanifest`, che colorano solo la schermata di avvio;
-   3. in `app/sw.js` aumentare di uno il numero di `coincidenze-v29`.
+   3. in `app/sw.js` aumentare di uno il numero di `coincidenze-v30`.
 5. **Tema scuro**: stesso colore primario, sfondo quasi nero, testi chiari.
+
+### H15. Quindicesimo giro (29 dicembre 2026): ritocchi da WhatsApp
+
+1. **Fermate del treno**: "Salita" e "Discesa" in azzurro chiaro, non più verde e rosso. Un solo orario per fermata, già aggiornato con il ritardo; "+N min" compare solo dove si sale e si scende. In grassetto solo quelle due fermate, il resto in grigio.
+2. **Home**: Partenza e Destinazione hanno la stessa freccia nel cerchio, stesso contorno e colore.
+3. **Viaggio già salvato**: al posto del bottone grande c'è una riga piccola sotto il titolo, "Viaggio salvato". Toccandola si apre il viaggio.
+4. **Cambio**: in evidenza l'orario reale con "+N min"; sotto, "Previsto" e l'orario vecchio barrato. Numero del binario più piccolo.
+5. **I miei viaggi**: tolto "Avvisa il capotreno", che resta dentro il viaggio. Ritardo e minuti del cambio allineati a destra.
