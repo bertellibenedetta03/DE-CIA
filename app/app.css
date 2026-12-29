@@ -2211,7 +2211,7 @@ button.apri-fermate { width: calc(100% + 32px); border-width: 1px 0 0; border-st
 .nome-app, .barra.con-nome .titolo-barra { font-family: 'Sora', var(--font); font-weight: 700; }
 .barra.con-nome .titolo-barra { font-size: 22px; line-height: 28px; }
 .avvio { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; background: var(--blu); color: var(--su-blu); transition: opacity 0.3s ease; animation: avvio-fine 0.3s 9s forwards; }
-.avvio .nome-app { font-size: 72px; line-height: 1; letter-spacing: -0.03em; }
+.avvio .nome-app { font-size: 72px; line-height: 1; letter-spacing: 0.01em; font-variant-ligatures: none; }
 .avvio.via { opacity: 0; pointer-events: none; }
 @keyframes avvio-fine { to { opacity: 0; visibility: hidden; } } /* se l'app non parte, la schermata non resta bloccata */
 /* Il viaggio: una scheda unica che contiene le tappe, unite dal tratteggio */
