@@ -1,0 +1,153 @@
+/* fiuu · Aspetto "vetro" (scelto da Stefano il 30/12/2026, guida H38)
+   Si carica dopo app.css e ne cambia solo colori e superfici, mai i contenuti.
+   Per tornare alla grafica di prima: togliere da index.html la riga che carica questo file. */
+
+:root {
+  --azzurro: #B0C9FE;                 /* sostituisce #6192FC */
+  --percorso: #11358B; --su-percorso: #FFFFFF; /* tratta e selezioni: blu notte, l'azzurro sul chiaro non si stacca */
+  --card-piena: #FFFFFF;              /* schede che stanno sopra ad altro contenuto: mai trasparenti */
+  --card: rgba(255, 255, 255, 0.47);
+  --linea: rgba(255, 255, 255, 0.85); --linea-piena: #D9DFEC;
+  --segmenti: rgba(17, 53, 139, 0.09); --segmenti-pieni: #E4E7EF;
+  --blu-tenue: rgba(255, 255, 255, 0.5); --blu-tenue-pieno: #E6EEFF;
+  --testo-2: #343C52; --testo-3: #434B60;
+
+  /* Aloni dietro alle pagine: solo blu della palette (verde, giallo e rosso sono del semaforo) */
+  --alone-1: rgba(176, 201, 254, 0.62); --alone-2: rgba(84, 120, 232, 0.55); --alone-3: rgba(176, 201, 254, 0.58);
+
+  /* Barra in basso e bottoni tondi: un solo strato sfocato */
+  --barra-b: rgba(250, 251, 254, 0.82); --barra-b-bordo: rgba(255, 255, 255, 0.9); --barra-b-ombra: 0 8px 24px rgba(12, 18, 41, 0.14);
+  --tab-scelta: #11358B; --pillola: rgba(12, 18, 41, 0.075);
+  --tondo: rgba(255, 255, 255, 0.6); --tondo-bordo: rgba(255, 255, 255, 0.85); --tondo-ombra: 0 6px 18px rgba(12, 18, 41, 0.16);
+
+  /* Riquadro del cambio: tinta (k), cerchio sfocato dietro il vetro (c), testo e riquadro interno */
+  --k-verde: rgba(86, 214, 142, 0.58); --k-giallo: rgba(255, 200, 40, 0.58); --k-rosso: rgba(255, 112, 100, 0.58);
+  --c-verde: 28, 217, 104; --c-giallo: 255, 200, 14; --c-rosso: 255, 78, 62;
+  --t-cambio: #0C1229; --interno-cambio: rgba(255, 255, 255, 0.4); --segno-cambio: rgba(255, 255, 255, 0.4);
+  --riflesso: rgba(255, 255, 255, 0.28); --bordo-cambio: rgba(255, 255, 255, 0.75);
+}
+html[data-tema="scuro"] {
+  --blu: #B0C9FE; --blu-scuro: #93B3F5;
+  --percorso: #B0C9FE; --su-percorso: #0C1229;
+  --sfondo: #15171B; --card-piena: #1F2229; --card: rgba(255, 255, 255, 0.075);
+  --linea: rgba(255, 255, 255, 0.13); --linea-piena: #333843;
+  --segmenti: rgba(255, 255, 255, 0.12); --segmenti-pieni: #2E323B;
+  --blu-tenue: rgba(141, 177, 253, 0.15); --blu-tenue-pieno: #2A3140;
+  --testo-2: #C6CBD7; --testo-3: #B4BAC8;
+  --rosso: #FF4337; --rosso-testo: #FF7064; --rosso-tenue: #4A1013; --rosso-pieno: #D81F18;
+  --alone-1: rgba(176, 201, 254, 0.24); --alone-2: rgba(17, 53, 139, 0.62); --alone-3: rgba(68, 102, 176, 0.28);
+  --barra-b: rgba(38, 41, 48, 0.86); --barra-b-bordo: rgba(255, 255, 255, 0.14); --barra-b-ombra: 0 8px 24px rgba(0, 0, 0, 0.4);
+  --tab-scelta: #B0C9FE; --pillola: rgba(255, 255, 255, 0.11);
+  --tondo: rgba(30, 33, 42, 0.74); --tondo-bordo: rgba(255, 255, 255, 0.2); --tondo-ombra: 0 6px 18px rgba(0, 0, 0, 0.4);
+  --k-verde: rgba(8, 104, 50, 0.62); --k-giallo: rgba(255, 196, 20, 0.7); --k-rosso: rgba(205, 18, 12, 0.58);
+  --c-verde: 12, 128, 62; --c-giallo: 255, 206, 30; --c-rosso: 220, 46, 36;
+  --t-cambio: #FFFFFF; --interno-cambio: rgba(0, 0, 0, 0.28); --segno-cambio: rgba(255, 255, 255, 0.2);
+  --riflesso: rgba(255, 255, 255, 0.14); --bordo-cambio: rgba(255, 255, 255, 0.34);
+}
+/* Stesse righe per chi segue il tema del telefono */
+@media (prefers-color-scheme: dark) {
+  html[data-tema="auto"] {
+    --blu: #B0C9FE; --blu-scuro: #93B3F5;
+    --percorso: #B0C9FE; --su-percorso: #0C1229;
+    --sfondo: #15171B; --card-piena: #1F2229; --card: rgba(255, 255, 255, 0.075);
+    --linea: rgba(255, 255, 255, 0.13); --linea-piena: #333843;
+    --segmenti: rgba(255, 255, 255, 0.12); --segmenti-pieni: #2E323B;
+    --blu-tenue: rgba(141, 177, 253, 0.15); --blu-tenue-pieno: #2A3140;
+    --testo-2: #C6CBD7; --testo-3: #B4BAC8;
+    --rosso: #FF4337; --rosso-testo: #FF7064; --rosso-tenue: #4A1013; --rosso-pieno: #D81F18;
+    --alone-1: rgba(176, 201, 254, 0.24); --alone-2: rgba(17, 53, 139, 0.62); --alone-3: rgba(68, 102, 176, 0.28);
+    --barra-b: rgba(38, 41, 48, 0.86); --barra-b-bordo: rgba(255, 255, 255, 0.14); --barra-b-ombra: 0 8px 24px rgba(0, 0, 0, 0.4);
+    --tab-scelta: #B0C9FE; --pillola: rgba(255, 255, 255, 0.11);
+    --tondo: rgba(30, 33, 42, 0.74); --tondo-bordo: rgba(255, 255, 255, 0.2); --tondo-ombra: 0 6px 18px rgba(0, 0, 0, 0.4);
+    --k-verde: rgba(8, 104, 50, 0.62); --k-giallo: rgba(255, 196, 20, 0.7); --k-rosso: rgba(205, 18, 12, 0.58);
+    --c-verde: 12, 128, 62; --c-giallo: 255, 206, 30; --c-rosso: 220, 46, 36;
+    --t-cambio: #FFFFFF; --interno-cambio: rgba(0, 0, 0, 0.28); --segno-cambio: rgba(255, 255, 255, 0.2);
+    --riflesso: rgba(255, 255, 255, 0.14); --bordo-cambio: rgba(255, 255, 255, 0.34);
+  }
+  html[data-tema="auto"] .btn-aggiungi { background: var(--blu); color: var(--su-blu); }
+}
+
+/* Più contrasto o meno trasparenze: schede piene e niente aloni */
+html.contrasto { --card: var(--card-piena); --linea: #889AC5; --testo-2: #33363C; --testo-3: #45484F; --segmenti: var(--segmenti-pieni); --blu-tenue: var(--blu-tenue-pieno); --alone-1: transparent; --alone-2: transparent; --alone-3: transparent; }
+html.contrasto[data-tema="scuro"] { --linea: #868D9C; --testo-2: #E4E7EE; --testo-3: #D3D7E0; }
+@media (prefers-color-scheme: dark) { html.contrasto[data-tema="auto"] { --linea: #868D9C; --testo-2: #E4E7EE; --testo-3: #D3D7E0; } }
+@media (prefers-reduced-transparency: reduce) { html[data-tema] { --card: var(--card-piena); --segmenti: var(--segmenti-pieni); --barra-b: var(--card-piena); --tondo: var(--card-piena); } }
+
+/* ---------- Sfondo con aloni ---------- */
+html { background: var(--sfondo); }
+body { background: transparent; }
+body::before {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(85% 40% at 10% -4%, var(--alone-1), transparent 100%),
+    radial-gradient(75% 48% at 114% 40%, var(--alone-2), transparent 100%),
+    radial-gradient(90% 42% at -12% 88%, var(--alone-3), transparent 100%);
+}
+
+/* ---------- Superfici che stanno sopra ad altro contenuto: piene ---------- */
+.foglio .card, .guida .fumetto, .toast, .nuvola, .suggerimenti, .via-p, .scambia-p, .tondo-p {
+  --card: var(--card-piena); --linea: var(--linea-piena); --segmenti: var(--segmenti-pieni); --blu-tenue: var(--blu-tenue-pieno);
+}
+
+/* ---------- In alto: sfocatura che sfuma, bottoni tondi di vetro ---------- */
+body:not(.fuori) .barra { border-bottom-color: transparent; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+body:not(.fuori) .barra::before {
+  content: ''; position: absolute; inset: 0 0 -14px; z-index: -1; pointer-events: none;
+  background: color-mix(in srgb, var(--sfondo) 55%, transparent);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  -webkit-mask: linear-gradient(#000 60%, transparent); mask: linear-gradient(#000 60%, transparent);
+}
+.campanella, .tasto-aiuto, .tasto-indietro, .lingua-chip button {
+  background: var(--tondo); border: 1px solid var(--tondo-bordo); box-shadow: var(--tondo-ombra);
+  -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%);
+}
+
+.campanella, .tasto-aiuto { width: 44px; height: 44px; margin: 0; padding: 0; border-radius: 50%; }
+.tasto-indietro { height: 44px; padding: 0 10px 0 8px; border-radius: 99px; }
+
+/* ---------- Barra in basso ---------- */
+.schede { background: var(--barra-b); border: 1px solid var(--barra-b-bordo); box-shadow: var(--barra-b-ombra); -webkit-backdrop-filter: blur(28px) saturate(120%); backdrop-filter: blur(28px) saturate(120%); }
+.tab.attiva { color: var(--tab-scelta); background: var(--pillola); }
+.tab.attiva svg { fill: none; }
+
+/* ---------- Bottoni ---------- */
+.btn-secondario { background: var(--azzurro); color: #0C1229; }
+html:not([data-tema="scuro"]) .btn-aggiungi { background: var(--blu); color: var(--su-blu); }
+
+/* ---------- Riquadro del cambio: vetro ---------- */
+.momento.cambio.verde { --k: var(--k-verde); --c: var(--c-verde); }
+.momento.cambio.giallo { --k: var(--k-giallo); --c: var(--c-giallo); --t-cambio: #0C1229; --interno-cambio: rgba(255, 255, 255, 0.36); --segno-cambio: rgba(255, 255, 255, 0.4); }
+.momento.cambio.rosso { --k: var(--k-rosso); --c: var(--c-rosso); }
+.momento.cambio:is(.verde, .giallo, .rosso) {
+  color: var(--t-cambio); border: 1.5px solid var(--bordo-cambio);
+  background:
+    linear-gradient(180deg, var(--riflesso), transparent 30%),
+    radial-gradient(circle 150px at 71px calc(100% - 79px), rgba(var(--c), 0.95) 45%, rgba(var(--c), 0.72) 60%, rgba(var(--c), 0.3) 80%, rgba(var(--c), 0) 100%),
+    linear-gradient(var(--k), var(--k));
+  -webkit-backdrop-filter: blur(26px) saturate(160%); backdrop-filter: blur(26px) saturate(160%);
+}
+.momento.cambio:is(.verde, .giallo, .rosso) .lati-c { background: var(--interno-cambio); }
+.momento.cambio:is(.verde, .giallo, .rosso) .segno { background: var(--segno-cambio); }
+
+/* Semaforino bianco: accesa piena con anello, spente pallide */
+.semaforo { background: #FFFFFF; box-shadow: 0 1px 4px rgba(12, 18, 41, 0.18); }
+.semaforo i { opacity: 1; }
+.semaforo i.rosso { background: #F6CFCB; } .semaforo i.giallo { background: #FBE7B0; } .semaforo i.verde { background: #C4E8D1; }
+.semaforo i.acceso { transform: scale(1.12); animation: none; }
+.semaforo i.rosso.acceso { background: #E0241B; box-shadow: 0 0 0 2px rgba(224, 36, 27, 0.28); }
+.semaforo i.giallo.acceso { background: #FFB800; box-shadow: 0 0 0 2px rgba(255, 184, 0, 0.4); }
+.semaforo i.verde.acceso { background: #12A150; box-shadow: 0 0 0 2px rgba(18, 161, 80, 0.28); }
+
+/* ---------- Aggiustamenti: punti pensati per schede piene ---------- */
+#barra-destra { display: flex; }
+.campanella > * { grid-area: 1 / 1; }
+.biglietto-v { background: none; }
+/* La foto della stazione sfuma da sola: sotto la scheda è trasparente */
+.testa-st .foto-st.sfumata::after { content: none; }
+.testa-st .foto-st.sfumata { -webkit-mask-image: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.35) 30%, #000 75%); mask-image: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.35) 30%, #000 75%); }
+.testa-st .foto-st.sfumata.senza-foto { background: none; }
+/* Etichette con i numeri: stanno anche sulle intestazioni colorate */
+.conta, .conta.assist, .conta.zero { background: var(--blu-tenue-pieno); }
+/* Fuori dagli aloni (ingresso e accesso) e nei campi da compilare il bordo si deve vedere */
+body.fuori { --card: var(--card-piena); --linea: var(--linea-piena); --blu-tenue: var(--blu-tenue-pieno); --segmenti: var(--segmenti-pieni); }
+input, textarea, select { --linea: var(--linea-piena); }

@@ -93,7 +93,15 @@
     condividi: '<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/>',
     wifi: '<path d="M12 20h.01M8.5 16.43a5 5 0 0 1 7 0M5 12.86a10 10 0 0 1 5.17-2.69M19 12.86a10 10 0 0 0-2.01-1.52M2 8.82a15 15 0 0 1 4.18-2.65M22 8.82a15 15 0 0 0-11.29-3.76M2 2l20 20"/>',
   };
-  const ico = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONE[n] || ''}</svg>`;
+  // Icone piene: la voce scelta nella barra in basso
+  const ICONE_PIENE = {
+    casa: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" fill="currentColor"/>',
+    biglietto: '<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M4 4a3 3 0 0 0-3 3v2a1 1 0 0 0 1 1 2 2 0 0 1 0 4 1 1 0 0 0-1 1v2a3 3 0 0 0 3 3h16a3 3 0 0 0 3-3v-2a1 1 0 0 0-1-1 2 2 0 0 1 0-4 1 1 0 0 0 1-1V7a3 3 0 0 0-3-3zM13.1 6.4h1.8v2.7h-1.8zM13.1 10.65h1.8v2.7h-1.8zM13.1 14.9h1.8v2.7h-1.8z"/>',
+    utente: '<g fill="currentColor" stroke="none"><circle cx="12" cy="7.4" r="5"/><path d="M12 14.2c-4.9 0-8.6 3-9 6.9-.05.6.4 1 1 1h16c.6 0 1.05-.4 1-1-.4-3.9-4.1-6.9-9-6.9z"/></g>',
+    treno: '<path d="m8 19-2 3M16 19l2 3"/><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M12 1a9 9 0 0 0-9 9v4c0 3.4 2.6 6 6 6h6c3.4 0 6-2.6 6-6v-4a9 9 0 0 0-9-9zM8.2 5.2h7.6V7a3.8 3.8 0 0 1-7.6 0zM8.4 13.2a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zM15.6 13.2a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z"/>',
+    persone: '<g fill="currentColor" stroke="none"><circle cx="9" cy="7" r="4.6"/><path d="M6 14a5 5 0 0 0-5 5v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2a5 5 0 0 0-5-5z"/></g><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  };
+  const ico = (n, piena) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${(piena && ICONE_PIENE[n]) || ICONE[n] || ''}</svg>`;
 
   // ---------- Memoria del telefono (con riserva se è bloccata) ----------
   const memoria = {};
@@ -600,7 +608,7 @@
       const attiva = ['viaggio', 'rimborso'].includes(paginaCorrente) ? 'viaggi' : SOTTO_ACCOUNT.includes(paginaCorrente) ? 'account'
         : ['soluzioni', 'soluzione'].includes(paginaCorrente) ? 'home'
           : PAGINE_STAZIONI.includes(paginaCorrente) ? (s === 'capotreno' ? 'treno' : 'home') : paginaCorrente;
-      nav.innerHTML = `<div class="dentro">${schede.map((t) => `<a class="tab ${t.id === attiva ? 'attiva' : ''}" href="#${t.id}" data-tour="tab-${t.id}" ${t.id === attiva ? 'aria-current="page"' : ''}>${ico(t.icona)}<span>${t.nome}</span>${t.id === 'bordo' ? '<span data-badge-bordo></span>' : ''}</a>`).join('')}</div>`;
+      nav.innerHTML = `<div class="dentro">${schede.map((t) => `<a class="tab ${t.id === attiva ? 'attiva' : ''}" href="#${t.id}" data-tour="tab-${t.id}" ${t.id === attiva ? 'aria-current="page"' : ''}>${ico(t.icona, t.id === attiva)}<span>${t.nome}</span>${t.id === 'bordo' ? '<span data-badge-bordo></span>' : ''}</a>`).join('')}</div>`;
     }
     aggiornaBadge();
   }
@@ -2285,7 +2293,7 @@
       ${l.length
         ? `${inCorso.length ? `<h2 class="titolo-v2 ora-v2"><i></i>Viaggio in corso</h2>${inCorso.map(cardViaggio).join('')}` : ''}
            ${prossimi.length ? `${inCorso.length ? '<h2 class="titolo-v2 dopo-v2">In programma</h2>' : ''}${prossimi.map(cardViaggio).join('')}` : ''}
-           <a class="btn btn-secondario" href="#home">${ico('cerca')}Aggiungi un viaggio</a>`
+           <a class="btn btn-secondario btn-aggiungi" href="#home">${ico('cerca')}Aggiungi un viaggio</a>`
         : `<div class="vuoto"><div class="icona-vuoto">${ico('biglietto')}</div><p class="sottotitolo" style="margin:0 0 4px;color:var(--testo)">Nessun viaggio in programma</p><p class="muto">I viaggi si aggiungono dalla Home, scegliendo partenza e destinazione.</p></div>
            <a class="btn btn-primario" href="#home">${ico('cerca')}Cerca un viaggio</a>`}`);
     collegaSchedeViaggi();

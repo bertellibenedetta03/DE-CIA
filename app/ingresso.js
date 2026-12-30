@@ -15,7 +15,7 @@ window.INGRESSO = (function () {
       <g clip-path="url(#${id})">
         <path d="${CASSA}" fill="#fff"/>
         <path d="M0 24H900V40H0Z" fill="#E6EEFF"/>
-        <path d="M0 35.5H900V40H0Z" fill="#6192FC"/>
+        <path d="M0 35.5H900V40H0Z" fill="#B0C9FE"/>
         ${[0, 1, 2, 3].map((n) => { const x = n * 208; return `
         <rect x="${x + 16}" y="9" width="150" height="8" rx="3" fill="#ECEFF6"/>
         <path d="M${x + 60} 9V17M${x + 104} 9V17" stroke="#fff" stroke-width="2"/>
@@ -45,8 +45,8 @@ window.INGRESSO = (function () {
       <div class="treno-st mobile"><div>${treno('st-b')}</div></div>
       <svg class="fondo-st" viewBox="0 0 390 262" width="390" height="262">
         <rect x="-1200" y="122" width="1290" height="122" rx="6" fill="#071538" opacity=".16"/>
-        <rect x="-1200" y="116" width="1286" height="122" rx="6" fill="#6192FC" opacity=".8"/>
-        <path d="M-10 116V238M22 116V238M54 116V238M-1200 177H86" stroke="#B0C9FE" stroke-width="1.5" opacity=".8"/>
+        <rect x="-1200" y="116" width="1286" height="122" rx="6" fill="#B0C9FE" opacity=".8"/>
+        <path d="M-10 116V238M22 116V238M54 116V238M-1200 177H86" stroke="#E6EEFF" stroke-width="1.5" opacity=".8"/>
       </svg>
     </div>
     <p class="scritta-st" role="status"></p>`;
