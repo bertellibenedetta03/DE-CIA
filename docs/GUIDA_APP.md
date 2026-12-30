@@ -521,3 +521,7 @@ Scelto da Stefano con le prove a schermo in `palette/`. Contenuti e funzioni non
 6. **Rosso nel tema scuro**: più acceso.
 7. **Accessibilità**: con "Contrasto" attivo, o se il telefono chiede meno trasparenze, le schede tornano piene.
 8. **Per tornare alla grafica di prima**: annullare la pull request di questo passo (Revert). La versione precedente è il commit `fd6ec59`.
+
+### H39. Semafori meno accesi (30 dicembre 2026)
+
+Verde più spento, giallo e rosso un po' meno accesi, nel riquadro del cambio, nel semaforino, nell'indice di tranquillità e nei bottoni del capotreno. I colori sono in `app/vetro.css`: `--verde`, `--giallo`, `--rosso`, `--k-…` (tinta del vetro) e `--c-…` (cerchio). Il rosso delle scritte non cambia.
