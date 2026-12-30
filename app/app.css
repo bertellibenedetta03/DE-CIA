@@ -72,7 +72,7 @@
 
   --vetro-barra: color-mix(in srgb, var(--sfondo) 88%, transparent);
   --vetro-schede: rgba(255, 255, 255, 0.74); --bordo-vetro: rgba(255, 255, 255, 0.9);
-  --tab: #3A4258; --tab-scelta: #11358B; --fondo-tab: rgba(97, 146, 252, 0.36);
+  --tab: #3A4258; --tab-scelta: #11358B; --fondo-tab: rgba(176, 201, 254, 0.36);
   --vetro-toast: rgba(255, 255, 255, 0.97);
   --segmenti: #E4E7EF;
   --zoom: 1;
@@ -86,7 +86,7 @@ html[data-tema="scuro"] {
   --verde-tenue: #14301F; --rosso-tenue: #3B1C1E; --arancio-tenue: #3A2F12;
   --verde-testo: #6FE0A2; --rosso-testo: #FFA39B; --arancio: #FFC21A;
   --vetro-toast: rgba(42, 46, 56, 0.97); --segmenti: #2B2F39;
-  --vetro-schede: rgba(44, 48, 59, 0.78); --bordo-vetro: rgba(255, 255, 255, 0.16); --tab: #D5D9E3; --tab-scelta: #CCDCFE; --fondo-tab: rgba(97, 146, 252, 0.26);
+  --vetro-schede: rgba(44, 48, 59, 0.78); --bordo-vetro: rgba(255, 255, 255, 0.16); --tab: #D5D9E3; --tab-scelta: #CCDCFE; --fondo-tab: rgba(176, 201, 254, 0.26);
   --ombra: 0 1px 2px rgba(0, 0, 0, 0.3); --ombra-alta: 0 8px 32px rgba(0, 0, 0, 0.5);
 }
 @media (prefers-color-scheme: dark) {
@@ -97,7 +97,7 @@ html[data-tema="scuro"] {
     --verde-tenue: #14301F; --rosso-tenue: #3B1C1E; --arancio-tenue: #3A2F12;
     --verde-testo: #6FE0A2; --rosso-testo: #FFA39B; --arancio: #FFC21A;
     --vetro-toast: rgba(42, 46, 56, 0.97); --segmenti: #2B2F39;
-  --vetro-schede: rgba(44, 48, 59, 0.78); --bordo-vetro: rgba(255, 255, 255, 0.16); --tab: #D5D9E3; --tab-scelta: #CCDCFE; --fondo-tab: rgba(97, 146, 252, 0.26);
+  --vetro-schede: rgba(44, 48, 59, 0.78); --bordo-vetro: rgba(255, 255, 255, 0.16); --tab: #D5D9E3; --tab-scelta: #CCDCFE; --fondo-tab: rgba(176, 201, 254, 0.26);
     --ombra: 0 1px 2px rgba(0, 0, 0, 0.3); --ombra-alta: 0 8px 32px rgba(0, 0, 0, 0.5);
   }
 }
@@ -399,7 +399,7 @@ select {
 .passi li.fatto::after { background: var(--percorso); }
 .passi li.ora { color: var(--testo); font-weight: 600; }
 .passi li.ora::before { border-color: var(--percorso); animation: pulsa 1.6s infinite; }
-@keyframes pulsa { 0% { box-shadow: 0 0 0 0 rgba(97, 146, 252, 0.35); } 70% { box-shadow: 0 0 0 8px rgba(97, 146, 252, 0); } 100% { box-shadow: 0 0 0 0 rgba(97, 146, 252, 0); } }
+@keyframes pulsa { 0% { box-shadow: 0 0 0 0 rgba(176, 201, 254, 0.35); } 70% { box-shadow: 0 0 0 8px rgba(176, 201, 254, 0); } 100% { box-shadow: 0 0 0 0 rgba(176, 201, 254, 0); } }
 
 .esito { display: flex; gap: 10px; align-items: flex-start; border-radius: 12px; padding: 12px 14px; font-weight: 500; margin: 8px 0 0; font-size: 15px; line-height: 21px; }
 .esito svg { width: 20px; height: 20px; flex: none; margin-top: 1px; }
@@ -940,7 +940,7 @@ button.alt-card { width: 100%; text-align: left; font: inherit; color: inherit; 
 .linea-f .ora-f s { color: var(--testo-3); font-size: 13px; }
 .linea-f .ora-f .tardi { color: var(--rosso-testo); }
 .linea-f .tag-f { font-size: 12px; font-weight: 600; color: var(--blu-testo); background: var(--blu-tenue); border-radius: 999px; padding: 2px 8px; }
-@keyframes pulsa { 0%, 100% { box-shadow: 0 0 0 0 rgba(97, 146, 252, 0.45); } 50% { box-shadow: 0 0 0 7px rgba(97, 146, 252, 0); } }
+@keyframes pulsa { 0%, 100% { box-shadow: 0 0 0 0 rgba(176, 201, 254, 0.45); } 50% { box-shadow: 0 0 0 7px rgba(176, 201, 254, 0); } }
 /* Barra in alto: quando compare il titolo, il tasto indietro mostra solo la freccia (niente sovrapposizioni) */
 .tasto-indietro span { transition: opacity 0.2s; }
 .barra.titolo-fisso .tasto-indietro span { opacity: 0; width: 0; }

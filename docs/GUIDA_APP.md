@@ -508,3 +508,16 @@ Presa dal Figma "Marchio FIUU", pagina "Palette · App". I colori sono tutti all
 2. **Barra in basso**: vetro chiaro sfocato; solo la voce selezionata è colorata, simbolo compreso. Colori in `app/app.css`: `--vetro-schede`, `--tab`, `--tab-scelta`, `--fondo-tab`.
 3. **Riquadro del cambio**: di nuovo tutto verde, giallo o rosso (sostituisce la regola del punto 5 di H36). Verde `#1C7F4A` e rosso `#C5342F` sono più profondi di quelli delle etichette, così il testo bianco si legge.
 4. **Tema scuro**: sfondo quasi nero e schede grigio antracite; l'azzurro resta solo su bottoni, percorso e voci scelte (sostituisce il punto 6 di H36).
+
+### H38. Aspetto di vetro (30 dicembre 2026)
+
+Scelto da Stefano con le prove a schermo in `palette/`. Contenuti e funzioni non cambiano. Quasi tutto sta in `app/vetro.css`, che si carica dopo `app.css`.
+
+1. **Sfondo**: aloni sfumati, solo blu della palette. Verde, giallo e rosso restano riservati al semaforo.
+2. **Schede**: semitrasparenti. Quelle che stanno sopra ad altro contenuto (fogli dal basso, messaggi, guida) restano piene, per leggerle bene.
+3. **Azzurro**: `#B0C9FE` al posto di `#6192FC`. Nel tema chiaro la barra della tratta, i puntini, le voci scelte e "Aggiungi un viaggio" sono blu notte `#11358B`, perché l'azzurro non si staccava dallo sfondo.
+4. **Barra in basso**: un solo strato sfocato, pillola semplice e icona piena sulla voce scelta (`ICONE_PIENE` in `app.js`).
+5. **Riquadro del cambio**: vetro verde, giallo o rosso con un cerchio dello stesso colore sfocato all'interno, in basso a sinistra. Il semaforino ha il fondo bianco.
+6. **Rosso nel tema scuro**: più acceso.
+7. **Accessibilità**: con "Contrasto" attivo, o se il telefono chiede meno trasparenze, le schede tornano piene.
+8. **Per tornare alla grafica di prima**: annullare la pull request di questo passo (Revert). La versione precedente è il commit `fd6ec59`.
