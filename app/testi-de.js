@@ -629,7 +629,6 @@ window.TESTI = {
   "Grazie. In presenza di un indirizzo email seguirà una risposta.": "Danke. Bei Angabe einer E-Mail-Adresse folgt eine Antwort.",
   "I dati sono stati cancellati da questo telefono.": "Die Daten wurden von diesem Telefon gelöscht.",
   "I passeggeri sono informati dell'attesa del treno.": "Die Reisenden sind über das Warten des Zuges informiert.",
-  "I passeggeri sono informati della verifica in corso con la stazione.": "Die Reisenden sind über die laufende Klärung mit dem Bahnhof informiert.",
   "I viaggi si salvano dalla Home con \"Salva il viaggio\".": "Reisen werden auf der Startseite mit „Reise speichern“ gespeichert.",
   "ID utente": "Benutzer-ID",
   "Il biglietto": "Das Ticket",
@@ -777,7 +776,6 @@ window.TESTI = {
   "Valutazione dell'app": "App-Bewertung",
   "Valutazione dell'esperienza con l'app. Richiede pochi secondi.": "Bewertung der Erfahrung mit der App. Dauert wenige Sekunden.",
   "Verifica in corso con la stazione": "Klärung mit dem Bahnhof läuft",
-  "Verifica in corso con la stazione di Monselice": "Klärung mit dem Bahnhof Monselice läuft",
   "Verifica in corso con la stazione sulla possibilità di attesa.": "Mit dem Bahnhof wird geklärt, ob gewartet werden kann.",
   "Verifica in corso": "Klärung läuft",
   "verifica in corso": "Klärung läuft",
@@ -835,9 +833,7 @@ window.TESTI = {
   "In attesa del passeggero": "Wartet auf den Reisenden",
   "Richiesta in attesa: connessione assente. Sarà inviata al capotreno al ritorno del segnale.": "Anfrage zurückgehalten: keine Verbindung. Sie wird an das Zugpersonal gesendet, sobald wieder Empfang besteht.",
   "Invia anche un SMS": "Zusätzlich eine SMS senden",
-  "Altre risposte": "Weitere Antworten",
   "I passeggeri sono informati e vedono i treni alternativi.": "Die Reisenden sind informiert und sehen die Alternativzüge.",
-  "I passeggeri sono informati dell'arrivo in tempo.": "Die Reisenden sind über die rechtzeitige Ankunft informiert.",
 };
 
 // Frasi con numeri, orari o nomi dentro. $1, $2… = le parti tra parentesi.

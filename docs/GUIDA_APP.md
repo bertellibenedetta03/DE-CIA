@@ -199,13 +199,13 @@ Costo: 0 € per voi. Il viaggiatore paga l'SMS come un messaggio normale (spess
 5. **Il biglietto**: meno testo, niente "Prezzo di esempio", e tre domande che si aprono con un tocco: "Fino a quando è valido il biglietto?", "Cosa succede se si perde il cambio?", "Spetta un rimborso?".
 6. **Se si perde la coincidenza**: la sezione è chiusa e si apre con un tocco. Si apre da sola solo quando il ritardo fa saltare il cambio.
 7. **Capotreno, Il mio treno**: sulle stazioni con coincidenze c'è una tendina che si apre verso il basso con l'elenco delle coincidenze (a Monselice è già aperta).
-8. **Capotreno, A bordo**: per ogni coincidenza si vedono i tipi di richiesta (attesa della coincidenza, attesa con assistenza) con il numero, e i comandi come bottoni: "Verifica in corso con la stazione", "Attende", "Non attende", "Non serve più: ritardo recuperato". I messaggi dei singoli passeggeri sono in una tendina chiusa.
+8. **Capotreno, A bordo**: per ogni coincidenza si vedono i tipi di richiesta (attesa della coincidenza, attesa con assistenza) con il numero, e i comandi come bottoni: "Attende" e "Non attende" (le altre sono state tolte, vedi H26). I messaggi dei singoli passeggeri sono in una tendina chiusa.
 
 ### G9. Nono giro (14 dicembre 2026)
 
 1. **Se si perde la coincidenza**: non è più un riquadro nella pagina. È una riga-tasto in fondo alla scheda "Il biglietto": toccandola si apre dal basso l'elenco dei treni alternativi. Se il ritardo fa saltare il cambio, il tasto diventa arancione.
 2. **Capotreno, Il mio treno**: sistemato l'elenco "Coincidenze a Monselice": gli orari non si sovrappongono più ai nomi dei treni.
-3. **Capotreno, A bordo**: in ogni scheda restano solo due bottoni, "Attende" e "Non attende". Le risposte meno frequenti ("Verifica in corso con la stazione", "Non serve più: ritardo recuperato") sono dentro "Altre risposte".
+3. **Capotreno, A bordo**: in ogni scheda restano solo due bottoni, "Attende" e "Non attende". (Le "Altre risposte" sono state tolte il 30 dicembre, vedi H26.)
 
 ## Parte H. Aggiungi treno e stazioni (17 dicembre 2026, caso studio Chuu Chuu)
 
@@ -297,7 +297,7 @@ Le misure delle scritte sono state prese dagli screenshot del caso studio (altez
 4. **Colore di sfondo**: `#FFFCFB`, provvisorio. Il codice ricevuto era `#FFFCGB`, ma nei codici dei colori la lettera G non esiste. Per cambiarlo:
    1. aprire `app/app.css` e cercare `COLORE DI SFONDO`: è la voce `--sfondo`, l'unica che conta per le pagine;
    2. `app/index.html` e `app/manifest.webmanifest` non vanno toccati: contengono il colore primario della schermata iniziale;
-   3. in `app/sw.js` aumentare di uno il numero di `coincidenze-v44`.
+   3. in `app/sw.js` aumentare di uno il numero di `coincidenze-v46`.
 5. **Tema scuro**: stesso colore primario, sfondo quasi nero, testi chiari.
 
 ### H15. Quindicesimo giro (29 dicembre 2026): ritocchi da WhatsApp
@@ -415,3 +415,8 @@ Per il passeggero, in aggiunta a email e password. È l'accesso vero di Google, 
 - Se Google dice che l'app è in prova e blocca qualcuno: pagina **Audience**, **Publish app**.
 - Google cancella i Client ID non usati per sei mesi, avvisando prima per email.
 - Nome ed email restano sul telefono. Le richieste al capotreno non cambiano.
+
+### H26. Capotreno: solo "Attende" e "Non attende" (30 dicembre 2026)
+
+1. Tolte le "Altre risposte" ("Verifica in corso con la stazione" e "Non serve più: ritardo recuperato"). Restano due bottoni: "Attende", verde, e "Non attende", rosso.
+2. Per il viaggiatore i passaggi della richiesta sono tre: inviata, letta, risposta.

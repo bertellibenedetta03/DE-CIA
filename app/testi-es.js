@@ -629,7 +629,6 @@ window.TESTI = {
   "Grazie. In presenza di un indirizzo email seguirà una risposta.": "Gracias. Si se ha indicado un correo, se enviará una respuesta.",
   "I dati sono stati cancellati da questo telefono.": "Los datos se han borrado de este teléfono.",
   "I passeggeri sono informati dell'attesa del treno.": "Los pasajeros están informados de la espera del tren.",
-  "I passeggeri sono informati della verifica in corso con la stazione.": "Los pasajeros están informados de la comprobación en curso con la estación.",
   "I viaggi si salvano dalla Home con \"Salva il viaggio\".": "Los viajes se guardan desde Inicio con «Guardar el viaje».",
   "ID utente": "ID de usuario",
   "Il biglietto": "El billete",
@@ -777,7 +776,6 @@ window.TESTI = {
   "Valutazione dell'app": "Valoración de la app",
   "Valutazione dell'esperienza con l'app. Richiede pochi secondi.": "Valoración de la experiencia con la app. Requiere pocos segundos.",
   "Verifica in corso con la stazione": "Comprobación en curso con la estación",
-  "Verifica in corso con la stazione di Monselice": "Comprobación en curso con la estación de Monselice",
   "Verifica in corso con la stazione sulla possibilità di attesa.": "Comprobando con la estación la posibilidad de espera.",
   "Verifica in corso": "Comprobación en curso",
   "verifica in corso": "comprobación en curso",
@@ -835,9 +833,7 @@ window.TESTI = {
   "In attesa del passeggero": "Esperando al pasajero",
   "Richiesta in attesa: connessione assente. Sarà inviata al capotreno al ritorno del segnale.": "Solicitud en espera: sin conexión. Se enviará al revisor al volver la señal.",
   "Invia anche un SMS": "Enviar también un SMS",
-  "Altre risposte": "Otras respuestas",
   "I passeggeri sono informati e vedono i treni alternativi.": "Los pasajeros están informados y ven los trenes alternativos.",
-  "I passeggeri sono informati dell'arrivo in tempo.": "Los pasajeros están informados de la llegada a tiempo.",
 };
 
 // Frasi con numeri, orari o nomi dentro. $1, $2… = le parti tra parentesi.

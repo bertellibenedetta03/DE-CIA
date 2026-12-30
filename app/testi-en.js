@@ -701,7 +701,6 @@ window.TESTI = {
   "Grazie. In presenza di un indirizzo email seguirà una risposta.": "Thank you. If an email address was given, a reply will follow.",
   "I dati sono stati cancellati da questo telefono.": "The data has been deleted from this phone.",
   "I passeggeri sono informati dell'attesa del treno.": "Passengers are informed that the train will wait.",
-  "I passeggeri sono informati della verifica in corso con la stazione.": "Passengers are informed that the station is being consulted.",
   "I viaggi si salvano dalla Home con \"Salva il viaggio\".": "Trips are saved from Home with \"Save trip\".",
   "ID utente": "User ID",
   "Il biglietto": "The ticket",
@@ -850,7 +849,6 @@ window.TESTI = {
   "Valutazione dell'app": "App rating",
   "Valutazione dell'esperienza con l'app. Richiede pochi secondi.": "Rating of the experience with the app. It takes a few seconds.",
   "Verifica in corso con la stazione": "Checking with the station",
-  "Verifica in corso con la stazione di Monselice": "Checking with Monselice station",
   "Verifica in corso con la stazione sulla possibilità di attesa.": "Checking with the station whether the train can wait.",
   "Verifica in corso": "Check in progress",
   "verifica in corso": "check in progress",
@@ -908,9 +906,7 @@ window.TESTI = {
   "In attesa del passeggero": "Waiting for the passenger",
   "Richiesta in attesa: connessione assente. Sarà inviata al capotreno al ritorno del segnale.": "Request on hold: no connection. It will be sent to the conductor when the signal returns.",
   "Invia anche un SMS": "Also send an SMS",
-  "Altre risposte": "Other answers",
   "I passeggeri sono informati e vedono i treni alternativi.": "Passengers are informed and can see the alternative trains.",
-  "I passeggeri sono informati dell'arrivo in tempo.": "Passengers are informed that they will arrive in time.",
 };
 
 // Frasi con numeri, orari o nomi dentro. $1, $2… = le parti tra parentesi.

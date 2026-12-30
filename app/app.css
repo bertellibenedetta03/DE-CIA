@@ -221,7 +221,7 @@ body.con-tab main { padding-bottom: calc(var(--altezza-tab) + 44px + env(safe-ar
 .oppure::before, .oppure::after { content: ''; flex: 1; height: 1px; background: var(--linea); }
 /* Terziario: azione leggera, solo testo */
 .btn-terziario { background: transparent; color: var(--blu-testo); min-height: 44px; padding: 10px 12px; }
-/* Conferma: sempre verde */
+/* Conferma: colore primario; verde solo per "Attende" del capotreno (.risposte-g) */
 .btn-conferma { background: var(--blu); color: var(--su-blu); }
 /* Distruttivo: sempre rosso (pieno o tenue) */
 .btn-distruttivo { background: var(--rosso-pieno); color: #fff; }
@@ -1247,7 +1247,6 @@ details.piano-b .corpo-pb { padding: 0 14px 12px; animation: su 0.3s ease; }
 .nota-sb svg { flex: none; width: 18px; height: 18px; color: var(--testo-2); margin-top: 1px; }
 .piede-r { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 10px 0 0; }
 .piede-r .piccolo { margin: 0; min-width: 0; }
-.link-altre { flex: none; border: 0; background: none; padding: 8px 0 8px 8px; font: inherit; font-size: 15px; font-weight: 600; color: var(--blu-testo); cursor: pointer; }
 
 /* =========================================================================
    Aggiungi treno (da / a / quando), risultati, riepilogo e pagina della stazione
@@ -2327,6 +2326,7 @@ p.verso-tc { display: flex; align-items: center; gap: 10px; margin: 0 0 18px; fo
 .tipo-r .n-r { font-size: 40px; line-height: 42px; letter-spacing: -0.03em; }
 .tipo-r .t-r { align-items: flex-start; font-size: 14px; line-height: 18px; }
 .risposte-g .btn { min-height: 52px; font-size: 16px; }
+.risposte-g .btn-conferma { background: var(--verde-pieno); color: #fff; }
 .scelto-a .stop-tc:first-child { padding-bottom: 12px; }
 .barra-f .linea-f li.forte { margin: 0 -10px; }
 

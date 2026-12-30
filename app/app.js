@@ -2467,12 +2467,11 @@
       return `<div data-tour="avvisa"><button class="btn btn-primario" id="avvisa">${ico('invia')}Avvisa il capotreno</button>
         <p class="piccolo" style="text-align:center;margin-top:-2px">Il capotreno verifica con la stazione la possibilità di attesa del treno per ${esc(T2.a)}.</p></div>${perso()}`;
     }
-    const ordine = { inviata: 0, vista: 1, nessuna_risposta: 1, stiamo_chiedendo: 2, confermata: 3, rifiutata: 3, non_serve_piu: 3 };
+    const ordine = { inviata: 0, vista: 1, nessuna_risposta: 1, stiamo_chiedendo: 1, confermata: 2, rifiutata: 2, non_serve_piu: 2 };
     const n = ordine[mia.stato];
     const passi = [
       `Richiesta inviata al capotreno del treno delle ${ora(T1.partenza)}`,
       'Richiesta letta dal capotreno',
-      `Verifica in corso con la stazione di ${CAMBIO}`,
       'Risposta',
     ];
     const li = passi
@@ -2841,6 +2840,7 @@
         <div class="lista-ct">${lista.length ? lista.map((x) => coincidenzaHtml(x, s, l.filter((r) => coincidenzaDi(r) === x.numero), bordo)).join('') : '<p class="piccolo">Nessuna coincidenza nell\'ora successiva.</p>'}</div>
       </details>`;
   }
+  // Il capotreno può dare solo le prime due; le altre servono a leggere le risposte date prima del 30/12
   const NOMI_RISPOSTA = { confermata: 'Attende', rifiutata: 'Non attende', stiamo_chiedendo: 'Verifica in corso con la stazione', non_serve_piu: 'Non serve più: ritardo recuperato' };
 
   // Una coincidenza: chiusa mostra treno, margine e quante persone ci sono; aperta le divide per tipo e, a bordo, fa rispondere
@@ -2871,8 +2871,7 @@
             <button class="btn btn-conferma" data-r="confermata" ${gruppo} aria-pressed="${Boolean(data && data.stato === 'confermata')}">${ico('spunta')}Attende</button>
             <button class="btn btn-distruttivo" data-r="rifiutata" ${gruppo} aria-pressed="${Boolean(data && data.stato === 'rifiutata')}">${ico('x')}Non attende</button>
           </div>
-          <div class="piede-r"><span class="piccolo">${data ? `<span>Ultima risposta alle ${orario(data.il)}.</span> ` : ''}<span>Una sola risposta per tutti, anche per chi manda la richiesta dopo.</span></span>
-            <button class="link-altre" data-altre="${esc(x.numero)}" data-st="${esc(s.nome)}">Altre risposte</button></div>`}
+          <div class="piede-r"><span class="piccolo">${data ? `<span>Ultima risposta alle ${orario(data.il)}.</span> ` : ''}<span>Una sola risposta per tutti, anche per chi manda la richiesta dopo.</span></span></div>`}
         </div>
       </details>`;
   }
@@ -2975,10 +2974,8 @@
       if (g) setTimeout(() => g.scrollIntoView({ block: 'start', behavior: 'smooth' }), 350);
     }
     const messaggi = {
-      stiamo_chiedendo: ['info', 'Risposta inviata', 'I passeggeri sono informati della verifica in corso con la stazione.'],
       confermata: ['ok', 'Conferma inviata', 'I passeggeri sono informati dell\'attesa del treno.'],
       rifiutata: ['info', 'Risposta inviata', 'I passeggeri sono informati e vedono i treni alternativi.'],
-      non_serve_piu: ['ok', 'Risposta inviata', 'I passeggeri sono informati dell\'arrivo in tempo.'],
     };
     const rispondi = async (s, c, st1, b) => {
       if (b) b.disabled = true;
@@ -2989,17 +2986,6 @@
       aggiorna(true);
     };
     schermo.querySelectorAll('[data-r]').forEach((b) => b.addEventListener('click', () => rispondi(b.dataset.r, b.dataset.c, b.dataset.st, b)));
-    // Risposte meno frequenti in un foglio dal basso, per non affollare la scheda
-    schermo.querySelectorAll('[data-altre]').forEach((b) => b.addEventListener('click', () => {
-      const c = b.dataset.altre;
-      const { f, chiudi } = apriFoglio(`<h2>Altre risposte</h2>
-        <p class="muto">Treno ${esc(c)}. La risposta è inviata a tutti i passeggeri di questa coincidenza.</p>
-        <button class="btn btn-secondario" data-s="stiamo_chiedendo">${ico('orologio')}Verifica in corso con la stazione</button>
-        <button class="btn btn-secondario" data-s="non_serve_piu">${ico('spunta')}Non serve più: ritardo recuperato</button>
-        ${CHIUDI}`);
-      f.querySelector('[data-chiudi]').addEventListener('click', () => chiudi(false));
-      f.querySelectorAll('[data-s]').forEach((x) => x.addEventListener('click', () => { chiudi(false); rispondi(x.dataset.s, c, b.dataset.st); }));
-    }));
   }
 
   function dettaglioRichiesta(r) {
