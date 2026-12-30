@@ -381,5 +381,5 @@ Dove questo punto e H20 dicono cose diverse, vale questo.
 2. **Pagina Privacy**: si legge anche senza entrare, oppure da Account, "Privacy" (prima "Preferenze privacy"). Indirizzo diretto: `/app/#privacy`.
 3. **Tolti gli interruttori** "Statistiche", "Personalizzazione", "Posizione" e "Notizie": non erano collegati a niente.
 4. **Consenso**: vicino a "Assistenza necessaria" è scritto che attivandola si acconsente a comunicarlo. Sotto i moduli dei messaggi è scritto dove arrivano i dati.
-5. **Da completare**: nomi dei responsabili, email di contatto e per quanto tempo si tengono i dati. I testi sono in `app/app.js`, elenco `PRIVACY`, con le traduzioni in fondo ai file `testi-*.js`.
+5. **Bozza per l'esame** (scelta di Stefano): responsabile "gruppo DE CIA", email di esempio `gruppodecia@gmail.com` (non attiva), dati cancellati entro un mese dopo l'esame. La cancellazione va fatta a mano su Supabase. Prima di un lancio vero servono nomi ed email reali. I testi sono in `app/app.js`, elenco `PRIVACY`, con le traduzioni in fondo ai file `testi-*.js`.
 6. Se si aggiunge un servizio o un dato nuovo, va aggiornata anche questa pagina.
