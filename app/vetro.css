@@ -11,6 +11,7 @@
   --segmenti: rgba(17, 53, 139, 0.09); --segmenti-pieni: #E4E7EF;
   --blu-tenue: rgba(255, 255, 255, 0.5); --blu-tenue-pieno: #E6EEFF;
   --testo-2: #343C52; --testo-3: #434B60;
+  --verde: #45A872; --giallo: #F3C043; --rosso: #DE4A41; /* semaforo meno acceso (H39) */
 
   /* Aloni dietro alle pagine: solo blu della palette (verde, giallo e rosso sono del semaforo) */
   --alone-1: rgba(176, 201, 254, 0.62); --alone-2: rgba(84, 120, 232, 0.55); --alone-3: rgba(176, 201, 254, 0.58);
@@ -21,8 +22,8 @@
   --tondo: rgba(255, 255, 255, 0.6); --tondo-bordo: rgba(255, 255, 255, 0.85); --tondo-ombra: 0 6px 18px rgba(12, 18, 41, 0.16);
 
   /* Riquadro del cambio: tinta (k), cerchio sfocato dietro il vetro (c), testo e riquadro interno */
-  --k-verde: rgba(86, 214, 142, 0.58); --k-giallo: rgba(255, 200, 40, 0.58); --k-rosso: rgba(255, 112, 100, 0.58);
-  --c-verde: 28, 217, 104; --c-giallo: 255, 200, 14; --c-rosso: 255, 78, 62;
+  --k-verde: rgba(116, 194, 152, 0.58); --k-giallo: rgba(246, 206, 96, 0.58); --k-rosso: rgba(240, 122, 112, 0.58);
+  --c-verde: 78, 176, 122; --c-giallo: 243, 193, 66; --c-rosso: 235, 92, 80;
   --t-cambio: #0C1229; --interno-cambio: rgba(255, 255, 255, 0.4); --segno-cambio: rgba(255, 255, 255, 0.4);
   --riflesso: rgba(255, 255, 255, 0.28); --bordo-cambio: rgba(255, 255, 255, 0.75);
 }
@@ -34,13 +35,13 @@ html[data-tema="scuro"] {
   --segmenti: rgba(255, 255, 255, 0.12); --segmenti-pieni: #2E323B;
   --blu-tenue: rgba(141, 177, 253, 0.15); --blu-tenue-pieno: #2A3140;
   --testo-2: #C6CBD7; --testo-3: #B4BAC8;
-  --rosso: #FF4337; --rosso-testo: #FF7064; --rosso-tenue: #4A1013; --rosso-pieno: #D81F18;
+  --rosso: #F0564C; --rosso-testo: #FF7064; --rosso-tenue: #4A1013; --rosso-pieno: #C92E27;
   --alone-1: rgba(176, 201, 254, 0.24); --alone-2: rgba(17, 53, 139, 0.62); --alone-3: rgba(68, 102, 176, 0.28);
   --barra-b: rgba(38, 41, 48, 0.86); --barra-b-bordo: rgba(255, 255, 255, 0.14); --barra-b-ombra: 0 8px 24px rgba(0, 0, 0, 0.4);
   --tab-scelta: #B0C9FE; --pillola: rgba(255, 255, 255, 0.11);
   --tondo: rgba(30, 33, 42, 0.74); --tondo-bordo: rgba(255, 255, 255, 0.2); --tondo-ombra: 0 6px 18px rgba(0, 0, 0, 0.4);
-  --k-verde: rgba(8, 104, 50, 0.62); --k-giallo: rgba(255, 196, 20, 0.7); --k-rosso: rgba(205, 18, 12, 0.58);
-  --c-verde: 12, 128, 62; --c-giallo: 255, 206, 30; --c-rosso: 220, 46, 36;
+  --k-verde: rgba(24, 88, 58, 0.62); --k-giallo: rgba(240, 190, 58, 0.7); --k-rosso: rgba(186, 34, 28, 0.58);
+  --c-verde: 34, 112, 74; --c-giallo: 240, 196, 72; --c-rosso: 202, 52, 44;
   --t-cambio: #FFFFFF; --interno-cambio: rgba(0, 0, 0, 0.28); --segno-cambio: rgba(255, 255, 255, 0.2);
   --riflesso: rgba(255, 255, 255, 0.14); --bordo-cambio: rgba(255, 255, 255, 0.34);
 }
@@ -54,13 +55,13 @@ html[data-tema="scuro"] {
     --segmenti: rgba(255, 255, 255, 0.12); --segmenti-pieni: #2E323B;
     --blu-tenue: rgba(141, 177, 253, 0.15); --blu-tenue-pieno: #2A3140;
     --testo-2: #C6CBD7; --testo-3: #B4BAC8;
-    --rosso: #FF4337; --rosso-testo: #FF7064; --rosso-tenue: #4A1013; --rosso-pieno: #D81F18;
+    --rosso: #F0564C; --rosso-testo: #FF7064; --rosso-tenue: #4A1013; --rosso-pieno: #C92E27;
     --alone-1: rgba(176, 201, 254, 0.24); --alone-2: rgba(17, 53, 139, 0.62); --alone-3: rgba(68, 102, 176, 0.28);
     --barra-b: rgba(38, 41, 48, 0.86); --barra-b-bordo: rgba(255, 255, 255, 0.14); --barra-b-ombra: 0 8px 24px rgba(0, 0, 0, 0.4);
     --tab-scelta: #B0C9FE; --pillola: rgba(255, 255, 255, 0.11);
     --tondo: rgba(30, 33, 42, 0.74); --tondo-bordo: rgba(255, 255, 255, 0.2); --tondo-ombra: 0 6px 18px rgba(0, 0, 0, 0.4);
-    --k-verde: rgba(8, 104, 50, 0.62); --k-giallo: rgba(255, 196, 20, 0.7); --k-rosso: rgba(205, 18, 12, 0.58);
-    --c-verde: 12, 128, 62; --c-giallo: 255, 206, 30; --c-rosso: 220, 46, 36;
+    --k-verde: rgba(24, 88, 58, 0.62); --k-giallo: rgba(240, 190, 58, 0.7); --k-rosso: rgba(186, 34, 28, 0.58);
+    --c-verde: 34, 112, 74; --c-giallo: 240, 196, 72; --c-rosso: 202, 52, 44;
     --t-cambio: #FFFFFF; --interno-cambio: rgba(0, 0, 0, 0.28); --segno-cambio: rgba(255, 255, 255, 0.2);
     --riflesso: rgba(255, 255, 255, 0.14); --bordo-cambio: rgba(255, 255, 255, 0.34);
   }
@@ -134,9 +135,9 @@ html:not([data-tema="scuro"]) .btn-aggiungi { background: var(--blu); color: var
 .semaforo i { opacity: 1; }
 .semaforo i.rosso { background: #F6CFCB; } .semaforo i.giallo { background: #FBE7B0; } .semaforo i.verde { background: #C4E8D1; }
 .semaforo i.acceso { transform: scale(1.12); animation: none; }
-.semaforo i.rosso.acceso { background: #E0241B; box-shadow: 0 0 0 2px rgba(224, 36, 27, 0.28); }
-.semaforo i.giallo.acceso { background: #FFB800; box-shadow: 0 0 0 2px rgba(255, 184, 0, 0.4); }
-.semaforo i.verde.acceso { background: #12A150; box-shadow: 0 0 0 2px rgba(18, 161, 80, 0.28); }
+.semaforo i.rosso.acceso { background: #D63A32; box-shadow: 0 0 0 2px rgba(214, 58, 50, 0.28); }
+.semaforo i.giallo.acceso { background: #EFB52E; box-shadow: 0 0 0 2px rgba(239, 181, 46, 0.4); }
+.semaforo i.verde.acceso { background: #3C9C68; box-shadow: 0 0 0 2px rgba(60, 156, 104, 0.28); }
 
 /* ---------- Aggiustamenti: punti pensati per schede piene ---------- */
 #barra-destra { display: flex; }
@@ -151,3 +152,4 @@ html:not([data-tema="scuro"]) .btn-aggiungi { background: var(--blu); color: var
 /* Fuori dagli aloni (ingresso e accesso) e nei campi da compilare il bordo si deve vedere */
 body.fuori { --card: var(--card-piena); --linea: var(--linea-piena); --blu-tenue: var(--blu-tenue-pieno); --segmenti: var(--segmenti-pieni); }
 input, textarea, select { --linea: var(--linea-piena); }
+.conta-cv .zero { color: var(--testo); }
