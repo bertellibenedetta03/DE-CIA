@@ -726,11 +726,9 @@
       <div class="lingua-chip"><button type="button" id="lingua-b" aria-label="Lingua / Language">${ico('lingua')}<span translate="no">${esc(window.LINGUA.nomi[L])}</span></button></div>
       <div class="eroe">
         <div class="icona-eroe">${ico('logo')}</div>
-        <h1>Assistenza alle coincidenze</h1>
-        <p class="muto">In caso di ritardo il capotreno può essere avvisato con un tocco; la risposta è visibile in tempo reale.</p>
+        <h1 class="nome-app" translate="no">${esc(D.nome_app)}</h1>
       </div>
-      <p class="sottotitolo" style="margin:18px 0 0">Profilo di accesso</p>
-      <div class="ruoli">
+      <div class="ruoli" role="group" aria-label="Profilo di accesso">
         <button class="ruolo" data-ruolo="viaggiatore">
           <span class="icona-ruolo">${ico('passeggero')}</span>
           <span class="testi"><b>Passeggero</b><span>Margine del cambio e avviso al capotreno</span></span>
@@ -742,9 +740,7 @@
           <span class="freccia">${ico('avanti')}</span>
         </button>
       </div>
-      <a class="btn btn-terziario" href="#regia">${ico('regia')}Area del gruppo DE CIA (regia)</a>
-      <p class="piccolo" style="text-align:center">Prototipo DE CIA sul viaggio di prova ${esc(D.viaggio.titolo)}.</p>
-      <p class="piccolo" style="text-align:center"><a href="#privacy">Leggi la privacy</a></p>`);
+      <p class="piede-i"><a href="#privacy">Leggi la privacy</a><a href="#regia">Area del gruppo DE CIA (regia)</a></p>`);
     schermo.querySelectorAll('[data-ruolo]').forEach((b) =>
       b.addEventListener('click', () => vai(`accesso-${b.dataset.ruolo}`))
     );

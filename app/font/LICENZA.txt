@@ -1,3 +1,6 @@
 Inter (https://rsms.me/inter/) di Rasmus Andersson.
 Font libero con licenza SIL Open Font License 1.1: https://openfontlicense.org
 Copia "latin" scaricata da Google Fonts il 9/12/2026, salvata qui così l'app funziona anche senza rete.
+
+Quicksand Bold (https://github.com/andrew-paglinawan/QuicksandFamily), solo per il nome "fiuu".
+Copyright 2011 The Quicksand Project Authors. SIL Open Font License 1.1. Copia "latin" dal pacchetto @fontsource/quicksand 6.0.1.

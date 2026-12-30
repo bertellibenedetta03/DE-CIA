@@ -458,9 +458,15 @@ Per il passeggero, in aggiunta a email e password. È l'accesso vero di Google, 
 
 ### H31. Ingresso animato e nome "fiuu" (30 dicembre 2026)
 
-1. **Nome**: da "fiù" a "fiuu", sempre minuscolo, con il carattere Sora dove compare da solo. Si scrive in `app/dati.js` (`nome_app`), `app/index.html`, `app/manifest.webmanifest`, `app/lingua.js`, `app/sw.js` e nei testi della privacy, anche in `app/testi-*.js`. Le voci salvate sul telefono (`coinc_...`) non sono cambiate: viaggi e accesso restano.
+1. **Nome**: da "fiù" a "fiuu", sempre minuscolo, con il carattere Quicksand Bold dove compare da solo (vedi H32). Si scrive in `app/dati.js` (`nome_app`), `app/index.html`, `app/manifest.webmanifest`, `app/lingua.js`, `app/sw.js` e nei testi della privacy, anche in `app/testi-*.js`. Le voci salvate sul telefono (`coinc_...`) non sono cambiate: viaggi e accesso restano.
 2. **Nella pagina di accesso di Google** il nome si cambia a mano: console.cloud.google.com/auth/branding, casella **App name**, poi **Save**.
 3. **La scena**: una stazione vista dall'alto con due treni, dietro alla scelta del profilo e all'accesso. Uno è fermo; l'altro arriva dopo la schermata iniziale e l'avviso privacy. È un disegno nostro, in `app/ingresso.js`; misure e tempi sono in fondo ad `app/app.css`, sezione "Ingresso".
 4. **Accesso riuscito** (email, Google o capotreno): la scheda scende, il treno arrivato riparte e si apre l'app. Dura circa 2 secondi e sostituisce il caricamento di prima. Con Google succede al ritorno.
 5. **Chi è già entrato** non la vede: dopo la schermata iniziale si apre subito l'app. Torna dopo "Esci".
 6. **Riduci il movimento** (dell'app o del telefono): i treni sono già fermi e l'app si apre con una dissolvenza.
+
+### H32. Icona più ariosa, Quicksand e prima pagina più semplice (30 dicembre 2026)
+
+1. **Icona**: il segno è alto il 64% del riquadro (52% nella versione per Android, che viene ritagliata) ed è centrato. Vale al posto delle misure della parte H30, anche nei riquadri dentro l'app.
+2. **Nome**: "fiuu" in Quicksand Bold, come nel Figma "Marchio FIUU", pagina "Font · Quicksand". File in `app/font`, licenza SIL OFL. Sora non si usa più. Gli altri testi restano in Inter.
+3. **Prima pagina**: treni, icona, "fiuu" e scelta tra Passeggero e Capotreno. In fondo, sempre visibili, "Leggi la privacy" e l'area della regia. Tolti "Assistenza alle coincidenze", la frase sotto e la nota sul viaggio di prova: Stefano dirà se aggiungere altre frasi.
