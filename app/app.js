@@ -51,7 +51,7 @@
     aiuto: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/>',
     home: '<rect width="18" height="18" x="3" y="3" rx="4"/><path d="M8 12h8M12 8v8"/>',
     // Marchio definitivo (Figma "Marchio FIUU", pagina Linee guida): riempie tutta l'altezza; spostato un po' a sinistra per il centro ottico
-    logo: '<path transform="translate(1.81 0) scale(0.03125)" fill="#1C1B19" stroke="none" d="M544.2 380.5C546.1 362.9 561.9 350.3 579.5 352.2C597.1 354.1 609.7 369.9 607.8 387.5L575.4 682.5C575.4 682.5 575.4 682.5 575.4 682.5C573.1 703.1 564.3 722.3 550.2 737.5C536.1 752.6 517.5 762.7 497.1 766.4C476.8 770.1 455.8 767.1 437.3 757.9C418.8 748.7 403.7 733.8 394.4 715.4C394.4 715.4 394.3 715.4 394.3 715.3L316.6 561.6C313.5 555.5 308.5 550.5 302.3 547.4C296.2 544.4 289.3 543.3 282.5 544.5C275.7 545.7 269.6 549 264.8 554C260.1 559 257.1 565.3 256.3 572.1L235.8 739.9C233.6 757.4 217.7 769.9 200.1 767.8C182.6 765.6 170.1 749.7 172.2 732.1L192.7 564.3C192.7 564.3 192.7 564.3 192.7 564.3C195.3 543.9 204.3 524.8 218.4 509.9C232.6 495 251.2 485 271.5 481.5C291.7 477.9 312.6 481 331 490.2C349.4 499.4 364.3 514.3 373.6 532.6C373.6 532.6 373.6 532.6 373.7 532.7L451.4 686.4L451.7 687C454.9 692.9 459.8 697.7 465.7 700.6C471.9 703.7 478.9 704.7 485.7 703.5C492.5 702.2 498.7 698.8 503.4 693.8C508.1 688.8 511 682.3 511.8 675.5L544.2 380.5ZM288 160C358.7 160 416 217.3 416 288C416 358.7 358.7 416 288 416C217.3 416 160 358.7 160 288C160 217.3 217.3 160 288 160ZM288 224C252.7 224 224 252.7 224 288C224 323.3 252.7 352 288 352C323.3 352 352 323.3 352 288C352 252.7 323.3 224 288 224ZM576 0C593.7 0 608 14.3 608 32C608 49.7 593.7 64 576 64L160 64C134.5 64 110.1 74.1 92.1 92.1C74.1 110.1 64 134.5 64 160L64 288C64 305.7 49.7 320 32 320C14.3 320 0 305.7 0 288L0 160C0 117.6 16.9 76.9 46.9 46.9C76.9 16.9 117.6 0 160 0L576 0Z"/>',
+    logo: '<path transform="translate(1.81 0) scale(0.03125)" fill="currentColor" stroke="none" d="M544.2 380.5C546.1 362.9 561.9 350.3 579.5 352.2C597.1 354.1 609.7 369.9 607.8 387.5L575.4 682.5C575.4 682.5 575.4 682.5 575.4 682.5C573.1 703.1 564.3 722.3 550.2 737.5C536.1 752.6 517.5 762.7 497.1 766.4C476.8 770.1 455.8 767.1 437.3 757.9C418.8 748.7 403.7 733.8 394.4 715.4C394.4 715.4 394.3 715.4 394.3 715.3L316.6 561.6C313.5 555.5 308.5 550.5 302.3 547.4C296.2 544.4 289.3 543.3 282.5 544.5C275.7 545.7 269.6 549 264.8 554C260.1 559 257.1 565.3 256.3 572.1L235.8 739.9C233.6 757.4 217.7 769.9 200.1 767.8C182.6 765.6 170.1 749.7 172.2 732.1L192.7 564.3C192.7 564.3 192.7 564.3 192.7 564.3C195.3 543.9 204.3 524.8 218.4 509.9C232.6 495 251.2 485 271.5 481.5C291.7 477.9 312.6 481 331 490.2C349.4 499.4 364.3 514.3 373.6 532.6C373.6 532.6 373.6 532.6 373.7 532.7L451.4 686.4L451.7 687C454.9 692.9 459.8 697.7 465.7 700.6C471.9 703.7 478.9 704.7 485.7 703.5C492.5 702.2 498.7 698.8 503.4 693.8C508.1 688.8 511 682.3 511.8 675.5L544.2 380.5ZM288 160C358.7 160 416 217.3 416 288C416 358.7 358.7 416 288 416C217.3 416 160 358.7 160 288C160 217.3 217.3 160 288 160ZM288 224C252.7 224 224 252.7 224 288C224 323.3 252.7 352 288 352C323.3 352 352 323.3 352 288C352 252.7 323.3 224 288 224ZM576 0C593.7 0 608 14.3 608 32C608 49.7 593.7 64 576 64L160 64C134.5 64 110.1 74.1 92.1 92.1C74.1 110.1 64 134.5 64 160L64 288C64 305.7 49.7 320 32 320C14.3 320 0 305.7 0 288L0 160C0 117.6 16.9 76.9 46.9 46.9C76.9 16.9 117.6 0 160 0L576 0Z"/>',
     percorso: '<circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/>',
     messaggio: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
     cestino: '<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
@@ -106,13 +106,13 @@
       </g>
     </svg>
     <svg class="treno-c" viewBox="0 0 132 22" aria-hidden="true">
-      <path d="M2 3h38v14H2a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" fill="#6E95EF"/>
-      <path d="M43 3h38v14H43z" fill="#6E95EF"/>
-      <path d="M84 3h30c8 0 14 6 16 12v1a1 1 0 0 1-1 1H84z" fill="#6E95EF"/>
+      <path d="M2 3h38v14H2a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" fill="#6192FC"/>
+      <path d="M43 3h38v14H43z" fill="#6192FC"/>
+      <path d="M84 3h30c8 0 14 6 16 12v1a1 1 0 0 1-1 1H84z" fill="#6192FC"/>
       <g fill="#fff"><rect x="5" y="6" width="7" height="4" rx="1"/><rect x="15" y="6" width="7" height="4" rx="1"/><rect x="25" y="6" width="7" height="4" rx="1"/>
       <rect x="47" y="6" width="7" height="4" rx="1"/><rect x="57" y="6" width="7" height="4" rx="1"/><rect x="67" y="6" width="7" height="4" rx="1"/>
       <rect x="88" y="6" width="7" height="4" rx="1"/><rect x="98" y="6" width="7" height="4" rx="1"/><path d="M110 6h4c4 0 8 2 10 5h-14z"/></g>
-      <rect x="1" y="12" width="128" height="1.6" fill="#1F2125"/>
+      <rect x="1" y="12" width="128" height="1.6" fill="#0C1229"/>
       <g fill="var(--testo)"><circle cx="9" cy="19" r="2.4"/><circle cx="33" cy="19" r="2.4"/><circle cx="50" cy="19" r="2.4"/><circle cx="74" cy="19" r="2.4"/><circle cx="91" cy="19" r="2.4"/><circle cx="118" cy="19" r="2.4"/></g>
     </svg>`;
 
@@ -3364,10 +3364,10 @@
     ['grassetto', 'contrasto', 'forme-bottoni', 'meno-movimento'].forEach((c) => h.classList.toggle(c, Boolean(p[c])));
     coloreBarra();
   }
-  // La barra del telefono: colore primario durante l'ingresso, sfondo nel resto dell'app
+  // La barra del telefono: blu notte durante l'ingresso, sfondo nel resto dell'app
   function coloreBarra() {
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta && !$('avvio')) meta.setAttribute('content', INGRESSI[paginaCorrente] ? '#6E95EF' : getComputedStyle(document.documentElement).getPropertyValue('--sfondo').trim());
+    if (meta && !$('avvio')) meta.setAttribute('content', INGRESSI[paginaCorrente] ? '#11358B' : getComputedStyle(document.documentElement).getPropertyValue('--sfondo').trim());
   }
   function cambiaPref(k, v) {
     const p = pref();
@@ -3727,7 +3727,7 @@
     mostra(`${tornaAccount()}
       <h1>Info sull'app</h1>
       <div class="card profilo-testa" style="margin-top:14px">
-        <span class="avatar-grande" style="background:var(--blu);color:var(--su-blu)">${ico('logo')}</span>
+        <span class="avatar-grande" style="background:var(--notte);color:#fff">${ico('logo')}</span>
         <div><p class="sottotitolo nome-app" style="margin:0" translate="no">${esc(D.nome_app)}</p><p class="muto" style="margin:0">Prototipo 0.4 · dicembre 2026</p></div>
       </div>
       <div class="card">

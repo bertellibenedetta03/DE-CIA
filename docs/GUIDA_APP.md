@@ -291,6 +291,8 @@ Le misure delle scritte sono state prese dagli screenshot del caso studio (altez
 
 ### H14. Quattordicesimo giro (28 dicembre 2026): nuovi colori
 
+> Superato: i colori di oggi sono in H36.
+
 1. **Regola 60-30-10**: 60% sfondo chiaro e schede bianche, 30% testi neri e grigio scuro, 10% colore primario `#6E95EF` (bottoni principali, elementi attivi, linea del viaggio).
 2. **Testo scuro sul colore primario**: il testo bianco su `#6E95EF` ha un contrasto di 2,96 (il minimo leggibile è 4,5); con il testo scuro è 5,4.
 3. **Rosso, giallo e verde**: semaforo del cambio, ritardi, statistiche, esiti sì/no. Il rosso resta anche per eliminare e per gli errori. Tolti viola, arancione e azzurro.
@@ -487,3 +489,15 @@ Il segno era centrato sulla misura esterna, ma quasi tutto il suo peso è a dest
 1. **Treno già salvato**: bordo e fascia piena con "Salvato". La fascia dice "Vai al mio viaggio": toccandolo si apre subito il viaggio intero.
 2. **Treno non salvato**: si apre un'anteprima a tendina con partenza, cambio e arrivo, sulla stessa barra della scheda del treno (azzurra, con i pallini bianchi); il cambio è una fermata come le altre, con i minuti in piccolo, e il bottone "Aggiungi ai miei viaggi". Ne resta aperta una alla volta. Prima si apriva la pagina completa, che ora si vede dopo il salvataggio.
 3. **Prezzi**: compaiono solo dove si parla di rimborso o indennizzo, comprese le prove di ritardo. Tolti dal titolo del viaggio e dalla nota sotto i risultati.
+
+### H36. Palette definitiva (30 dicembre 2026)
+
+Presa dal Figma "Marchio FIUU", pagina "Palette · App". I colori sono tutti all'inizio di `app/app.css`.
+
+1. **60% grigio ghiaccio** `#EFF0F4`: sfondo delle pagine.
+2. **30% blu notte** `#11358B`, testo bianco (contrasto 11): marchio, icona, ingresso, barra in basso, bottoni principali, scheda del cambio.
+3. **7% azzurro** `#6192FC`, testo sempre scuro (contrasto 6,2; il bianco sarebbe 3): barra del percorso, selezioni, bottone secondario.
+4. **3% bianco**: schede e accenti sul blu notte.
+5. **Stati**: verde `#1FB25A`, giallo `#FFC21A`, rosso `#E8382E`, con testo nero. La scheda del cambio non è più tutta colorata: lo stato è nel semaforo e nell'etichetta.
+6. **Tema scuro**: stessa palette, con le tonalità più scure del blu notte (`#071538`, `#0C2561`); i bottoni principali diventano azzurri.
+7. **Icona**: omino bianco su blu notte. Chi ha già l'app sulla schermata Home deve toglierla e aggiungerla di nuovo.
