@@ -481,3 +481,9 @@ Il segno era centrato sulla misura esterna, ma quasi tutto il suo peso è a dest
 2. **"Cambia risposta"** fa tornare i due bottoni, per correggere un errore. La nuova risposta arriva a tutti; "Annulla" lascia quella di prima.
 3. La risposta vale ancora per tutto il giorno, anche per chi manda la richiesta dopo.
 4. A scheda chiusa la risposta resta scritta in piccolo sotto il nome del treno.
+
+### H35. Risultati della ricerca: salvati, anteprima e niente prezzi (30 dicembre 2026)
+
+1. **Treno già salvato**: bordo e fascia piena con "Salvato". Toccandolo si apre "I miei viaggi" con quel viaggio in evidenza.
+2. **Treno non salvato**: si apre un'anteprima a tendina con partenza, cambio e arrivo, e il bottone "Aggiungi ai miei viaggi". Ne resta aperta una alla volta. Prima si apriva la pagina completa, che ora si vede dopo il salvataggio.
+3. **Prezzi**: compaiono solo dove si parla di rimborso o indennizzo, comprese le prove di ritardo. Tolti dal titolo del viaggio e dalla nota sotto i risultati.
