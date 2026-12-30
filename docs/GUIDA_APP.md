@@ -297,7 +297,7 @@ Le misure delle scritte sono state prese dagli screenshot del caso studio (altez
 4. **Colore di sfondo**: `#FFFCFB`, provvisorio. Il codice ricevuto era `#FFFCGB`, ma nei codici dei colori la lettera G non esiste. Per cambiarlo:
    1. aprire `app/app.css` e cercare `COLORE DI SFONDO`: è la voce `--sfondo`, l'unica che conta per le pagine;
    2. `app/index.html` e `app/manifest.webmanifest` non vanno toccati: contengono il colore primario della schermata iniziale;
-   3. in `app/sw.js` aumentare di uno il numero di `coincidenze-v38`.
+   3. in `app/sw.js` aumentare di uno il numero di `coincidenze-v39`.
 5. **Tema scuro**: stesso colore primario, sfondo quasi nero, testi chiari.
 
 ### H15. Quindicesimo giro (29 dicembre 2026): ritocchi da WhatsApp
@@ -349,3 +349,12 @@ Dove questo punto e H17-H18 dicono cose diverse, vale questo.
 3. **"Hai perso il treno?"**: colore primario, perché porta avanti. Il rosso resta per "Annulla la richiesta".
 4. **Treni successivi**: niente freccia, l'ultima tessera sfuma finché ci sono altri treni. Testi più piccoli, ognuno su una riga.
 5. **Capotreno**: stesso titolo semplice, senza scheda blu; minuti sopra e frase sotto.
+
+### H20. Ventesimo giro (30 dicembre 2026): biglietto nel rettangolo azzurro e "Il mio treno"
+
+Dove questo punto e H19 dicono cose diverse, vale questo.
+
+1. **Pagina del viaggio**: tutto il biglietto, dalla partenza all'arrivo, sta dentro un rettangolo stondato azzurro chiaro. Il titolo resta fuori, semplice.
+2. **Capotreno, "Il mio treno"**, quattro livelli: il treno in servizio; la stazione di cambio, in un rettangolo stondato con il colore primario; la tendina delle coincidenze, attaccata alla stazione; le singole coincidenze, ognuna in una scheda bianca.
+3. **Ogni coincidenza si tocca e si apre**: mostra quante richieste ci sono e quante con assistenza. "Vedi le richieste" porta alla sua scheda in "A bordo".
+4. Le altre stazioni con coincidenze restano in grigio, in secondo piano.
