@@ -384,10 +384,10 @@ Dove questo punto e H20 dicono cose diverse, vale questo.
 5. **Bozza per l'esame** (scelta di Stefano): responsabile "gruppo DE CIA", email di esempio `gruppodecia@gmail.com` (non attiva), dati cancellati entro un mese dopo l'esame. La cancellazione va fatta a mano su Supabase. Prima di un lancio vero servono nomi ed email reali. I testi sono in `app/app.js`, elenco `PRIVACY`, con le traduzioni in fondo ai file `testi-*.js`.
 6. Se si aggiunge un servizio o un dato nuovo, va aggiornata anche questa pagina.
 
-### H24. "Avvisa il capotreno" solo con la coincidenza a rischio (30 dicembre 2026)
+### H24. Quando si attiva "Avvisa il capotreno" (30 dicembre 2026)
 
-1. Il bottone si può toccare solo con "Coincidenza a rischio" o "Coincidenza persa" per il ritardo, finché il secondo treno non è partito.
-2. Con "Tempo sufficiente" e "Margine ridotto" resta visibile ma spento, con la riga "Si attiva quando la coincidenza è a rischio."
+1. Il bottone si può toccare con "Margine ridotto" (giallo), "Coincidenza a rischio" o "Coincidenza persa" per il ritardo (rosso), finché il secondo treno non è partito.
+2. Con "Tempo sufficiente" (verde) resta visibile ma spento, con la riga "Si attiva quando il margine per il cambio è ridotto."
 3. È spento anche se un treno è soppresso o se il secondo treno è già partito, con la riga che lo spiega.
 
 ### H25. Accesso con Google (30 dicembre 2026)
