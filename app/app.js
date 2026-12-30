@@ -598,12 +598,13 @@
     if ($('nuvola')) chiudiNuvola();
     if (r === paginaCorrente) return;
     const prima = paginaCorrente;
+    if (prima === 'viaggi') schedaViaggi = 'viaggi'; // la prossima volta si riparte dai viaggi
     paginaCorrente = r;
     animaPagina = true;
     verso = profondita(r) > profondita(prima) ? 'avanti' : profondita(r) < profondita(prima) ? 'indietro-p' : 'scheda';
     if (navigator.vibrate && verso === 'scheda' && pref().vibrazione) vibra(4);
     window.scrollTo(0, 0);
-    if (riapriPerso && r !== 'rimborso' && r !== riapriPerso.da) riapriPerso = null;
+    if (riapriPerso && r !== 'rimborso' && r !== riapriPerso.da && !(r === 'viaggi' && schedaViaggi === 'prove')) riapriPerso = null;
     // L'animazione di caricamento compare quando si apre un viaggio o quando si entra
     // o si esce dall'app; le altre pagine scorrono come in un'app, senza attese
     if ((r === 'viaggio' && prima !== 'rimborso') || (SCHEDE_FUORI.includes(prima) !== SCHEDE_FUORI.includes(r) && ![r, prima].some((x) => ['regia', 'privacy'].includes(x)))) mostraCaricamento(r === 'viaggio' ? 900 : 650, testoCaricamento(r));
@@ -2239,8 +2240,44 @@
     attivaMappe(schermo);
   }
 
-  // ---------- I miei viaggi ----------
+  // ---------- I miei viaggi: due schede, i viaggi e le prove di ritardo ----------
+  let schedaViaggi = 'viaggi';
+  function apriProve() { schedaViaggi = 'prove'; $('toast-zona').innerHTML = ''; vai('viaggi'); }
+  function schedeViaggi() {
+    const n = tutteProve().length;
+    return `<div class="segmenti schede-v" role="group" aria-label="I miei viaggi">
+        <button type="button" data-scheda-v="viaggi" aria-pressed="${schedaViaggi !== 'prove'}"><span>Prossimi viaggi</span></button>
+        <button type="button" data-scheda-v="prove" aria-pressed="${schedaViaggi === 'prove'}"><span>Prove di ritardo</span>${n ? `<em>${n}</em>` : ''}</button>
+      </div>`;
+  }
+  function collegaSchedeViaggi() {
+    schermo.querySelectorAll('[data-scheda-v]').forEach((b) => b.addEventListener('click', () => {
+      if (schedaViaggi === b.dataset.schedaV) return;
+      riapriPerso = null;
+      schedaViaggi = b.dataset.schedaV; vibra(4); ultimaFirma = ''; disegna(true); window.scrollTo(0, 0);
+      schermo.querySelector(`[data-scheda-v="${schedaViaggi}"]`).focus({ preventScroll: true });
+    }));
+  }
+  function paginaProve() {
+    const prove = tutteProve();
+    // Scelte già fatte per viaggi senza ritardo: la prova arriva solo se il treno tarda
+    const attese = leggiAttese().filter((x) => !provaDi({ data: x.data, s: x.soluzione }));
+    mostra(`
+      <h1>I miei viaggi</h1>
+      ${schedeViaggi()}
+      ${attese.map(({ soluzione: v, data }) => `<div class="card attesa-p">
+          <span class="pillola">${ico('orologio')}In attesa</span>
+          <b>${esc(dataIt(data))}</b>
+          <p translate="no">${daMinuti(v.partenza)} ${esc(v.tratti[0].da)} → ${daMinuti(v.arrivo)} ${esc(v.tratti[v.tratti.length - 1].a)}</p>
+          <p class="piccolo">La prova si salva da sola se il treno arriva in ritardo: basta aprire l'app il giorno del viaggio.</p>
+        </div>`).join('')}
+      ${prove.length ? `<div class="card">${provaCorpo(prove)}</div>` : ''}
+      ${prove.length || attese.length ? '' : `<div class="vuoto"><div class="icona-vuoto">${ico('documento')}</div><p class="sottotitolo" style="margin:0 0 4px;color:var(--testo)">Nessuna prova salvata</p><p class="muto">Le prove si salvano dalla pagina del viaggio: "Hai perso il treno?", poi "Rimborso".</p></div>`}`);
+    collegaSchedeViaggi();
+    collegaProva(schermo, prove);
+  }
   function paginaViaggi() {
+    if (schedaViaggi === 'prove') { paginaProve(); return; }
     const chiave = (v) => { const { s, data } = solDelViaggio(v); return `${data} ${String(s.partenza).padStart(4, '0')}`; };
     // I viaggi conclusi non si mostrano: interessano solo quello in corso e i prossimi
     const l = leggiViaggi().filter((v) => !viaggioFinito(v)).sort((a, b) => (chiave(a) < chiave(b) ? -1 : 1));
@@ -2248,12 +2285,14 @@
     const prossimi = l.filter((v) => !viaggioInCorso(v));
     mostra(`
       <h1>I miei viaggi</h1>
+      ${schedeViaggi()}
       ${l.length
         ? `${inCorso.length ? `<h2 class="titolo-v2 ora-v2"><i></i>Viaggio in corso</h2>${inCorso.map(cardViaggio).join('')}` : ''}
-           ${prossimi.length ? `<h2 class="titolo-v2 dopo-v2">Prossimi viaggi</h2>${prossimi.map(cardViaggio).join('')}` : ''}
+           ${prossimi.length ? `${inCorso.length ? '<h2 class="titolo-v2 dopo-v2">In programma</h2>' : ''}${prossimi.map(cardViaggio).join('')}` : ''}
            <a class="btn btn-secondario" href="#home">${ico('cerca')}Aggiungi un viaggio</a>`
         : `<div class="vuoto"><div class="icona-vuoto">${ico('biglietto')}</div><p class="sottotitolo" style="margin:0 0 4px;color:var(--testo)">Nessun viaggio in programma</p><p class="muto">I viaggi si aggiungono dalla Home, scegliendo partenza e destinazione.</p></div>
            <a class="btn btn-primario" href="#home">${ico('cerca')}Cerca un viaggio</a>`}`);
+    collegaSchedeViaggi();
     collegaCard();
   }
 
@@ -2496,18 +2535,6 @@
 
 
 
-  // ---------- Prove di ritardo (in un foglio, un solo bottone nella pagina del viaggio) ----------
-  function apriProve() {
-    const prove = tutteProve();
-    const { f, chiudi } = apriFoglio(`
-        <div class="icona-foglio">${ico('documento')}</div>
-        <h2>Prove di ritardo</h2>
-        <div style="text-align:left">${provaCorpo(prove)}</div>
-        ${CHIUDI}`);
-    collegaProva(f, prove);
-    f.querySelector('[data-chiudi]').addEventListener('click', () => chiudi(false));
-  }
-
   // ---------- Fermate del treno: fatte (grigie), dove sei adesso, da fare ----------
   function oraRoma() {
     const p = new Intl.DateTimeFormat('it-IT', { timeZone: 'Europe/Rome', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date());
@@ -2642,6 +2669,11 @@
     const chiesti = leggiAttese().filter((x) => !x.prova).map((x) => ({ ...x, chiesto: true }));
     [...leggiViaggi(), ...chiesti].filter((v) => v.soluzione && v.data === isoOggi()).forEach(({ soluzione: s, data, chiesto }) => {
       const V = contestoViaggio(s, data, false);
+      // Prova già chiesta: appena il ritardo è vero si salva, senza aspettare l'arrivo (dove poi si aggiorna)
+      if (chiesto && !provaDi(V)) {
+        const r = ritardoDaSalvare(V);
+        if (r && (r.soppresso || r.rit >= 5 || V.persa)) salvaProva(V);
+      }
       // Conta il ritardo misurato all'arrivo: alla stazione del cambio, poi a destinazione
       const punti = [[V.t1, V.r1]];
       if (V.cambio) punti.push([V.ultimo, ritardoVivo(V.ultimo, V.a, 'arrivo', data)]);
@@ -2687,12 +2719,13 @@
   // La scelta nella pagina del rimborso, con quello che è successo dopo averla toccata
   function sceltaProveHtml(V) {
     const chiesta = leggiAttese().some((x) => x.k === chiaveProva(V));
-    if (chiesta && provaDi(V)) {
-      return `<div class="esito verde" style="margin:0 0 10px">${ico('spunta')}<span><b>Prove salvate.</b> <span>Restano in Account, alla voce "Prove di ritardo".</span></span></div>
+    if (provaDi(V) && (chiesta || V.data < isoOggi())) {
+      return `<div class="esito verde" style="margin:0 0 10px">${ico('spunta')}<span><b>Prove salvate.</b> <span>Si trovano in "I miei viaggi", scheda "Prove di ritardo".</span></span></div>
         <button class="btn btn-secondario" id="vedi-prove" style="margin:0">${ico('documento')}Vedi le prove</button>`;
     }
     if (chiesta) {
-      return `<div class="esito blu" style="margin:0">${ico('orologio')}<span><b>Scelta registrata.</b> <span>Per ora i treni di questo viaggio non risultano in ritardo. Se il treno arriva in ritardo, la prova si salva da sola: basta aprire l'app il giorno del viaggio.</span></span></div>`;
+      return `<div class="esito blu" style="margin:0">${ico('orologio')}<span><b>Scelta registrata.</b> <span>La prova si salva da sola se il treno arriva in ritardo: basta aprire l'app il giorno del viaggio.</span></span></div>
+        <button class="btn btn-secondario" id="vedi-prove" style="margin:10px 0 0">${ico('documento')}Vai a "Prove di ritardo"</button>`;
     }
     const passato = V.data < isoOggi() && !provaDi(V);
     return `<button class="btn btn-secondario" id="salva-prove" style="margin:0" ${passato ? 'disabled' : ''}>${ico('documento')}Salva le prove del ritardo per un secondo momento</button>
@@ -2729,9 +2762,6 @@
   }
 
   function provaCorpo(prove) {
-    if (!prove.length) {
-      return '<p class="muto" style="margin:0">Nessun ritardo registrato. In caso di ritardo l\'app salva automaticamente data, treno, orario previsto e orario reale, utili per un eventuale rimborso.</p>';
-    }
     return `${prove.map((p, i) => `<div class="prova">
           <b>${esc(dataIt(p.data))}</b><br>
           Treno ${esc(p.treno)} a ${esc(p.stazione)}: previsto ${esc(p.orario_previsto)}${p.soppresso ? ' <span class="pillola rossa">Soppresso</span>' : `, reale ${esc(p.orario_reale)} <span class="pillola rossa">+${esc(p.ritardo_min)} min</span>`}
@@ -3079,7 +3109,6 @@
       </ul></div>
       ${s === 'viaggiatore' ? `<p class="titolo-gruppo">Viaggi</p>
       <div class="card" style="padding-top:4px;padding-bottom:4px"><ul class="voci">
-        ${voce('prove-acc', 'documento', 'Prove di ritardo')}
         ${voce('#regole', 'regole', 'Regole dei biglietti e rimborsi')}
       </ul></div>` : ''}
       <p class="titolo-gruppo">Aiuto</p>
@@ -3095,7 +3124,6 @@
       <button class="btn btn-secondario" id="esci" style="margin-top:22px">${ico('esci')}Esci</button>
       <p class="piccolo" style="text-align:center">Prototipo DE CIA · dati di prova, nessun costo. <a href="#regia">Area del gruppo (regia)</a></p>`);
     $('esci').addEventListener('click', esci);
-    if ($('prove-acc')) $('prove-acc').addEventListener('click', apriProve);
     $('rivedi-guida').addEventListener('click', rivediGuida);
     $('installa').addEventListener('click', istruzioniHome);
     $('lingua').addEventListener('click', sceltaLingua);
@@ -3537,7 +3565,7 @@
       ['Cosa succede dopo che ho avvisato?', 'Il capotreno legge la richiesta e verifica con la stazione. Ogni passaggio è visibile nella pagina del viaggio e la risposta arriva con una notifica.'],
       ['Passeggeri con disabilità o difficoltà motorie', 'Nella richiesta al capotreno è possibile attivare "Assistenza necessaria", anche in modo permanente da Account, Accessibilità.'],
       ['E se non c\'è internet?', 'La richiesta resta in attesa e viene inviata al ritorno del segnale. È disponibile anche un SMS già compilato.'],
-      ['Quando spetta un rimborso?', 'Nella pagina del viaggio, alla voce "Rimborso", sono indicate le condizioni e la prova del ritardo salvata dall\'app.'],
+      ['Quando spetta un rimborso?', 'Nella pagina del viaggio, alla voce "Rimborso", sono indicate le condizioni. Le prove del ritardo salvate dall\'app sono in "I miei viaggi", scheda "Prove di ritardo".'],
     ];
     mostra(`${tornaAccount()}
       <h1>Domande frequenti</h1>
@@ -3657,7 +3685,7 @@
       disegna(true);
     });
     $('motivo-r').addEventListener('change', (e) => { motivoRimborso = e.target.value; e.target.blur(); ultimaFirma = ''; disegna(true); });
-    if ($('salva-prove')) $('salva-prove').addEventListener('click', () => { salvaProva(V); vibra(6); toast('ok', provaDi(V) ? 'Prove salvate' : 'Scelta registrata'); ultimaFirma = ''; disegna(true); });
+    if ($('salva-prove')) $('salva-prove').addEventListener('click', () => { salvaProva(V); vibra(6); toast('ok', provaDi(V) ? 'Prove salvate' : 'Scelta registrata', 'In "I miei viaggi", scheda "Prove di ritardo".'); ultimaFirma = ''; disegna(true); });
     if ($('vedi-prove')) $('vedi-prove').addEventListener('click', apriProve);
     $('prepara-r').addEventListener('click', () => {
       const giorno = daIso(V.data).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -3789,7 +3817,7 @@
   const PASSI_GUIDA = {
     viaggiatore: [
       { sel: '[data-tour="cerca"]', titolo: 'Aggiungi un treno', testo: 'Scegliere partenza, destinazione e orario e toccare "Trova treni". Poi salvare il viaggio con "Aggiungi ai miei viaggi".' },
-      { sel: '[data-tour="tab-viaggi"]', titolo: 'I miei viaggi', testo: 'Elenco dei viaggi salvati. Quello in corso è in alto, con il ritardo reale. Sotto, i prossimi.' },
+      { sel: '[data-tour="tab-viaggi"]', titolo: 'I miei viaggi', testo: 'Elenco dei viaggi salvati. Quello in corso è in alto, con il ritardo reale. Sotto, i prossimi. Nella seconda scheda, le prove di ritardo.' },
       { sel: '[data-tour="campanella"]', titolo: 'Le notifiche', testo: 'Ritardi, risposte del capotreno e conferme restano disponibili qui.' },
       { sel: '[data-tour="tab-account"]', titolo: 'Account', testo: 'Lingua, aspetto chiaro o scuro, accessibilità, privacy, regole dei biglietti e aiuto.' },
       { sel: '#tasto-aiuto', titolo: 'Serve aiuto?', testo: 'Il punto di domanda in alto a sinistra apre l\'aiuto sul funzionamento dell\'app.' },

@@ -2422,3 +2422,14 @@ html.con-foglio { overflow: hidden; }
 .dove-c > .data-r.si { color: var(--verde-testo); }
 .dove-c > .data-r.no { color: var(--rosso-testo); }
 .data-r svg { width: 15px; height: 15px; flex: none; }
+
+/* I miei viaggi: schede "Prossimi viaggi" e "Prove di ritardo" */
+.schede-v { margin: 4px 0 20px; grid-auto-columns: auto; }
+.schede-v button { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; min-height: 46px; padding: 4px 6px; line-height: 18px; }
+.schede-v button span { min-width: 0; overflow-wrap: anywhere; }
+.schede-v em { flex: none; min-width: 20px; padding: 0 6px; border-radius: 99px; background: var(--blu); color: var(--su-blu); font-style: normal; font-size: 13px; font-weight: 700; line-height: 20px; text-align: center; }
+.attesa-p b { display: block; margin-top: 8px; }
+.attesa-p p { margin: 2px 0 0; }
+.attesa-p .piccolo { margin-top: 8px; }
+.attesa-p .pillola { margin: 0; }
+.attesa-p .pillola svg { width: 15px; height: 15px; }
