@@ -1,10 +1,10 @@
 // DE CIA · Service worker dell'app fiù
 // Fa due cose: tiene l'app apribile anche con poca rete, e mostra le notifiche.
-const CACHE = 'coincidenze-v51';
+const CACHE = 'coincidenze-v52';
 const FILE = ['/app/', '/app/app.css', '/app/app.js', '/app/dati.js', '/app/orari-tratta.js', '/app/coincidenze-ct.js', '/app/tratta.js', '/app/testi-en.js',
   '/app/testi-fr.js',
   '/app/testi-de.js',
-  '/app/testi-es.js', '/app/lingua.js', '/app/manifest.webmanifest', '/app/icone/icona.svg', '/app/icone/icona-192.png', '/app/font/inter-latin.woff2', '/app/font/sora-latin-700.woff2'];
+  '/app/testi-es.js', '/app/lingua.js', '/app/manifest.webmanifest', '/app/icone/icona.svg', '/app/icone/icona-192.png', '/app/icone/badge-96.png', '/app/font/inter-latin.woff2', '/app/font/sora-latin-700.woff2'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILE)).then(() => self.skipWaiting()));
@@ -47,7 +47,7 @@ self.addEventListener('push', (e) => {
     self.registration.showNotification(d.titolo || 'fiù', {
       body: d.testo || '',
       icon: '/app/icone/icona-192.png',
-      badge: '/app/icone/icona-192.png',
+      badge: '/app/icone/badge-96.png',
       tag: 'coincidenze',
       renotify: true,
       data: { link: d.link || '/app/' },

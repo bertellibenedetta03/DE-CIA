@@ -445,3 +445,13 @@ Per il passeggero, in aggiunta a email e password. È l'accesso vero di Google, 
 5. **Dove si legge**: in "Hai perso il treno?", in "Rimborso", in ogni prova di ritardo e nel testo copiato.
 6. **Salvare la prova**: l'opzione compare solo se l'indennizzo è previsto, se manca il prezzo per dirlo, oppure se un treno è soppresso o non ci sono altri treni (rinunciando al viaggio il biglietto è rimborsato). Vale anche per le prove salvate in automatico.
 7. **Per mostrarlo all'esame**: Regia, ritardo 12 min (non previsto) oppure 120 min (previsto), poi il viaggio di prova Bevilacqua-Ferrara delle 6.44.
+
+### H30. Marchio definitivo (30 dicembre 2026)
+
+1. **Da dove viene**: file Figma "Marchio FIUU", pagina "Marchio · Linee guida", marchio positivo (scuro). Colori: segno `#1C1B19`, fondo `#6E95EF`. La versione chiara non si usa sul nostro azzurro: il contrasto è 2,96 a 1 e le linee guida chiedono almeno 3 a 1.
+2. **Icona**: il segno è alto il 75% del riquadro, come nel file di esportazione del Figma (area di rispetto di 2M). Il vettoriale è `app/icone/icona.svg`, i PNG derivano da quello.
+3. **Android** ritaglia l'icona in tondo o in altre forme: usa `icona-maskable-512.png`, con il segno alto il 56%, così non viene tagliato.
+4. **Notifiche su Android**: la barra di stato vuole un segno bianco su trasparente, `badge-96.png`.
+5. **Dentro l'app** il segno è in `app/app.js`, voce `logo`: scelta del profilo, Info sull'app, anteprima degli avvisi.
+6. **Per vedere la nuova icona su iPhone** va tolta e aggiunta di nuovo l'app: i viaggi salvati e l'accesso sul telefono si perdono.
+7. Le linee guida chiedono una versione semplificata sotto i 24 px (linguetta del browser): non è ancora disegnata.
