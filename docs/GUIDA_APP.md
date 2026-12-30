@@ -297,7 +297,7 @@ Le misure delle scritte sono state prese dagli screenshot del caso studio (altez
 4. **Colore di sfondo**: `#FFFCFB`, provvisorio. Il codice ricevuto era `#FFFCGB`, ma nei codici dei colori la lettera G non esiste. Per cambiarlo:
    1. aprire `app/app.css` e cercare `COLORE DI SFONDO`: è la voce `--sfondo`, l'unica che conta per le pagine;
    2. `app/index.html` e `app/manifest.webmanifest` non vanno toccati: contengono il colore primario della schermata iniziale;
-   3. in `app/sw.js` aumentare di uno il numero di `coincidenze-v40`.
+   3. in `app/sw.js` aumentare di uno il numero di `coincidenze-v41`.
 5. **Tema scuro**: stesso colore primario, sfondo quasi nero, testi chiari.
 
 ### H15. Quindicesimo giro (29 dicembre 2026): ritocchi da WhatsApp
@@ -362,3 +362,15 @@ Dove questo punto e H19 dicono cose diverse, vale questo.
 ### H21. Pagina "Rimborso" più veloce (30 dicembre 2026)
 
 La pagina aspettava la risposta del server perché la scheda "Hai perso il treno?" bloccava lo schermo mentre si chiudeva. Ora la pagina si disegna subito. La correzione vale per tutte le schede che, chiudendosi, aprono un'altra pagina.
+
+### H22. Ventunesimo giro (30 dicembre 2026): capotreno, coincidenze vere e risposta unica
+
+Dove questo punto e H20 dicono cose diverse, vale questo.
+
+1. **"Il mio treno"**: ogni stazione di cambio (Mantova, Legnago, Monselice, Padova, Venezia Mestre) è un rettangolo blu piccolo. Toccandolo, nome compreso, escono le coincidenze su fondo chiaro.
+2. **Coincidenze vere**: treni Trenitalia che partono entro 60 minuti, dall'orario ufficiale. File `app/coincidenze-ct.js`, creato da `scripts/aggiorna_coincidenze.py`. Italo non c'è, perché non è in quei dati. A Mantova il 16955 parte: i minuti sono contati dalla sua partenza.
+3. **"A bordo"**: le stazioni di cambio sono sempre visibili, con il numero di persone (senza e con assistenza). Dentro, una coincidenza alla volta, con "Attende" e "Non attende". Niente richieste singole.
+4. **Risposta unica**: vale per tutta la coincidenza e per tutto il giorno. Chi manda la richiesta dopo la riceve in automatico. Se il capotreno la cambia, cambia per tutti. Per ricominciare una prova da zero: Regia, "Azzera".
+5. **Dove sta la risposta**: in una riga segnaposto di `app_richieste` (`viaggiatore_id = risposta-capotreno`, stato `annullata`, nome `risposta|stazione`). Nessun file SQL da eseguire. Le richieste dei passeggeri sono tutte di Monselice, perché i viaggi dell'app cambiano lì.
+6. **"Cambia treno"**: rosso, con conferma.
+7. **Schede a comparsa**: la pagina sotto resta ferma. Treni successivi con dissolvenza più leggera.
