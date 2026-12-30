@@ -1621,7 +1621,10 @@
   function rinfrescaVivo() {
     if (alNuovoVivo) { alNuovoVivo(); return; }
     if (paginaCorrente === 'viaggio' || paginaCorrente === 'soluzione') { ultimaFirma = ''; disegna(); return; }
-    if (['home', 'viaggi'].includes(paginaCorrente)) leggiViaggi().filter((v) => v.soluzione && viaggioInCorso(v)).forEach((v) => caricaVivo(v.soluzione.tratti, v.data));
+    if (!['home', 'viaggi', 'rimborso'].includes(paginaCorrente)) return;
+    leggiViaggi().filter((v) => v.soluzione && viaggioInCorso(v)).forEach((v) => caricaVivo(v.soluzione.tratti, v.data));
+    // Prove chieste: si controllano anche a viaggio finito o tolto dall'elenco
+    leggiAttese().filter((x) => !x.prova && x.data === isoOggi() && oraRoma() >= x.soluzione.partenza).forEach((x) => caricaVivo(x.soluzione.tratti, x.data));
   }
   const vivoDi = (numero, data) => (data === isoOggi() && vivo[numero] ? vivo[numero].dati : null);
   // Il ritardo in una stazione: { rit, fatto } | { soppresso } | null se il treno non è ancora partito
@@ -1691,12 +1694,12 @@
     partenza: minuti(x.partenza), arrivo: minuti(x.arrivo), nomi: x.treni, cambio: x.cambio, da: D.viaggio.cambio, regionale: true,
   }));
   // I treni dopo quello previsto: dalla stazione del cambio, o dalla partenza se il viaggio è diretto
-  function alternativeVere({ s, data, t1, t2, cambio, rit1, piedi, a }) {
+  function alternativeVere({ s, data, t1, t2, cambio, rit1, piedi, a }, daSubito) {
     const giorno = daIso(data);
     if (!TR || !TR.inOrario(giorno)) return [];
     const da = cambio ? cambio.stazione : t1.da;
     const previsto = cambio ? t2.partenza : t1.partenza;
-    const pronto = Math.max(cambio ? t1.arrivo + rit1 + piedi : 0, data === isoOggi() ? oraRoma() : 0);
+    const pronto = Math.max(cambio ? t1.arrivo + rit1 + piedi : 0, data === isoOggi() && !daSubito ? oraRoma() : 0);
     return TR.giornata(da, a, giorno, { cambioMin: 5 })
       .filter((x) => x.partenza > previsto && x.partenza >= pronto && x.arrivo > s.arrivo)
       .slice(0, 8)
@@ -2271,7 +2274,7 @@
           <p translate="no">${daMinuti(v.partenza)} ${esc(v.tratti[0].da)} → ${daMinuti(v.arrivo)} ${esc(v.tratti[v.tratti.length - 1].a)}</p>
           <p class="piccolo">La prova si salva da sola se il treno arriva in ritardo: basta aprire l'app il giorno del viaggio.</p>
         </div>`).join('')}
-      ${prove.length ? `<div class="card">${provaCorpo(prove)}</div>` : ''}
+      ${provaCorpo(prove)}
       ${prove.length || attese.length ? '' : `<div class="vuoto"><div class="icona-vuoto">${ico('documento')}</div><p class="sottotitolo" style="margin:0 0 4px;color:var(--testo)">Nessuna prova salvata</p><p class="muto">Le prove si salvano dalla pagina del viaggio: "Hai perso il treno?", poi "Rimborso".</p></div>`}`);
     collegaSchedeViaggi();
     collegaProva(schermo, prove);
@@ -2665,6 +2668,46 @@
   const leggiProveVere = () => leggiJson('coinc_prove_vere', []) || [];
   const tutteProve = () => [...leggiProveVere(), ...leggiProve()]
     .filter((x, i, l) => l.findIndex((y) => y.data === x.data && y.treno === x.treno && y.stazione === x.stazione) === i).sort((x, y) => (x.data < y.data ? 1 : -1));
+  // Il primo treno utile dopo la coincidenza persa. Conta da quando si arriva al cambio, non da
+  // quando si apre l'app: altrimenti, aprendola tardi, la prova direbbe un treno sbagliato
+  const successivoProva = (V) => (V.prova ? V.alternative : alternativeVere(V, true))[0] || null;
+  function creaProva(V, { t, rit, soppresso, stima, persa }) {
+    const alt = persa ? successivoProva(V) : null;
+    return {
+      data: V.data, treno: t.numero, stazione: t.a, orario_previsto: daMinuti(t.arrivo), orario_reale: soppresso ? null : daMinuti(t.arrivo + rit), ritardo_min: rit, soppresso: Boolean(soppresso), stima: Boolean(stima),
+      coincidenza_persa: persa, destinazione: V.a, arrivo_previsto: daMinuti(V.s.arrivo), arrivo_reale: alt ? daMinuti(alt.arrivo) : null, successivo: alt ? alt.nomi : null,
+      ...viaggioDellaProva(V.s), creata_il: new Date().toISOString(), vera: !V.prova,
+    };
+  }
+  const viaggioDellaProva = (v) => ({ da: v.tratti[0].da, partenza: daMinuti(v.partenza),
+    treni: v.tratti.map((t) => ({ nome: `${t.nome_categoria || ''} ${t.numero}`.trim(), numero: t.numero, da: t.da, partenza: daMinuti(t.partenza), a: t.a, arrivo: daMinuti(t.arrivo) })) });
+  // Le prove salvate prima del 30/12 (e quelle del viaggio di prova) non hanno il viaggio intero: si ricostruisce
+  function provaIntera(p) {
+    const x = { ...p };
+    if (!x.treni) {
+      const v = [...leggiViaggi(), ...(leggiJson('coinc_prove_attese', []) || [])].find((y) => y.soluzione && y.data === p.data && y.soluzione.tratti.some((t) => t.numero === p.treno));
+      const T = D.viaggio.treni;
+      if (v) Object.assign(x, viaggioDellaProva(v.soluzione));
+      else if (p.treno === T[0].numero && p.destinazione === T[1].a && !p.vera) {
+        const o = (h) => daMinuti(minuti(h));
+        Object.assign(x, { da: T[0].da, partenza: o(T[0].partenza), treni: T.map((t) => ({ nome: t.nome.split(t.numero)[0] + t.numero, numero: t.numero, da: t.da, partenza: o(t.partenza), a: t.a, arrivo: o(t.arrivo) })) });
+      }
+    }
+    if (x.coincidenza_persa && x.arrivo_reale && !x.successivo && TR && TR.inOrario(daIso(x.data))) {
+      const y = TR.giornata(x.stazione, x.destinazione, daIso(x.data), { cambioMin: 5 }).find((z) => z.arrivo === minuti(x.arrivo_reale));
+      if (y) x.successivo = y.tratti.map((t) => `${t.nome_categoria} ${t.numero}`).join(' + ');
+    }
+    // Il ritardo che conta: all'arrivo finale se la coincidenza è persa, altrimenti quello del treno
+    x.finale = Boolean(x.coincidenza_persa && x.arrivo_reale);
+    x.luogo = x.finale || x.soppresso ? x.destinazione : x.stazione;
+    x.previsto = x.finale || x.soppresso ? x.arrivo_previsto : x.orario_previsto;
+    x.effettivo = x.finale ? x.arrivo_reale : x.orario_reale;
+    x.totale = x.finale ? (minuti(x.arrivo_reale) - minuti(x.arrivo_previsto) + 1440) % 1440 : x.soppresso ? null : x.ritardo_min;
+    const i = (x.treni || []).findIndex((t) => t.numero === x.treno);
+    x.persoT = x.coincidenza_persa && i >= 0 ? x.treni[i + 1] || null : null;
+    x.misurato = x.stima === false;
+    return x;
+  }
   function registraProve() {
     const chiesti = leggiAttese().filter((x) => !x.prova).map((x) => ({ ...x, chiesto: true }));
     [...leggiViaggi(), ...chiesti].filter((v) => v.soluzione && v.data === isoOggi()).forEach(({ soluzione: s, data, chiesto }) => {
@@ -2676,18 +2719,15 @@
       }
       // Conta il ritardo misurato all'arrivo: alla stazione del cambio, poi a destinazione
       const punti = [[V.t1, V.r1]];
-      if (V.cambio) punti.push([V.ultimo, ritardoVivo(V.ultimo, V.a, 'arrivo', data)]);
+      // Con la coincidenza persa il secondo treno è partito senza il passeggero: il suo ritardo non conta
+      if (V.cambio && !V.persa) punti.push([V.ultimo, ritardoVivo(V.ultimo, V.a, 'arrivo', data)]);
       punti.forEach(([t, r], i) => {
         if (!r || !r.fatto || (r.rit < (chiesto ? 1 : 5) && !(i === 0 && V.persa))) return;
         const persa = i === 0 && Boolean(V.cambio) && V.persa;
-        const p = {
-          data, treno: t.numero, stazione: t.a, orario_previsto: daMinuti(t.arrivo), orario_reale: daMinuti(t.arrivo + r.rit), ritardo_min: r.rit,
-          coincidenza_persa: persa, destinazione: V.a, arrivo_previsto: daMinuti(s.arrivo), arrivo_reale: persa && V.alternative[0] ? daMinuti(V.alternative[0].arrivo) : null,
-          creata_il: new Date().toISOString(), vera: true,
-        };
+        const p = creaProva(V, { t, rit: r.rit, stima: false, persa });
         const l = leggiProveVere();
         const gia = l.find((x) => x.data === data && x.treno === p.treno && x.stazione === p.stazione);
-        if (gia && gia.ritardo_min === p.ritardo_min && gia.coincidenza_persa === persa) return;
+        if (gia && gia.stima === false && gia.ritardo_min === p.ritardo_min && gia.coincidenza_persa === persa) return;
         scrivi('coinc_prove_vere', JSON.stringify([p, ...l.filter((x) => x !== gia)].slice(0, 30)));
       });
     });
@@ -2701,19 +2741,15 @@
     const punti = V.prova ? [[V.t1, { rit: V.rit1 }]]
       : [[V.t1, V.r1], ...(V.cambio ? [[V.t2, ritardoVivo(V.t2, V.t2.da, 'partenza', V.data)], [V.ultimo, ritardoVivo(V.ultimo, V.a, 'arrivo', V.data)]] : [])];
     const x = punti.find(([, r]) => r && r.soppresso) || punti.find(([, r]) => r && r.rit > 0);
-    return x ? { t: x[0], rit: x[1].rit || 0, soppresso: Boolean(x[1].soppresso) } : null;
+    // Misurato solo se il treno è già arrivato in quella stazione (per il secondo treno, alla partenza è una stima)
+    return x ? { t: x[0], rit: x[1].rit || 0, soppresso: Boolean(x[1].soppresso), stima: x[1].soppresso ? false : !(x[1].fatto && x !== (V.cambio && punti[1])) } : null;
   }
   function salvaProva(V) {
     const k = chiaveProva(V);
     if (V.data >= isoOggi()) scrivi('coinc_prove_attese', JSON.stringify([{ k, soluzione: V.s, data: V.data, prova: Boolean(V.prova) }, ...leggiAttese().filter((x) => x.k !== k)].slice(0, 10)));
     const r = ritardoDaSalvare(V);
     if (provaDi(V) || !r) return;
-    const persa = Boolean(V.cambio) && V.persa;
-    const p = {
-      data: V.data, treno: r.t.numero, stazione: r.t.a, orario_previsto: daMinuti(r.t.arrivo), orario_reale: r.soppresso ? null : daMinuti(r.t.arrivo + r.rit), ritardo_min: r.rit, soppresso: r.soppresso,
-      coincidenza_persa: persa, destinazione: V.a, arrivo_previsto: daMinuti(V.s.arrivo), arrivo_reale: persa && V.alternative[0] ? daMinuti(V.alternative[0].arrivo) : null,
-      creata_il: new Date().toISOString(), vera: !V.prova,
-    };
+    const p = creaProva(V, { ...r, persa: Boolean(V.cambio) && V.persa });
     scrivi('coinc_prove_vere', JSON.stringify([p, ...leggiProveVere()].slice(0, 30)));
   }
   // La scelta nella pagina del rimborso, con quello che è successo dopo averla toccata
@@ -2752,23 +2788,51 @@
   }
 
   const dataIt = (d) => new Date(`${d}T12:00:00`).toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-  function testoProva(p) {
-    // Il testo da copiare resta in italiano: serve per Trenitalia
-    const dataItaliana = new Date(`${p.data}T12:00:00`).toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-    let t = `Prova di ritardo (app ${D.nome_app}, DE CIA)\nData: ${dataItaliana}\nTreno: ${p.treno}, arrivo a ${p.stazione}\nOrario previsto: ${p.orario_previsto}\n${p.soppresso ? 'Treno soppresso' : `${p.vera ? 'Orario reale (ViaggiaTreno)' : 'Orario reale previsto dall\'app'}: ${p.orario_reale} (+${p.ritardo_min} min)`}`;
-    if (p.coincidenza_persa) t += `\nCoincidenza persa a ${p.stazione}. Arrivo a ${p.destinazione}: previsto ${p.arrivo_previsto}${p.arrivo_reale ? `, con il treno successivo ${p.arrivo_reale}` : ''}`;
-    t += `\nRegistrato il ${new Date(p.aggiornata_il || p.creata_il).toLocaleString('it-IT')}`;
-    return t;
+  const fonteProva = (p) => (p.vera ? 'Salvata in automatico con il ritardo reale di ViaggiaTreno. Per il rimborso fa fede il dato dell\'impresa ferroviaria.'
+    : 'Salvata in automatico. Nel prototipo il ritardo è quello impostato dalla Regia: per un rimborso vero fa fede il dato di Trenitalia.');
+  // Il testo da copiare: la prova intera. Resta in italiano, perché serve per l'impresa ferroviaria
+  function testoProva(p0) {
+    const p = provaIntera(p0);
+    const giorno = new Date(`${p.data}T12:00:00`).toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    const r = [`Prova di ritardo (app ${D.nome_app}, DE CIA)`, `Data: ${giorno}`];
+    if (p.da) r.push(`Viaggio: ${p.da} → ${p.destinazione}, partenza ${p.partenza}, arrivo previsto ${p.arrivo_previsto}`);
+    (p.treni || []).forEach((t, i) => r.push(`Treno ${i + 1}: ${t.nome}, ${t.da} ${t.partenza} → ${t.a} ${t.arrivo}`));
+    r.push('');
+    if (p.totale !== null) r.push(`Ritardo all'arrivo a ${p.luogo}: ${p.totale} min`);
+    r.push(`Arrivo previsto a ${p.luogo}: ${p.previsto}`);
+    if (p.effettivo) r.push(`${p.finale ? 'Arrivo con il treno successivo' : p.misurato ? 'Arrivo effettivo' : 'Arrivo stimato'}: ${p.effettivo}${p.finale ? ' (orario previsto)' : ''}`);
+    r.push('', 'Causa del ritardo:');
+    r.push(p.soppresso ? `- Treno ${p.treno} soppresso` : `- Treno ${p.treno} in ritardo a ${p.stazione}: previsto ${p.orario_previsto}, ${p.misurato ? 'effettivo' : 'stimato'} ${p.orario_reale} (+${p.ritardo_min} min)`);
+    if (p.coincidenza_persa) r.push(`- Coincidenza persa a ${p.stazione}${p.persoT ? `: treno ${p.persoT.numero} delle ${p.persoT.partenza}` : ''}`);
+    if (p.finale) r.push(`- Treno successivo${p.successivo ? `: ${p.successivo}` : ''}, arrivo a ${p.destinazione} alle ${p.arrivo_reale}`);
+    r.push('', `Fonte: ${p.vera ? 'ritardo di ViaggiaTreno, orario ufficiale Trenitalia' : 'viaggio di prova, ritardo impostato dalla Regia'}`, `Registrato il ${new Date(p.aggiornata_il || p.creata_il).toLocaleString('it-IT')}`);
+    return r.join('\n');
   }
 
+  // La scheda di una prova: quanto ritardo, orario previsto e di arrivo, e da cosa nasce
   function provaCorpo(prove) {
-    return `${prove.map((p, i) => `<div class="prova">
-          <b>${esc(dataIt(p.data))}</b><br>
-          Treno ${esc(p.treno)} a ${esc(p.stazione)}: previsto ${esc(p.orario_previsto)}${p.soppresso ? ' <span class="pillola rossa">Soppresso</span>' : `, reale ${esc(p.orario_reale)} <span class="pillola rossa">+${esc(p.ritardo_min)} min</span>`}
-          ${p.coincidenza_persa && p.arrivo_reale ? `<br>Coincidenza persa: a ${esc(p.destinazione)} alle ${esc(p.arrivo_reale)} invece che alle ${esc(p.arrivo_previsto)}` : ''}
-          <div class="fila-bottoni" style="margin-top:10px"><button class="btn btn-secondario btn-piccolo" data-copia="${i}">Copia il testo</button>${navigator.share ? `<button class="btn btn-secondario btn-piccolo" data-condividi="${i}">Condividi</button>` : ''}</div>
-        </div>`).join('')}
-      <p class="piccolo" style="margin:8px 0 0">${prove.some((p) => !p.vera) ? 'Salvata in automatico. Nel prototipo il ritardo è quello impostato dalla Regia: per un rimborso vero fa fede il dato di Trenitalia.' : 'Salvata in automatico con il ritardo reale di ViaggiaTreno. Per il rimborso fa fede il dato dell\'impresa ferroviaria.'}</p>`;
+    return prove.map((p0, i) => {
+      const p = provaIntera(p0);
+      const passo = (cls, titolo, sotto, lato) => `<li class="${cls}"><span class="t-pg"><b>${titolo}</b>${sotto ? `<small>${sotto}</small>` : ''}</span>${lato || ''}</li>`;
+      return `<article class="card prova">
+          <p class="data-pg">${esc(dataIt(p.data))}</p>
+          ${p.da ? `<h2 translate="no">${esc(p.da)} → ${esc(p.destinazione)}</h2>` : ''}
+          <div class="tot-pg"><b>${p.totale === null ? 'Treno soppresso' : `+${esc(p.totale)} min`}</b>${p.totale === null ? '' : `<span>Ritardo all'arrivo a ${esc(p.luogo)}</span>`}</div>
+          <div class="ore-pg">
+            <div><small>Arrivo previsto</small><b>${esc(p.previsto)}</b></div>
+            ${p.effettivo ? `${ico('avanti')}<div class="dopo-pg"><small>${p.finale ? 'Arrivo con il treno successivo' : p.misurato ? 'Arrivo effettivo' : 'Arrivo stimato'}</small><b>${esc(p.effettivo)}</b></div>` : ''}
+          </div>
+          <h3>Causa del ritardo</h3>
+          <ol class="passi-pg">
+            ${p.soppresso ? passo('rosso', `Treno ${esc(p.treno)} soppresso`)
+              : passo('rosso', `Treno ${esc(p.treno)} in ritardo`, `<span>Arrivo a ${esc(p.stazione)}</span> <span translate="no">${esc(p.orario_previsto)} → ${esc(p.orario_reale)}</span>`, `<span class="pillola rossa">+${esc(p.ritardo_min)} min</span>`)}
+            ${p.coincidenza_persa ? passo('rosso', 'Coincidenza persa', p.persoT ? `<span>Treno ${esc(p.persoT.numero)} delle ${esc(p.persoT.partenza)}</span>` : '') : ''}
+            ${p.finale ? passo('', 'Treno successivo', `${p.successivo ? `<span translate="no">${esc(p.successivo)}</span> · ` : ''}<span>Orario previsto</span>`) : ''}
+          </ol>
+          <div class="fila-bottoni"><button class="btn btn-secondario btn-piccolo" data-copia="${i}">${ico('documento')}Copia il testo</button>${navigator.share ? `<button class="btn btn-secondario btn-piccolo" data-condividi="${i}">Condividi</button>` : ''}</div>
+          <p class="piccolo">${fonteProva(p)}</p>
+        </article>`;
+    }).join('');
   }
 
   function collegaProva(radice, prove) {

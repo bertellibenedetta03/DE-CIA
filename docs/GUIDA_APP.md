@@ -297,7 +297,7 @@ Le misure delle scritte sono state prese dagli screenshot del caso studio (altez
 4. **Colore di sfondo**: `#FFFCFB`, provvisorio. Il codice ricevuto era `#FFFCGB`, ma nei codici dei colori la lettera G non esiste. Per cambiarlo:
    1. aprire `app/app.css` e cercare `COLORE DI SFONDO`: è la voce `--sfondo`, l'unica che conta per le pagine;
    2. `app/index.html` e `app/manifest.webmanifest` non vanno toccati: contengono il colore primario della schermata iniziale;
-   3. in `app/sw.js` aumentare di uno il numero di `coincidenze-v47`.
+   3. in `app/sw.js` aumentare di uno il numero di `coincidenze-v48`.
 5. **Tema scuro**: stesso colore primario, sfondo quasi nero, testi chiari.
 
 ### H15. Quindicesimo giro (29 dicembre 2026): ritocchi da WhatsApp
@@ -427,3 +427,10 @@ Per il passeggero, in aggiunta a email e password. È l'accesso vero di Google, 
 2. Una scelta fatta prima del ritardo compare nella stessa scheda come "In attesa": la prova si salva da sola se il treno arriva in ritardo, aprendo l'app il giorno del viaggio.
 3. Dopo il salvataggio, nella pagina del rimborso, un messaggio dice dove si trova la prova e un bottone ci porta.
 4. La voce "Prove di ritardo" non è più in Account. Le prove dei viaggi veri restano solo sul telefono.
+
+### H28. La prova di ritardo più chiara (30 dicembre 2026)
+
+1. **In grande** il ritardo totale all'arrivo. Sotto, affiancati, "Arrivo previsto" e l'orario di arrivo.
+2. **Con la coincidenza persa** l'arrivo è quello del treno successivo, preso dall'orario ufficiale: l'app non sa se il passeggero l'ha preso davvero, quindi è scritto "Arrivo con il treno successivo". Negli altri casi è "Arrivo effettivo" se ViaggiaTreno l'ha registrato, "Arrivo stimato" se il treno era ancora in viaggio. Si aggiorna all'arrivo, se l'app è aperta quel giorno.
+3. **"Causa del ritardo"**: a tappe, primo treno in ritardo, coincidenza persa, treno successivo.
+4. **"Copia il testo"** copia la prova intera: giorno, viaggio, treni, orari, ritardo, causa e fonte. Resta in italiano.
