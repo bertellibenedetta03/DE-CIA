@@ -3201,6 +3201,7 @@
   const PRIVACY = [
     ['utente', 'Chi gestisce i dati', [
       'Il gruppo DE CIA, per un progetto universitario. fiù è un prototipo e non è un servizio di Trenitalia.',
+      'Email: gruppodecia@gmail.com (indirizzo di esempio, non attivo). Per scrivere davvero al gruppo c\'è il bottone in fondo alla pagina.',
     ]],
     ['home', 'Cosa resta sul telefono', [
       'Nome, email, viaggi salvati, ricerche, stazioni preferite, posizione e impostazioni.',
@@ -3234,7 +3235,7 @@
     ]],
     ['documento', 'Perché e per quanto tempo', [
       'I dati servono a fornire le funzioni richieste. Posizione, notifiche e assistenza si basano sul consenso, che si può ritirare in qualsiasi momento.',
-      'I dati nell\'archivio del gruppo non si cancellano ancora da soli: vengono cancellati a mano, anche su richiesta.',
+      'I dati nell\'archivio del gruppo vengono cancellati entro un mese dopo l\'esame, o prima su richiesta.',
     ]],
     ['spunta', 'I diritti sui propri dati', [
       'È possibile chiedere di vedere, correggere, ricevere, limitare o cancellare i propri dati, oppure opporsi al loro uso.',
