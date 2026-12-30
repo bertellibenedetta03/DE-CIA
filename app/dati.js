@@ -92,20 +92,6 @@
       online: 'https://www.trenitalia.com/',
     },
 
-    // Per il capotreno: tutta la corsa del 16955 e le coincidenze possibili a Monselice.
-    // Orari veri (stessa fonte GTFS). I binari delle altre coincidenze sono da verificare.
-    corsa_capotreno: [
-      ['Mantova', '5.37', 'nodo'], ['Legnago', '6.33', 'nodo'], ['Bevilacqua', '6.44'], ['Montagnana', '6.50'],
-      ['Saletto', '7.01'], ['Ospedaletto Euganeo', '7.07'], ['Este', '7.13'], ['Monselice', '7.21', 'coincidenze'],
-      ['Padova', '7.40', 'nodo'], ['Mira Mirano', '8.13'], ['Venezia Mestre', '8.22', 'nodo'],
-    ],
-    coincidenze_monselice: [
-      { numero: '3963', tipo: 'Regionale Veloce', partenza: nuovoOrario ? '7.29' : '7.30', verso: 'Bologna Centrale', fermate: 'Rovigo 7.41 · Ferrara 8.16 · Bologna 8.55', binario: '1' },
-      { numero: '3960', tipo: 'Regionale Veloce', partenza: '7.28', verso: 'Venezia Santa Lucia', fermate: 'Padova 7.51 · Venezia Mestre 8.07', binario: null },
-      { numero: '17076', tipo: 'Regionale', partenza: '7.50', verso: 'Venezia Santa Lucia', fermate: 'Battaglia Terme 7.54 · Abano Terme 8.10', binario: null },
-      { numero: '17017', tipo: 'Regionale', partenza: '8.09', verso: 'Rovigo', fermate: 'Sant\'Elena-Este 8.15 · Stanghella 8.21 · Rovigo 8.33', binario: null },
-    ],
-
     // Il disegno del treno e la carrozza giusta per scendere vicino alle scale.
     // DA VERIFICARE a Monselice (settimana 2, Stefano): quante carrozze ha il treno,
     // se il numero sopra le porte parte da 1 in testa, dove sono le scale del sottopasso.

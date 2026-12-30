@@ -2342,7 +2342,7 @@ p.verso-tc { display: flex; align-items: center; gap: 10px; margin: 0 0 18px; fo
 #schermo .momento-azione .perso .btn { margin-bottom: 0; }
 .tappa-v > .perso { margin-top: 0; }
 /* Treni successivi: testi più piccoli su una riga, l'ultima tessera sfuma */
-.binari-a.sfuma-a { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 96px), transparent 98%); mask-image: linear-gradient(90deg, #000 calc(100% - 96px), transparent 98%); }
+.binari-a.sfuma-a { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 52px), rgba(0, 0, 0, 0.4)); mask-image: linear-gradient(90deg, #000 calc(100% - 52px), rgba(0, 0, 0, 0.4)); }
 .tessera-a { padding: 12px 6px; }
 .tessera-a b, .tessera-a b.orario-ta { font-size: 26px; line-height: 32px; letter-spacing: -0.02em; }
 .tessera-a span { font-size: 13px; line-height: 17px; font-weight: 500; }
@@ -2356,24 +2356,6 @@ p.verso-tc { display: flex; align-items: center; gap: 10px; margin: 0 0 18px; fo
 /* ---------- Giro 21 ---------- */
 /* Tutto il biglietto, dalla partenza all'arrivo, dentro un rettangolo azzurro chiaro */
 .biglietto-v { margin: 4px -10px 22px; padding: 10px; border-radius: 28px; background: var(--blu-tenue); }
-/* Capotreno: il rettangolo sporge un poco dalla lista, che quindi non deve tagliarlo */
-.barra-f .linea-f { overflow: visible; }
-/* Stazione di cambio e tendina formano un solo rettangolo, in evidenza sulla linea */
-.barra-f .linea-f li.forte { margin: 10px -8px 0; padding: 14px 14px 14px 12px; border-radius: 20px 20px 0 0; background: var(--blu); color: var(--su-blu); }
-.barra-f .linea-f li.forte::before { content: none; }
-.barra-f .linea-f li.forte .pallino { opacity: 1; margin-left: 0; width: 16px; height: 16px; background: #fff; border: 3px solid var(--su-blu); }
-.linea-f li.forte .nome-f { gap: 0; }
-.barra-f .linea-f li.forte .nome-f > span, .barra-f .linea-f li.forte .ora-f, .barra-f .linea-f li.forte .ora-f b { color: var(--su-blu); font-weight: 700; font-size: 24px; line-height: 30px; letter-spacing: -0.02em; }
-.sopra-f { font-size: 14px; line-height: 18px; font-weight: 500; color: var(--su-blu); }
-.barra-f .linea-f li.tendina-ct { margin: 0 -8px 12px; padding: 0; border: 2px solid var(--blu); border-top: 0; border-radius: 0 0 20px 20px; background: var(--blu-tenue); overflow: hidden; }
-.barra-f .linea-f li.tendina-ct::before { content: none; }
-.tendina-ct summary { list-style: none; display: flex; align-items: center; cursor: pointer; color: var(--testo); }
-.tendina-ct summary::-webkit-details-marker { display: none; }
-.tendina-ct summary > svg { flex: none; width: 20px; height: 20px; transform: rotate(90deg); transition: transform 0.25s ease; }
-.tendina-ct details[open] > summary > svg { transform: rotate(-90deg); }
-.tendina-ct > details > summary { gap: 10px; min-height: 52px; padding: 10px 14px; }
-.tendina-ct > details > summary b { flex: 1; font-size: 17px; font-weight: 700; }
-.tot-ct { padding: 3px 11px; border-radius: 99px; background: var(--card); font-size: 14px; line-height: 20px; font-weight: 600; }
 /* Ogni coincidenza è una scheda che si apre */
 .n-cv { display: inline-flex; align-items: center; gap: 3px; padding: 3px 9px; border-radius: 99px; background: var(--blu); color: var(--su-blu); font-size: 14px; line-height: 20px; font-weight: 700; }
 .n-cv svg { width: 16px; height: 16px; }
@@ -2397,7 +2379,42 @@ p.verso-tc { display: flex; align-items: center; gap: 10px; margin: 0 0 18px; fo
 .conta-cv svg { width: 16px; height: 16px; flex: none; }
 .conta-cv .zero { color: var(--testo-2); }
 #schermo .dentro-cv .btn { margin: 10px 0 0; }
-/* Le altre stazioni con coincidenze restano in secondo piano */
-.barra-f .coinc-f summary { color: var(--testo-2); font-weight: 500; }
-.gruppo-ct { scroll-margin-top: 76px; }
 @media (prefers-reduced-motion: reduce) { .dentro-cv { animation: none; } }
+
+/* ---------- Giro 22 ---------- */
+/* Con una scheda aperta la pagina sotto resta ferma */
+html.con-foglio { overflow: hidden; }
+/* Capotreno: ogni stazione di cambio è un rettangolo blu; toccandolo escono le coincidenze su fondo chiaro */
+.barra-f .linea-f { overflow: visible; }
+.barra-f .linea-f li.cambio-ct { display: block; min-height: 0; margin: 5px -8px; padding: 0; }
+.barra-f .linea-f li.cambio-ct::before { content: none; }
+.staz-ct { border-radius: 14px; background: var(--blu); scroll-margin-top: 76px; }
+.staz-ct[open] { background: var(--blu-tenue); box-shadow: inset 0 0 0 2px var(--blu); }
+.staz-ct summary { list-style: none; display: flex; align-items: center; cursor: pointer; }
+.staz-ct summary::-webkit-details-marker { display: none; }
+.staz-ct summary > svg { flex: none; width: 18px; height: 18px; transform: rotate(90deg); transition: transform 0.25s ease; }
+.staz-ct[open] > summary > svg, .coinc-v[open] > summary > svg { transform: rotate(-90deg); }
+.staz-ct > summary { gap: 8px; min-height: 44px; padding: 8px 12px; border-radius: 14px; background: var(--blu); color: var(--su-blu); }
+.staz-ct[open] > summary { border-radius: 14px 14px 0 0; }
+.barra-f .staz-ct > summary .pallino { flex: none; width: 14px; height: 14px; margin: 0 6px 0 0; border: 3px solid var(--su-blu); border-radius: 50%; background: #fff; }
+.nome-st { flex: 1; min-width: 0; }
+.nome-st b, .ora-st { font-size: 17px; line-height: 22px; font-weight: 700; }
+.nome-st small { display: block; font-size: 14px; line-height: 18px; font-variant-numeric: tabular-nums; }
+.ora-st { font-variant-numeric: tabular-nums; }
+.n-st { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 99px; background: #fff; color: #1F2125; font-size: 15px; line-height: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.n-st svg { width: 17px; height: 17px; }
+.n-st.zero { background: rgba(255, 255, 255, 0.4); font-weight: 500; }
+.lista-ct { padding: 8px; }
+.lista-ct > .piccolo { margin: 4px 6px; }
+.coinc-v { scroll-margin-top: 76px; }
+.lista-bordo { display: grid; gap: 10px; }
+.lista-bordo .staz-ct > summary { min-height: 60px; padding: 9px 14px; }
+.lista-bordo .nome-st b { font-size: 19px; line-height: 24px; }
+.dentro-cv .nota-sb { margin: 10px 0 0; }
+.dentro-cv .risposte-g { margin: 10px 0 0; }
+#schermo .dentro-cv .risposte-g .btn { margin: 0; }
+.dentro-cv .piede-r { margin: 10px 0 0; }
+.dove-c > .data-r { display: inline-flex; align-items: center; gap: 4px; margin-top: 3px; font-weight: 600; color: var(--testo); }
+.dove-c > .data-r.si { color: var(--verde-testo); }
+.dove-c > .data-r.no { color: var(--rosso-testo); }
+.data-r svg { width: 15px; height: 15px; flex: none; }

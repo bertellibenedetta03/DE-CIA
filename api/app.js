@@ -5,7 +5,8 @@
 //   GET  ?azione=stato&vid=...   stato del viaggio, richieste attive, la mia richiesta
 //   POST ?azione=richiesta       il viaggiatore avvisa il capotreno
 //   POST ?azione=annulla         il viaggiatore annulla la sua richiesta
-//   POST ?azione=rispondi        il capotreno risponde a tutte le richieste del cambio
+//   POST ?azione=rispondi        il capotreno risponde a tutte le richieste di una coincidenza;
+//                                chi manda la richiesta dopo riceve subito la stessa risposta
 //   POST ?azione=regia           la Regia cambia il ritardo o azzera la prova
 //   POST ?azione=push-iscrivi    un telefono attiva le notifiche
 //   POST ?azione=push-prova      manda una notifica di prova a questo telefono
@@ -112,6 +113,15 @@ async function con007(fn) {
 const linguaDa = (l) => (['en', 'fr', 'de', 'es'].includes(l) ? l : 'it');
 const lista = (arr) => `(${arr.join(',')})`;
 
+// L'ultima risposta del capotreno per ogni coincidenza vale per tutto il giorno. Sta in una riga
+// "segnaposto" di app_richieste (nessuna tabella nuova): non è una richiesta e non compare mai.
+// Lo stato della riga è "annullata"; la risposta e la stazione sono nel campo nome: "confermata|Monselice".
+const SEGNAPOSTO = 'risposta-capotreno';
+const RISPOSTE_GRUPPO = ['stiamo_chiedendo', 'confermata', 'rifiutata', 'non_serve_piu'];
+const STAZIONI_CT = ['Mantova', 'Legnago', 'Monselice', 'Padova', 'Venezia Mestre'];
+// I viaggi dell'app cambiano a Monselice: le richieste dei passeggeri sono tutte di questa stazione
+const STAZIONE_RICHIESTE = 'Monselice';
+
 async function leggiViaggio() {
   let [v] = await sb(`app_viaggio?id=eq.${VIAGGIO}&select=*`);
   if (!v) {
@@ -179,7 +189,7 @@ function pushAiViaggiatori(vids, stato) {
 // ---------- Utilità ----------
 
 function validoVid(v) {
-  return typeof v === 'string' && /^[A-Za-z0-9-]{8,64}$/.test(v);
+  return typeof v === 'string' && v !== SEGNAPOSTO && /^[A-Za-z0-9-]{8,64}$/.test(v);
 }
 
 function intero(v, min, max) {
@@ -207,6 +217,13 @@ function numeroSms() {
 const giornoRoma = (d) => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Rome' }).format(new Date(d));
 const oggiRoma = () => giornoRoma(Date.now());
 
+// L'inizio della giornata italiana, con l'ora solare o legale giusta
+function mezzanotteRoma() {
+  const oggi = oggiRoma();
+  const estate = new Date(`${oggi}T00:00:00+02:00`);
+  return (giornoRoma(estate) === oggi ? estate : new Date(`${oggi}T00:00:00+01:00`)).toISOString();
+}
+
 function piuMinuti(hmm, min) {
   const [h, m] = hmm.split('.').map(Number);
   const t = h * 60 + m + min;
@@ -233,15 +250,50 @@ async function controllaTimeout(v) {
   }
 }
 
+// Le risposte di oggi: una per coincidenza e stazione, vale l'ultima
+async function risposteDiOggi() {
+  const righe = await sb(
+    `app_richieste?viaggiatore_id=eq.${SEGNAPOSTO}&viaggio_id=eq.${VIAGGIO}&creata_il=gte.${enc(mezzanotteRoma())}&select=nome,coincidenza,creata_il&order=creata_il.desc,id.desc`
+  );
+  const viste = new Set();
+  return righe.map((r) => {
+    const [st, stazione] = String(r.nome || '').split('|');
+    return { stato: st, stazione, coincidenza: r.coincidenza, il: r.creata_il };
+  }).filter((r) => {
+    const k = `${r.stazione}|${r.coincidenza}`;
+    if (!RISPOSTE_GRUPPO.includes(r.stato) || viste.has(k)) return false;
+    viste.add(k);
+    return true;
+  });
+}
+
+// La risposta già data per questa coincidenza, da mandare subito a chi chiede dopo
+async function rispostaPronta(coincidenza) {
+  const co = coincidenza || COINCIDENZA_PRINCIPALE;
+  const r = (await risposteDiOggi()).find((x) => x.coincidenza === co && x.stazione === STAZIONE_RICHIESTE);
+  return r ? r.stato : null;
+}
+
 // ---------- Azioni ----------
 
 async function stato(req) {
   const vid = req.query.vid;
   let v = await leggiViaggio();
   await controllaTimeout(v);
-  const richieste = await con007((nuove) => sb(
-    `app_richieste?viaggio_id=eq.${VIAGGIO}&stato=in.${lista(ATTIVI)}&select=id,nome,stato,fonte,treno,coincidenza,creata_il,aggiornata_il${nuove ? ',assistenza,lingua' : ''}&order=creata_il.asc`
+  // Le richieste di oggi, comprese quelle che hanno già avuto risposta: il capotreno vede quante persone ci sono
+  const oggi = await con007((nuove) => sb(
+    `app_richieste?viaggio_id=eq.${VIAGGIO}&stato=neq.annullata&creata_il=gte.${enc(mezzanotteRoma())}&select=id,viaggiatore_id,nome,stato,fonte,treno,coincidenza,creata_il,aggiornata_il${nuove ? ',assistenza,lingua' : ''}&order=creata_il.asc`
   ));
+  const richieste = [];
+  const gia_risposte = [];
+  const persone = new Set();
+  // Dalla più recente: chi ha scritto due volte per la stessa coincidenza conta una volta sola
+  [...oggi].reverse().forEach(({ viaggiatore_id: chi, ...r }) => {
+    const k = `${chi}|${r.coincidenza || COINCIDENZA_PRINCIPALE}`;
+    if (persone.has(k)) return;
+    persone.add(k);
+    (ATTIVI.includes(r.stato) ? richieste : gia_risposte).unshift(r);
+  });
   let mia = null;
   if (validoVid(vid)) {
     [mia] = await sb(
@@ -260,6 +312,8 @@ async function stato(req) {
       aggiornato_il: v.aggiornato_il,
     },
     richieste,
+    gia_risposte,
+    risposte: await risposteDiOggi(),
     mia: mia || null,
     notifiche: { pronte: pushPronto(), chiave: (process.env.VAPID_PUBLIC_KEY || '').trim() || null },
     sms_numero: numeroSms(),
@@ -267,7 +321,7 @@ async function stato(req) {
 }
 
 async function avvisaCapotreno(fonte, assistenza, coincidenza) {
-  const attive = await sb(`app_richieste?viaggio_id=eq.${VIAGGIO}&stato=in.${lista(ATTIVI)}&select=id,coincidenza`);
+  const attive = await sb(`app_richieste?viaggio_id=eq.${VIAGGIO}&stato=in.${lista(ATTIVI)}&creata_il=gte.${enc(mezzanotteRoma())}&select=id,coincidenza`);
   const altra = coincidenza && coincidenza !== COINCIDENZA_PRINCIPALE ? coincidenza : null;
   const quante = attive.filter((r) => (altra ? r.coincidenza === altra : !r.coincidenza || r.coincidenza === COINCIDENZA_PRINCIPALE)).length;
   await mandaPush(
@@ -315,6 +369,8 @@ async function nuovaRichiesta(b) {
     treno: numeroTreno(b.treno),
     coincidenza: numeroTreno(b.coincidenza),
   };
+  const pronta = await rispostaPronta(base.coincidenza);
+  if (pronta) base.stato = pronta;
   const [r] = await con007((nuove) => sb('app_richieste', {
     method: 'POST',
     body: nuove
@@ -322,8 +378,10 @@ async function nuovaRichiesta(b) {
       : { ...base, nome: nome || (assistenza ? 'Assistenza' : null) },
     prefer: 'return=representation',
   }));
-  await avvisaCapotreno(fonte, assistenza, numeroTreno(b.coincidenza));
-  return { ok: true, richiesta: r };
+  // Il capotreno ha già risposto per questa coincidenza: il passeggero riceve subito la stessa risposta
+  if (pronta) await pushAiViaggiatori([b.vid], pronta);
+  else await avvisaCapotreno(fonte, assistenza, base.coincidenza);
+  return { ok: true, richiesta: r, automatica: Boolean(pronta) };
 }
 
 // La Regia copia nell'app una richiesta arrivata per SMS al numero del gruppo
@@ -352,14 +410,16 @@ async function smsRegia(b) {
   );
   if (esistente) return { ok: true, gia_presente: true };
   const base = { viaggio_id: VIAGGIO, viaggiatore_id: vidSms, fonte: 'sms', treno, coincidenza };
+  const pronta = await rispostaPronta(coincidenza);
+  if (pronta) base.stato = pronta;
   await con007((nuove) => sb('app_richieste', {
     method: 'POST',
     body: nuove
       ? { ...base, nome: nome || null, assistenza, lingua }
       : { ...base, nome: nome || (assistenza ? 'Assistenza' : null) },
   }));
-  await avvisaCapotreno('sms', assistenza, coincidenza);
-  return { ok: true };
+  if (!pronta) await avvisaCapotreno('sms', assistenza, coincidenza);
+  return { ok: true, automatica: Boolean(pronta) };
 }
 
 // ---------- Prova del ritardo ----------
@@ -432,7 +492,18 @@ async function rispondi(b) {
   const filtro = !co ? '' : co === COINCIDENZA_PRINCIPALE
     ? `&or=(coincidenza.is.null,coincidenza.eq.${co})`
     : `&coincidenza=eq.${co}`;
-  const cambiate = await sb(`app_richieste?viaggio_id=eq.${VIAGGIO}&stato=in.${lista(da)}${filtro}`, {
+  const gruppo = co && RISPOSTE_GRUPPO.includes(b.stato);
+  if (gruppo) {
+    const stazione = STAZIONI_CT.includes(b.stazione) ? b.stazione : STAZIONE_RICHIESTE;
+    await sb('app_richieste', {
+      method: 'POST',
+      body: { viaggio_id: VIAGGIO, viaggiatore_id: SEGNAPOSTO, nome: `${b.stato}|${stazione}`, coincidenza: co, stato: 'annullata' },
+    });
+    if (stazione !== STAZIONE_RICHIESTE) return { ok: true, cambiate: 0 };
+  }
+  // La risposta è una sola per tutto il gruppo: se il capotreno la cambia, cambia anche per chi ne aveva già una
+  const stati = gruppo ? [...new Set([...ATTIVI, ...RISPOSTE_GRUPPO])].filter((x) => x !== b.stato) : da;
+  const cambiate = await sb(`app_richieste?viaggio_id=eq.${VIAGGIO}&stato=in.${lista(stati)}&creata_il=gte.${enc(mezzanotteRoma())}${filtro}`, {
     method: 'PATCH',
     body: { stato: b.stato, aggiornata_il: new Date().toISOString() },
     prefer: 'return=representation',

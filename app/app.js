@@ -36,6 +36,7 @@
     treno: '<path d="M8 3.1V7a4 4 0 0 0 8 0V3.1"/><path d="m9 15-1-1"/><path d="m15 15 1-1"/><path d="M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z"/><path d="m8 19-2 3"/><path d="m16 19 2 3"/>',
     campana: '<path d="M10.27 21a2 2 0 0 0 3.46 0"/><path d="M3.26 15.33A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.67C19.41 13.96 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.41 5.96-2.74 7.33"/>',
     utente: '<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
+    persone: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
     passeggero: '<circle cx="12" cy="5" r="2.5"/><path d="M9 21v-6l-1.5-.5V11a3 3 0 0 1 3-3h3a3 3 0 0 1 3 3v3.5L15 15v6"/><path d="M17.5 13h2.5v7h-2.5"/>',
     tesserino: '<rect width="18" height="14" x="3" y="5" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M15 10h3M15 14h3M6 16.5c.6-1.2 1.7-2 3-2s2.4.8 3 2"/>',
     spunta: '<path class="spunta" d="M5 12.5l4.5 4.5L19 7.5"/>',
@@ -328,7 +329,7 @@
       if (prima && prima.salvato_il) confronta(prima, stato);
       if (senzaRete) { senzaRete = false; ultimaFirma = ''; }
       mostraErrore('');
-      const firma = JSON.stringify([paginaCorrente, stato.viaggio, stato.richieste, stato.mia, stato.notifiche, stato.sms_numero, leggi('coinc_coda'), leggi('coinc_prove')]);
+      const firma = JSON.stringify([paginaCorrente, stato.viaggio, stato.richieste, stato.gia_risposte, stato.risposte, stato.mia, stato.notifiche, stato.sms_numero, leggi('coinc_coda'), leggi('coinc_prove')]);
       if (forza || firma !== ultimaFirma) {
         ultimaFirma = firma;
         if (disegna() === false) ultimaFirma = '';
@@ -397,6 +398,7 @@
   const CHIUDI = '<button type="button" class="btn btn-chiudi" data-chiudi>Chiudi</button>';
   function apriFoglio(html) {
     foglioAperto = true;
+    document.documentElement.classList.add('con-foglio');
     const f = document.createElement('div');
     f.className = 'foglio';
     f.innerHTML = `<div class="card" role="dialog" aria-modal="true"><div class="maniglia"></div>${html}</div>`;
@@ -410,6 +412,7 @@
       // La pagina sotto si può ridisegnare subito: se si aspettasse la fine dell'animazione,
       // la pagina nuova (per esempio il rimborso) comparirebbe solo alla risposta del server
       foglioAperto = Boolean(document.querySelector('.foglio:not(.chiude)'));
+      document.documentElement.classList.toggle('con-foglio', foglioAperto);
       setTimeout(() => {
         f.remove();
         if (ridisegna !== false) { ultimaFirma = ''; disegna(); aggiorna(true); }
@@ -417,8 +420,29 @@
     };
     const tastoChiudi = () => { const b = f.querySelector('[data-chiudi]'); if (b) b.click(); else chiudi(); };
     f.addEventListener('click', (e) => { if (e.target === f) tastoChiudi(); });
+    fermaPaginaSotto(f);
     trascinaPerChiudere(f, tastoChiudi);
     return { f, chiudi };
+  }
+  // Con una scheda aperta il dito scorre solo la scheda: se sotto il dito non c'è niente che può
+  // scorrere in quella direzione, il gesto si ferma qui e non muove la pagina sotto (serve su iPhone)
+  function fermaPaginaSotto(f) {
+    let da = null;
+    f.addEventListener('touchstart', (e) => { da = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
+    f.addEventListener('touchmove', (e) => {
+      if (!da || e.touches.length !== 1 || !e.cancelable) return;
+      if (e.target.closest('input[type="range"], .leaflet-container')) return;
+      const dx = da.x - e.touches[0].clientX;
+      const dy = da.y - e.touches[0].clientY;
+      const lato = Math.abs(dx) > Math.abs(dy);
+      for (let x = e.target; x && x !== f; x = x.parentElement) {
+        const st = getComputedStyle(x);
+        if (lato && x.scrollWidth > x.clientWidth + 1 && /auto|scroll/.test(st.overflowX)) return;
+        if (!lato && x.scrollHeight > x.clientHeight + 1 && /auto|scroll/.test(st.overflowY)
+          && (dy > 0 ? x.scrollTop + x.clientHeight < x.scrollHeight - 1 : x.scrollTop > 0)) return;
+      }
+      e.preventDefault();
+    }, { passive: false });
   }
   // Si trascina la scheda verso il basso. Dentro un elenco che scorre, solo quando è già in cima
   function trascinaPerChiudere(f, chiudi) {
@@ -510,7 +534,7 @@
     const vaiSms = f.querySelector('#sms-vai');
     const pulisci = (x) => x.value.replace(/[^0-9]/g, '').slice(0, 6);
     const prepara = () => {
-      // L'SMS parte nella lingua di chi scrive; il capotreno potrà toccare "Traduci"
+      // L'SMS parte nella lingua di chi scrive
       const testo = (S[`testo_${window.LINGUA.attuale}`] || S.testo)(pulisci(tr) || '…', pulisci(co) || '…', codice);
       f.querySelector('#sms-anteprima').textContent = testo;
       if (vaiSms) vaiSms.href = linkSms(numero, testo);
@@ -604,14 +628,12 @@
     document.body.classList.toggle('con-tab', conSchede);
     if (conSchede) {
       const schede = s === 'capotreno'
-        ? [{ id: 'treno', nome: 'Il mio treno', icona: 'treno' }, { id: 'bordo', nome: 'A bordo', icona: 'passeggero' }, { id: 'account', nome: 'Profilo', icona: 'utente' }]
+        ? [{ id: 'treno', nome: 'Il mio treno', icona: 'treno' }, { id: 'bordo', nome: 'A bordo', icona: 'persone' }, { id: 'account', nome: 'Profilo', icona: 'utente' }]
         : [{ id: 'home', nome: 'Home', icona: 'casa' }, { id: 'viaggi', nome: 'I miei viaggi', icona: 'biglietto' }, { id: 'account', nome: 'Account', icona: 'utente' }];
       const attiva = ['viaggio', 'rimborso'].includes(paginaCorrente) ? 'viaggi' : SOTTO_ACCOUNT.includes(paginaCorrente) ? 'account'
         : ['soluzioni', 'soluzione'].includes(paginaCorrente) ? 'home'
           : PAGINE_STAZIONI.includes(paginaCorrente) ? (s === 'capotreno' ? 'treno' : 'home') : paginaCorrente;
       nav.innerHTML = `<div class="dentro">${schede.map((t) => `<a class="tab ${t.id === attiva ? 'attiva' : ''}" href="#${t.id}" data-tour="tab-${t.id}" ${t.id === attiva ? 'aria-current="page"' : ''}>${ico(t.icona)}<span>${t.nome}</span>${t.id === 'bordo' ? '<span data-badge-bordo></span>' : ''}</a>`).join('')}</div>`;
-      const tb = nav.querySelector('[data-tour="tab-bordo"]');
-      if (tb) tb.addEventListener('click', () => { filtroBordo = 'tutte'; });
     }
     aggiornaBadge();
   }
@@ -2459,12 +2481,13 @@
     const mie = fermate.some(([n], i) => /serve-f/.test((extra(i, n) || {}).classe || ''));
     return `<ol class="linea-f ${mie ? 'solo-mie' : ''}">${fermate.map(([n, o], i) => {
       const x = extra(i, n) || {};
+      if (x.intero) return `<li class="cambio-ct" style="--i:${i}">${x.intero}</li>`;
       const qui = i === ultima;
       const prossima = tra && i === ultima + 1;
       const cls = [i <= ultima ? 'fatta' : 'dafare', qui ? (tra ? 'qui avanza' : 'qui ferma') : prossima ? 'avanza' : '', x.classe || ''].join(' ');
       const diff = orari[i] - minuti(o);
       const orario2 = `<b>${daMinuti(orari[i])}</b>${/serve-f/.test(x.classe || '') && diff > 0 ? `<small class="tardi">+${diff} min</small>` : ''}`;
-      return `<li class="${cls}" style="--i:${i}${qui && tra ? `;--p:${metaSotto}%` : prossima ? `;--p:${metaSopra}%` : ''}"><span class="pallino"></span><span class="nome-f">${x.sopra ? `<small class="sopra-f">${x.sopra}</small>` : ''}<span>${esc(n)}</span>${x.sotto ? `<span class="sotto-f">${x.sotto}</span>` : ''}</span><span class="ora-f">${orario2}</span></li>${x.dopo ? `<li class="dopo-f ${x.classeDopo || ''} ${i < ultima || (qui && avanti > 0.5) ? 'fatta' : ''}">${x.dopo}</li>` : ''}`;
+      return `<li class="${cls}" style="--i:${i}${qui && tra ? `;--p:${metaSotto}%` : prossima ? `;--p:${metaSopra}%` : ''}"><span class="pallino"></span><span class="nome-f"><span>${esc(n)}</span>${x.sotto ? `<span class="sotto-f">${x.sotto}</span>` : ''}</span><span class="ora-f">${orario2}</span></li>${x.dopo ? `<li class="dopo-f ${i < ultima || (qui && avanti > 0.5) ? 'fatta' : ''}">${x.dopo}</li>` : ''}`;
     }).join('')}</ol>`;
   }
   function apriFermate(numero) {
@@ -2711,39 +2734,78 @@
 
   // La coincidenza a cui si riferisce una richiesta (dall'app è sempre quella del viaggio di prova)
   const coincidenzaDi = (r) => r.coincidenza || D.viaggio.treni[1].numero;
-  const COINC = () => D.coincidenze_monselice;
-  // Le coincidenze con richieste: quelle dell'elenco, più i treni dei viaggi veri (dagli orari ufficiali)
-  function coincidenzeCon(rich) {
-    const altre = [...new Set(rich.map(coincidenzaDi))].filter((n) => !COINC().some((x) => x.numero === n));
-    return [...COINC(), ...altre.map((n) => {
-      const riga = TR ? TR.tabellone(D.viaggio.cambio, daIso(isoOggi()), 'partenze').find((x) => x.numero === n) : null;
-      return riga ? { numero: n, tipo: riga.nome_categoria, partenza: daMinuti(riga.ora), verso: riga.verso } : { numero: n, tipo: 'Treno', partenza: '', verso: 'Coincidenza' };
-    })];
+  // Tutte le persone di oggi, anche quelle a cui il capotreno ha già risposto
+  const personeCt = () => [...stato.richieste, ...(stato.gia_risposte || [])];
+  // I viaggi dell'app cambiano a Monselice: le richieste sono tutte di questa stazione
+  const delleStazione = (nome) => (nome === D.viaggio.cambio ? personeCt() : []);
+  // I treni veri che partono dalla stazione nell'ora dopo il treno del capotreno (orario ufficiale, app/coincidenze-ct.js),
+  // più quelli dei passeggeri che hanno mandato una richiesta. Nei giorni in cui il 16955 non circola si usa il primo giorno utile.
+  function coincidenzeCt(nome) {
+    const C = window.COINCIDENZE_CT;
+    const data = soluzioneProva(isoOggi()) ? isoOggi() : (prossimaProva() || { data: isoOggi() }).data;
+    const g = data.replace(/-/g, '');
+    const dow = (daIso(data).getDay() + 6) % 7;
+    const attivo = ([giorni, dal, al, piu, meno]) => !meno.includes(g) && (piu.includes(g) || (giorni[dow] === '1' && dal <= g && g <= al));
+    const righe = C && C.stazioni[nome] && g >= C.dal && g <= C.al ? C.stazioni[nome].filter((r) => attivo(C.servizi[r[4]])) : [];
+    const lista = righe.map(([numero, cat, partenza, verso]) => ({ numero, cat, partenza, verso }));
+    [...new Set(delleStazione(nome).map(coincidenzaDi))].filter((n) => !lista.some((x) => x.numero === n)).forEach((n) => {
+      const riga = TR ? TR.tabellone(nome, daIso(isoOggi()), 'partenze').find((x) => x.numero === n) : null;
+      lista.push(riga ? { numero: n, cat: riga.categoria, partenza: riga.ora, verso: riga.verso } : { numero: n, cat: 'Treno', partenza: null, verso: '' });
+    });
+    return lista.sort((p, q) => (p.partenza === null ? 9999 : p.partenza) - (q.partenza === null ? 9999 : q.partenza));
   }
-  const contaPer = (rich, numero) => {
-    const l = rich.filter((r) => coincidenzaDi(r) === numero);
-    return { tutte: l.length, assist: l.filter(assistenza).length };
-  };
-  let filtroBordo = 'tutte';
+  const conta = (l) => ({ tutte: l.length, assist: l.filter(assistenza).length });
+  // Le stazioni di cambio della corsa, con l'orario reale di arrivo
+  const cambiCt = (st) => st.fermate.map(([nome], i) => ({ nome, i, ora: st.orari[i], origine: i === 0 })).filter((s) => window.COINCIDENZE_CT && window.COINCIDENZE_CT.stazioni[s.nome]);
   let vaiGruppo = '';
 
-  // Una coincidenza nella tendina: chiusa mostra treno, margine e un numero se ci sono richieste; aperta le divide per tipo
-  function coincidenzaHtml(x, k, arrivo) {
-    const margine = x.partenza ? minuti(x.partenza) - arrivo : null;
+  // Una stazione di cambio: chiusa è solo il rettangolo blu, toccandola escono le coincidenze su fondo chiaro.
+  // bordo: nella pagina "A bordo" si vede sempre quante persone ci sono e dentro ci sono i bottoni di risposta
+  function stazioneCtHtml(s, bordo) {
+    const l = delleStazione(s.nome);
+    const k = conta(l);
+    const lista = coincidenzeCt(s.nome);
+    const chiave = `${bordo ? 'b' : 't'}-${s.nome}`;
+    const pillole = bordo
+      ? `<span class="n-st ${k.tutte - k.assist ? '' : 'zero'}" aria-label="Richieste">${ico('persone')}${k.tutte - k.assist}</span><span class="n-st ${k.assist ? '' : 'zero'}" aria-label="Con assistenza">${ico('assistenza')}${k.assist}</span>`
+      : k.tutte ? `<span class="n-st">${ico('persone')}${k.tutte}</span>` : '';
+    return `<details class="staz-ct" data-sez="${esc(chiave)}" ${aperto(chiave, false)}>
+        <summary>${bordo ? '' : '<span class="pallino"></span>'}<span class="nome-st"><b translate="no">${esc(s.nome)}</b>${bordo ? `<small>${daMinuti(s.ora)}</small>` : ''}</span>${pillole}${bordo ? '' : `<b class="ora-st">${daMinuti(s.ora)}</b>`}${ico('avanti')}</summary>
+        <div class="lista-ct">${lista.length ? lista.map((x) => coincidenzaHtml(x, s, l.filter((r) => coincidenzaDi(r) === x.numero), bordo)).join('') : '<p class="piccolo">Nessuna coincidenza nell\'ora successiva.</p>'}</div>
+      </details>`;
+  }
+  const NOMI_RISPOSTA = { confermata: 'Attende', rifiutata: 'Non attende', stiamo_chiedendo: 'Verifica in corso con la stazione', non_serve_piu: 'Non serve più: ritardo recuperato' };
+
+  // Una coincidenza: chiusa mostra treno, margine e quante persone ci sono; aperta le divide per tipo e, a bordo, fa rispondere
+  function coincidenzaHtml(x, s, l, bordo) {
+    const k = conta(l);
     const normali = k.tutte - k.assist;
-    return `<details class="coinc-v ${k.tutte ? 'con-richieste' : ''}" data-sez="cv-${esc(x.numero)}" ${aperto(`cv-${x.numero}`, false)}>
+    // Il margine ha senso solo per chi è su questo treno
+    const margine = x.partenza !== null && l.every((r) => !r.treno || r.treno === D.viaggio.treni[0].numero) ? x.partenza - s.ora : null;
+    const chiave = `${bordo ? 'b' : 't'}-${s.nome}-${x.numero}`;
+    const data = (stato.risposte || []).find((r) => r.coincidenza === x.numero && r.stazione === s.nome);
+    const gruppo = `data-c="${esc(x.numero)}" data-st="${esc(s.nome)}"`;
+    return `<details class="coinc-v" data-sez="${esc(chiave)}" data-gruppo-ct="${esc(`${s.nome}|${x.numero}`)}" ${aperto(chiave, Boolean(bordo && k.tutte))}>
         <summary>
-          <span class="ora-c">${esc(x.partenza)}</span>
-          <span class="dove-c"><b>${esc(x.verso)}</b><span>${esc(x.tipo)} ${esc(x.numero)}</span>
-            ${margine === null ? '' : `<span class="margine-c ${margine < 1 ? 'rosso' : margine < 5 ? 'giallo' : ''}">${margine < 0 ? 'Già partito all\'arrivo' : `${margine} min dopo l'arrivo`}</span>`}</span>
-          ${k.tutte ? `<span class="n-cv">${ico('passeggero')}${k.tutte}</span>` : ''}${ico('avanti')}
+          <span class="ora-c">${x.partenza === null ? '' : daMinuti(x.partenza)}</span>
+          <span class="dove-c">${x.verso ? `<b translate="no">${esc(x.verso)}</b>` : ''}<span translate="no">${esc((TR && TR.CATEGORIE[x.cat]) || x.cat)} ${esc(x.numero)}</span>
+            ${margine === null ? '' : `<span class="margine-c ${margine < 1 ? 'rosso' : margine < 5 ? 'giallo' : ''}">${margine < 0 ? 'Già partito all\'arrivo' : s.origine ? `${margine} min dopo la partenza` : `${margine} min dopo l'arrivo`}</span>`}
+            ${bordo && data ? `<span class="data-r ${data.stato === 'confermata' ? 'si' : data.stato === 'rifiutata' ? 'no' : ''}">${ico(data.stato === 'confermata' || data.stato === 'non_serve_piu' ? 'spunta' : data.stato === 'rifiutata' ? 'x' : 'orologio')}<span>${NOMI_RISPOSTA[data.stato]}</span></span>` : ''}</span>
+          ${k.tutte ? `<span class="n-cv">${ico('persone')}${k.tutte}</span>` : ''}${ico('avanti')}
         </summary>
         <div class="dentro-cv">
           <div class="conta-cv">
-            <span class="${normali ? '' : 'zero'}"><b>${normali}</b><span>${ico('passeggero')}${normali === 1 ? 'Richiesta' : 'Richieste'}</span></span>
+            <span class="${normali ? '' : 'zero'}"><b>${normali}</b><span>${ico('persone')}${normali === 1 ? 'Richiesta' : 'Richieste'}</span></span>
             <span class="${k.assist ? '' : 'zero'}"><b>${k.assist}</b><span>${ico('assistenza')}Con assistenza</span></span>
           </div>
-          ${k.tutte ? `<a class="btn btn-primario" href="#bordo" data-filtro="tutte" data-gruppo="${esc(x.numero)}">Vedi le richieste${ico('avanti')}</a>` : ''}
+          ${!bordo ? (k.tutte ? `<a class="btn btn-primario" href="#bordo" data-gruppo="${esc(`${s.nome}|${x.numero}`)}">Vedi le richieste${ico('avanti')}</a>` : '') : `
+          ${k.assist ? `<p class="piccolo nota-sb">${ico('assistenza')}<span>Per i passeggeri con assistenza è opportuno avvisare anche la Sala Blu (numeri nel Profilo).</span></p>` : ''}
+          <div class="risposte-g due">
+            <button class="btn btn-conferma" data-r="confermata" ${gruppo} aria-pressed="${Boolean(data && data.stato === 'confermata')}">${ico('spunta')}Attende</button>
+            <button class="btn btn-distruttivo" data-r="rifiutata" ${gruppo} aria-pressed="${Boolean(data && data.stato === 'rifiutata')}">${ico('x')}Non attende</button>
+          </div>
+          <div class="piede-r"><span class="piccolo">${data ? `<span>Ultima risposta alle ${orario(data.il)}.</span> ` : ''}<span>Una sola risposta per tutti, anche per chi manda la richiesta dopo.</span></span>
+            <button class="link-altre" data-altre="${esc(x.numero)}" data-st="${esc(s.nome)}">Altre risposte</button></div>`}
         </div>
       </details>`;
   }
@@ -2752,11 +2814,10 @@
     const a = rich.filter(assistenza).length;
     const n = rich.length - a;
     return `<div class="tappa-v bottone-diviso" data-tour="richieste-ct">
-        <a href="#bordo" data-filtro="normali"><b>${n}</b><span class="t">${ico('passeggero')}${n === 1 ? 'Richiesta' : 'Richieste'}</span><em>Apri →</em></a>
-        <a href="#bordo" data-filtro="assistenza"><b>${a}</b><span class="t">${ico('assistenza')}Con assistenza</span><em>Apri →</em></a>
+        <a href="#bordo"><b>${n}</b><span class="t">${ico('persone')}${n === 1 ? 'Richiesta' : 'Richieste'}</span><em>Apri →</em></a>
+        <a href="#bordo"><b>${a}</b><span class="t">${ico('assistenza')}Con assistenza</span><em>Apri →</em></a>
       </div>`;
   }
-  const siglaTipo = (x) => siglaDa({ 'Regionale Veloce': 'RV', Regionale: 'REG' }[x.tipo] || x.tipo, x.numero);
 
   function paginaTreno() {
     const n = trenoCt();
@@ -2793,9 +2854,9 @@
     }
     if (!stato) { schermo.innerHTML = ''; return; }
     const v = stato.viaggio;
-    const rich = stato.richieste;
+    const rich = personeCt();
     const stCt = statoCorsa(t1.numero, v.ritardo_min || 0);
-    const arrivo = v.ritardo_min ? piuMinuti(t1.arrivo, v.ritardo_min) : ora(t1.arrivo);
+    const cambi = cambiCt(stCt);
     const [origine, capolinea] = [stCt.fermate[0], stCt.fermate[stCt.fermate.length - 1]];
     mostra(`
       <h1>Treno ${esc(n)}</h1>
@@ -2808,52 +2869,22 @@
         <div class="dove-ora" style="margin-bottom:6px">${ico('treno')}<span><b>Posizione attuale</b>${esc(stCt.dove)}</span>${ritHtml({ rit: v.ritardo_min || 0 })}</div>
         ${stCt.inCorsa ? '' : `<p class="piccolo" style="margin:0 0 4px">Posizione di prova alle ${ora(D.ore_prova || '07:04')}.</p>`}
         ${lineaFermateHtml(stCt, (i, nome) => {
-          const tipo = (D.corsa_capotreno.find(([n]) => n === nome) || [])[2];
-          if (tipo === 'coincidenze') {
-            const lista = coincidenzeCon(rich).sort((p, q) => (p.partenza ? minuti(p.partenza) : 9999) - (q.partenza ? minuti(q.partenza) : 9999));
-            return {
-              classe: 'nodo forte',
-              sopra: 'Stazione di cambio',
-              classeDopo: 'tendina-ct',
-              dopo: `<details data-sez="ct-${esc(nome)}" ${aperto(`ct-${nome}`, true)}><summary><b>${lista.length} coincidenze</b><span class="tot-ct">${rich.length} ${rich.length === 1 ? 'richiesta' : 'richieste'}</span>${ico('avanti')}</summary>
-                <div class="lista-ct">${lista.map((x) => coincidenzaHtml(x, contaPer(rich, x.numero), minuti(arrivo))).join('')}</div></details>`,
-            };
-          }
-          if (tipo === 'nodo') return { classe: 'nodo', dopo: `<details class="coinc-f" data-sez="ct-${esc(nome)}" ${aperto(`ct-${nome}`, false)}><summary>Coincidenze a ${esc(nome)}${ico('avanti')}</summary><p class="piccolo" style="margin:6px 0 0">Elenco non disponibile nel prototipo.</p></details>` };
-          return {};
+          const c = cambi.find((x) => x.i === i);
+          return c ? { intero: stazioneCtHtml(c, false) } : {};
         })}
         <p class="piccolo" style="margin:8px 0 0">Orari: ${esc(D.fonte)}.</p>
       </div></div>
       </div>
-      <button class="btn btn-terziario" id="cambia-treno">${ico('treno')}Cambia treno</button>`);
-    $('cambia-treno').addEventListener('click', () => { scrivi('coinc_treno_ct', ''); animaPagina = true; disegna(true); });
+      <button class="btn btn-distruttivo" id="cambia-treno">${ico('esci')}Cambia treno</button>`);
+    $('cambia-treno').addEventListener('click', async () => {
+      const si = await chiediConferma({ icona: 'esci', titolo: 'Cambiare treno?', testo: `L'app si scollega dal treno ${n}. Per vedere di nuovo le richieste dei passeggeri occorre collegare un treno.`, si: 'Sì, cambia treno', classeSi: 'btn-distruttivo' });
+      if (!si) return;
+      scrivi('coinc_treno_ct', ''); animaPagina = true; window.scrollTo(0, 0); disegna(true);
+    });
     collegaSezioni();
-    schermo.querySelectorAll('[data-filtro]').forEach((a) => a.addEventListener('click', () => { filtroBordo = a.dataset.filtro; vaiGruppo = a.dataset.gruppo || ''; }));
+    schermo.querySelectorAll('[data-gruppo]').forEach((a) => a.addEventListener('click', () => { vaiGruppo = a.dataset.gruppo; }));
   }
   let ricercaCt = '';
-
-  // Il messaggio del passeggero, nella sua lingua. Il capotreno può tradurlo
-  // nella lingua della sua app: i numeri dei treni restano uguali.
-  const tradotte = new Set();
-  const MODELLI_RICHIESTA = {
-    it: (tr, co, a) => `Sono sul treno ${tr} e devo prendere la coincidenza con il treno ${co} a ${D.viaggio.cambio}.${a ? ' Ho bisogno di assistenza (disabilità o difficoltà motorie).' : ''}`,
-    en: (tr, co, a) => `I'm on train ${tr} and I need to catch the connection with train ${co} at ${D.viaggio.cambio}.${a ? ' I need assistance (disability or reduced mobility).' : ''}`,
-    fr: (tr, co, a) => `Je suis dans le train ${tr} et je dois prendre la correspondance avec le train ${co} à ${D.viaggio.cambio}.${a ? ' J\'ai besoin d\'assistance (handicap ou mobilité réduite).' : ''}`,
-    de: (tr, co, a) => `Ich bin im Zug ${tr} und muss in ${D.viaggio.cambio} den Anschluss an den Zug ${co} erreichen.${a ? ' Ich brauche Hilfe (Behinderung oder eingeschränkte Mobilität).' : ''}`,
-    es: (tr, co, a) => `Estoy en el tren ${tr} y tengo que coger el enlace con el tren ${co} en ${D.viaggio.cambio}.${a ? ' Necesito asistencia (discapacidad o movilidad reducida).' : ''}`,
-  };
-  function testoRichiesta(r, lingua) {
-    const f = MODELLI_RICHIESTA[lingua] || MODELLI_RICHIESTA.it;
-    return f(r.treno || D.viaggio.treni[0].numero, coincidenzaDi(r), assistenza(r));
-  }
-  function messaggioHtml(r) {
-    const originale = MODELLI_RICHIESTA[r.lingua] ? r.lingua : 'it';
-    const mia = window.LINGUA.attuale;
-    const tradotta = tradotte.has(r.id) && originale !== mia;
-    const testo = testoRichiesta(r, tradotta ? mia : originale);
-    return `<p class="messaggio-p"><span translate="no" lang="${tradotta ? mia : originale}">“${esc(testo)}”</span>${originale !== mia
-      ? `<button data-traduci="${esc(r.id)}">${tradotta ? 'Mostra originale' : 'Traduci'}</button>` : ''}</p>`;
-  }
 
   function paginaBordo() {
     const n = trenoCt();
@@ -2863,93 +2894,34 @@
         <a class="btn btn-primario" href="#treno">${ico('treno')}Collega il treno</a>`);
       return;
     }
-    const tutte = stato.richieste;
-    const nAssist = tutte.filter(assistenza).length;
-    const rich = filtroBordo === 'assistenza' ? tutte.filter(assistenza) : filtroBordo === 'normali' ? tutte.filter((r) => !assistenza(r)) : tutte;
-    const conta = (l, s) => l.filter((r) => r.stato === s).length;
-    let html = `<h1>A bordo</h1>
-      <div class="segmenti" role="group" aria-label="Filtro" style="margin:8px 0 16px">
-        <button type="button" data-f="tutte" aria-pressed="${filtroBordo === 'tutte'}">Tutte (${tutte.length})</button>
-        <button type="button" data-f="normali" aria-pressed="${filtroBordo === 'normali'}">Richieste (${tutte.length - nAssist})</button>
-        <button type="button" data-f="assistenza" aria-pressed="${filtroBordo === 'assistenza'}">Assistenza (${nAssist})</button>
-      </div>`;
-    if (!rich.length) {
-      html += `<div class="vuoto" data-tour="richieste"><div class="icona-vuoto">${ico(filtroBordo === 'assistenza' ? 'assistenza' : 'passeggero')}</div><p class="sottotitolo" style="margin:0 0 4px;color:var(--testo)">Nessuna richiesta</p><p class="muto">Le richieste dei passeggeri compaiono qui, con una notifica per ciascuna.</p></div>`;
-    }
-    // Una scheda per ogni coincidenza che ha richieste; chi ha bisogno di assistenza in cima
-    coincidenzeCon(rich).forEach((x) => {
-      const l = rich.filter((r) => coincidenzaDi(r) === x.numero)
-        .map((r) => [r, tutte.indexOf(r)])
-        .sort((p, q) => Number(assistenza(q[0])) - Number(assistenza(p[0])) || p[1] - q[1]);
-      if (!l.length) return;
-      const rr = l.map((p) => p[0]);
-      const nAs = rr.filter(assistenza).length;
-      const nSms = rr.filter((r) => r.fonte === 'sms').length;
-      const lingue = [...new Set(rr.map((r) => (r.lingua || 'it').toUpperCase()))];
-      const nuove = rr.filter((r) => r.stato === 'inviata').length;
-      const attesa = rr.filter((r) => r.stato === 'nessuna_risposta').length;
-      const tipi = [
-        ['passeggero', 'Attesa della coincidenza', rr.length - nAs, ''],
-        ['assistenza', 'Attesa con assistenza', nAs, 'assist'],
-      ];
-      // Il cambio visto dal capotreno: quando arriva questo treno, quando parte la coincidenza
-      const mioTreno = x.partenza && rr.every((r) => !r.treno || r.treno === D.viaggio.treni[0].numero);
-      const ritCt = stato.viaggio.ritardo_min || 0;
-      const arrivoCt = minuti(D.viaggio.treni[0].arrivo) + ritCt;
-      const margineCt = mioTreno ? minuti(x.partenza) - arrivoCt : 0;
-      html += `<div class="card gruppo-ct tratto-c" data-tour="richieste" data-gruppo-ct="${esc(x.numero)}" style="--i:${x.numero.length}">
-        <div class="riga-tc">${siglaTipo(x)}
-          ${nuove ? `<span class="pillola arancio">${nuove} ${nuove === 1 ? 'nuova' : 'nuove'}</span>` : attesa ? `<span class="pillola rossa">in attesa da molto</span>` : ''}</div>
-        <p class="verso-tc"><span class="cerchio-v">${ico('frecciadx')}</span><span>per ${esc(x.verso)}</span></p>
-        <div class="rotaia">
-          ${mioTreno ? `<div class="stop-tc"><span class="nome-tc">Arrivo</span><span class="ora-tc"><b>${daMinuti(arrivoCt)}</b>${ritHtml({ rit: ritCt })}</span></div>
-          <div class="mezzo-tc"><span class="margine-ct ${margineCt < 1 ? 'rosso' : margineCt < 5 ? 'giallo' : 'verde'}">${margineCt < 0 ? 'Già partito all\'arrivo' : `<b>${margineCt} min</b><span>${margineCt < 1 ? 'Coincidenza a rischio' : margineCt < 5 ? 'Margine ridotto per il cambio' : 'Tempo sufficiente per il cambio'}</span>`}</span></div>` : ''}
-          ${x.partenza ? `<div class="stop-tc"><span class="nome-tc">Partenza</span><span class="ora-tc"><b>${esc(x.partenza)}</b></span></div>` : ''}
-        </div>
-        <div class="tipi-r">${tipi.map(([ic, t, n, cl]) => `<div class="tipo-r ${cl} ${n ? '' : 'zero'}"><span class="n-r">${n}</span><span class="t-r">${ico(ic)}<span>${t}</span></span></div>`).join('')}</div>
-        <p class="piccolo meta-r">${nSms ? `${nSms} via SMS · ` : ''}Lingue: ${lingue.join(', ')}</p>
-        ${nAs ? `<p class="piccolo nota-sb">${ico('assistenza')}<span>Per i passeggeri con assistenza è opportuno avvisare anche la Sala Blu (numeri nel Profilo).</span></p>` : ''}
-        <div class="risposte-g due" data-tour="risposte">
-          <button class="btn btn-conferma" data-r="confermata" data-c="${esc(x.numero)}">${ico('spunta')}Attende</button>
-          <button class="btn btn-distruttivo" data-r="rifiutata" data-c="${esc(x.numero)}">${ico('x')}Non attende</button>
-        </div>
-        <div class="piede-r"><span class="piccolo">La risposta è inviata a ${l.length === 1 ? '1 passeggero' : `${l.length} passeggeri`} di questa coincidenza.</span>
-          <button class="link-altre" data-altre="${esc(x.numero)}">Altre risposte</button></div>
-        <details class="msg-r" data-sez="msg-${esc(x.numero)}" ${aperto(`msg-${x.numero}`, false)}><summary>Messaggi dei passeggeri (${l.length})${ico('avanti')}</summary>
-          <ul class="persone">${l.map(([r, i]) => `<li style="align-items:flex-start"><span class="chi" style="align-items:flex-start"><span class="avatar ${assistenza(r) ? 'assist' : ''}">${ico(assistenza(r) ? 'assistenza' : 'passeggero')}</span><span style="flex:1;min-width:0">${esc(nomeRichiesta(r, i))}<br><span class="piccolo">alle ${orario(r.creata_il)}${r.fonte === 'sms' ? ' · via SMS' : ''}</span>${messaggioHtml(r)}</span></span>${pillolaStato(r.stato)}</li>`).join('')}</ul>
-        </details>
-      </div>`;
-    });
-    mostra(html);
+    const st = statoCorsa(D.viaggio.treni[0].numero, stato.viaggio.ritardo_min || 0);
+    // Arrivando da una coincidenza di "Il mio treno" si apre e si raggiunge la sua scheda
+    const verso1 = vaiGruppo;
+    vaiGruppo = '';
+    if (verso1) { const [a, b] = verso1.split('|'); sezioniAperte[`b-${a}`] = true; sezioniAperte[`b-${a}-${b}`] = true; }
+    mostra(`<h1>A bordo</h1>
+      <p class="muto riga-ct"><span>Treno ${esc(n)}</span> · <span translate="no">${esc(st.fermate[0][0])} → ${esc(st.fermate[st.fermate.length - 1][0])}</span></p>
+      <div class="lista-bordo" data-tour="richieste">${cambiCt(st).map((s) => stazioneCtHtml(s, true)).join('')}</div>`);
     collegaSezioni();
-
-    // Arrivando da una coincidenza di "Il mio treno" si va dritti alla sua scheda
-    if (vaiGruppo) {
-      const g = schermo.querySelector(`[data-gruppo-ct="${CSS.escape(vaiGruppo)}"]`);
-      vaiGruppo = '';
+    if (verso1) {
+      const g = schermo.querySelector(`[data-gruppo-ct="${CSS.escape(verso1)}"]`);
       if (g) setTimeout(() => g.scrollIntoView({ block: 'start', behavior: 'smooth' }), 350);
     }
-    schermo.querySelectorAll('[data-f]').forEach((b) => b.addEventListener('click', () => { filtroBordo = b.dataset.f; ultimaFirma = ''; disegna(true); }));
-    schermo.querySelectorAll('[data-traduci]').forEach((b) => b.addEventListener('click', () => {
-      const id = Number(b.dataset.traduci) || b.dataset.traduci;
-      if (tradotte.has(id)) tradotte.delete(id); else tradotte.add(id);
-      disegna();
-    }));
     const messaggi = {
       stiamo_chiedendo: ['info', 'Risposta inviata', 'I passeggeri sono informati della verifica in corso con la stazione.'],
       confermata: ['ok', 'Conferma inviata', 'I passeggeri sono informati dell\'attesa del treno.'],
       rifiutata: ['info', 'Risposta inviata', 'I passeggeri sono informati e vedono i treni alternativi.'],
       non_serve_piu: ['ok', 'Risposta inviata', 'I passeggeri sono informati dell\'arrivo in tempo.'],
     };
-    const rispondi = async (s, c, b) => {
+    const rispondi = async (s, c, st1, b) => {
       if (b) b.disabled = true;
       try {
-        await chiama('rispondi', { stato: s, coincidenza: c });
+        await chiama('rispondi', { stato: s, coincidenza: c, stazione: st1 });
         notifica(...messaggi[s]);
       } catch (err) { toast('errore', 'Risposta non inviata', err.rete ? 'Connessione assente. Riprovare tra poco.' : err.message); }
       aggiorna(true);
     };
-    schermo.querySelectorAll('[data-r]').forEach((b) => b.addEventListener('click', () => rispondi(b.dataset.r, b.dataset.c, b)));
+    schermo.querySelectorAll('[data-r]').forEach((b) => b.addEventListener('click', () => rispondi(b.dataset.r, b.dataset.c, b.dataset.st, b)));
     // Risposte meno frequenti in un foglio dal basso, per non affollare la scheda
     schermo.querySelectorAll('[data-altre]').forEach((b) => b.addEventListener('click', () => {
       const c = b.dataset.altre;
@@ -2959,7 +2931,7 @@
         <button class="btn btn-secondario" data-s="non_serve_piu">${ico('spunta')}Non serve più: ritardo recuperato</button>
         ${CHIUDI}`);
       f.querySelector('[data-chiudi]').addEventListener('click', () => chiudi(false));
-      f.querySelectorAll('[data-s]').forEach((x) => x.addEventListener('click', () => { chiudi(false); rispondi(x.dataset.s, c); }));
+      f.querySelectorAll('[data-s]').forEach((x) => x.addEventListener('click', () => { chiudi(false); rispondi(x.dataset.s, c, b.dataset.st); }));
     }));
   }
 
@@ -2969,10 +2941,6 @@
   }
   function etichetta(s) {
     return { inviata: 'nuova', vista: 'letta', stiamo_chiedendo: 'verifica in corso', nessuna_risposta: 'in attesa da molto' }[s] || s;
-  }
-  function pillolaStato(s) {
-    const cls = { inviata: 'arancio', vista: '', stiamo_chiedendo: '', nessuna_risposta: 'rossa' }[s] || '';
-    return `<span class="pillola ${cls}">${esc(etichetta(s))}</span>`;
   }
 
   // Quando il capotreno ha lo schermo aperto, le richieste nuove diventano "vista"
@@ -3460,7 +3428,7 @@
       ['Come collego il mio treno?', 'In "Il mio treno" si inserisce il numero del treno in servizio e si seleziona "Collega". Nel prototipo è disponibile il treno 16955.'],
       ['Dove vedo le richieste dei passeggeri?', 'In "A bordo", con una notifica per ogni nuova richiesta.'],
       ['Cosa vuol dire l\'icona grigia?', 'Passeggero con disabilità o mobilità ridotta: richiede più tempo per il cambio. Queste richieste sono conteggiate a parte.'],
-      ['Un messaggio è in un\'altra lingua', 'Il comando "Traduci" sotto il messaggio lo traduce. I numeri dei treni restano invariati.'],
+      ['Cosa riceve chi manda la richiesta dopo la risposta?', 'La stessa risposta, in automatico. Se il capotreno la cambia, la nuova risposta arriva a tutti i passeggeri di quella coincidenza.'],
       ['Come rispondo ai passeggeri?', 'Dopo il contatto con il capostazione si seleziona una risposta, inviata a tutti i passeggeri della coincidenza.'],
     ] : [
       ['Come seguo il mio viaggio?', 'Dalla Home si scelgono partenza, destinazione e orario, poi "Aggiungi ai miei viaggi".'],

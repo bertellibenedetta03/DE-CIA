@@ -1419,3 +1419,18 @@ window.MODELLI.push(
   [/^1 richiesta$/, "1 solicitud"],
   [/^(\d+) richieste$/, "$1 solicitudes"]
 );
+
+Object.assign(window.TESTI, {
+  "Una sola risposta per tutti, anche per chi manda la richiesta dopo.": "Una sola respuesta para todos, también para quien envía la solicitud después.",
+  "Cambiare treno?": "¿Cambiar de tren?",
+  "Sì, cambia treno": "Sí, cambiar de tren",
+  "Nessuna coincidenza nell'ora successiva.": "Ninguna conexión en la hora siguiente.",
+  "Cosa riceve chi manda la richiesta dopo la risposta?": "¿Qué recibe quien envía la solicitud después de la respuesta?",
+  "La stessa risposta, in automatico. Se il capotreno la cambia, la nuova risposta arriva a tutti i passeggeri di quella coincidenza.": "La misma respuesta, de forma automática. Si el revisor la cambia, la nueva respuesta llega a todos los pasajeros de esa conexión."
+});
+window.MODELLI.push(
+  [/^(\d+) min dopo la partenza$/, "$1 min después de la salida"],
+  [/^Ultima risposta alle (\S+)\.$/, "Última respuesta a las $1."],
+  [/^L'app si scollega dal treno (\d+)\. Per vedere di nuovo le richieste dei passeggeri occorre collegare un treno\.$/, "La app se desconecta del tren $1. Para volver a ver las solicitudes de los pasajeros hay que conectar un tren."],
+  [/^Treno (\d+)$/, "Tren $1"]
+);
