@@ -571,7 +571,7 @@
     if (!PAGINE.includes(h)) return casa();
     if (h === 'regia') return h;
     if (['benvenuto', 'accesso-viaggiatore', 'accesso-capotreno'].includes(h)) return s ? casa() : h;
-    if (!s) return 'benvenuto';
+    if (!s) return h === 'privacy' ? h : 'benvenuto'; // la privacy si legge anche prima di entrare
     if (SOLO_VIAGGIATORE.includes(h) && s !== 'viaggiatore') return casa();
     if (SOLO_CAPOTRENO.includes(h) && s !== 'capotreno') return casa();
     if (h === 'viaggio' && !viaggioAperto()) return 'viaggi';
@@ -606,7 +606,7 @@
     if (riapriPerso && r !== 'rimborso' && r !== riapriPerso.da) riapriPerso = null;
     // L'animazione di caricamento compare quando si apre un viaggio o quando si entra
     // o si esce dall'app; le altre pagine scorrono come in un'app, senza attese
-    if ((r === 'viaggio' && prima !== 'rimborso') || (SCHEDE_FUORI.includes(prima) !== SCHEDE_FUORI.includes(r) && r !== 'regia' && prima !== 'regia')) mostraCaricamento(r === 'viaggio' ? 900 : 650, testoCaricamento(r));
+    if ((r === 'viaggio' && prima !== 'rimborso') || (SCHEDE_FUORI.includes(prima) !== SCHEDE_FUORI.includes(r) && ![r, prima].some((x) => ['regia', 'privacy'].includes(x)))) mostraCaricamento(r === 'viaggio' ? 900 : 650, testoCaricamento(r));
     ultimaFirma = '';
     disegna(true);
     aggiorna(true);
@@ -617,7 +617,7 @@
 
   function cornice() {
     const s = sessione();
-    const conSchede = CON_SCHEDE.includes(paginaCorrente);
+    const conSchede = Boolean(s) && CON_SCHEDE.includes(paginaCorrente);
     $('barra').hidden = paginaCorrente === 'benvenuto';
     // In alto a destra: la campanella delle notifiche (o "Regia" nella pagina della regia)
     const destra = $('barra-destra');
@@ -723,6 +723,7 @@
           <span class="freccia">${ico('avanti')}</span>
         </button>
       </div>
+      <div class="nota-prototipo">${ico('scudo')}<span><span>fiù non usa cookie né pubblicità. Alcune funzioni usano posizione, notifiche e richieste di assistenza, solo se attivate.</span> <a href="#privacy">Leggi la privacy</a></span></div>
       <a class="btn btn-terziario" href="#regia">${ico('regia')}Area del gruppo DE CIA (regia)</a>
       <p class="piccolo" style="text-align:center">Prototipo DE CIA sul viaggio di prova ${esc(D.viaggio.titolo)}.</p>`);
     schermo.querySelectorAll('[data-ruolo]').forEach((b) =>
@@ -2698,7 +2699,7 @@
         <div class="icona-foglio">${ico('invia')}</div>
         <h2>Avvisare il capotreno?</h2>
         <p class="muto">Il capotreno del treno delle ${ora(t1.partenza)} riceve la richiesta di cambio a ${esc(cambioA)} per il treno delle ${ora(t2.partenza)} per ${esc(t2.a)} e verifica con la stazione la possibilità di attesa.</p>
-        <label class="voce-switch" style="text-align:left;margin:0 0 12px;border-top:1px solid var(--linea);border-bottom:1px solid var(--linea)">${ico('assistenza')}<span class="testi-s"><b>Assistenza necessaria</b><span>Disabilità o mobilità ridotta: il capotreno ne è informato e attiva l\'assistenza.</span></span>
+        <label class="voce-switch" style="text-align:left;margin:0 0 12px;border-top:1px solid var(--linea);border-bottom:1px solid var(--linea)">${ico('assistenza')}<span class="testi-s"><b>Assistenza necessaria</b><span>Disabilità o mobilità ridotta: il capotreno ne è informato e attiva l\'assistenza.</span><span>Attivandola si acconsente a comunicarlo.</span></span>
           <span class="switch"><input type="checkbox" role="switch" id="assist-c" ${pref().assistenza ? 'checked' : ''}><i></i></span></label>
         <button class="btn btn-conferma" id="conferma">${ico('spunta')}Sì, avvisa il capotreno</button>
         ${senzaRete ? `<div class="esito giallo" style="margin:4px 0 10px;text-align:left">${ico('wifi')}<span>Connessione assente: la richiesta sarà inviata al ritorno del segnale. In caso di urgenza è disponibile l'invio tramite SMS.</span></div>
@@ -3021,7 +3022,7 @@
         ${voce('lingua', 'lingua', 'Lingua', valore(window.LINGUA.nomi[window.LINGUA.attuale], true))}
         ${voce('aspetto', 'luna', 'Aspetto', valore(NOMI_TEMA[p.tema] || 'Automatica'))}
         ${voce('#accessibilita', 'occhio', 'Accessibilità')}
-        ${voce('#privacy', 'scudo', 'Preferenze privacy')}
+        ${voce('#privacy', 'scudo', 'Privacy')}
         ${voce('installa', 'home', 'Aggiungere l\'app alla schermata Home')}
       </ul></div>
       ${s === 'viaggiatore' ? `<p class="titolo-gruppo">Viaggi</p>
@@ -3156,7 +3157,7 @@
       </div>
       ${sessione() === 'viaggiatore' ? `<p class="titolo-gruppo">Mobilità</p>
       <div class="card" style="padding-top:4px;padding-bottom:4px">
-        ${interruttore('assistenza', 'assistenza', 'Assistenza per la mobilità', 'Nella richiesta al capotreno viene indicata la necessità di assistenza, che richiede più tempo per il cambio.')}
+        ${interruttore('assistenza', 'assistenza', 'Assistenza per la mobilità', 'Nella richiesta al capotreno viene indicata la necessità di assistenza, che richiede più tempo per il cambio. Attivandola si acconsente a comunicarlo.')}
       </div>` : ''}
       <p class="piccolo">Funzionano anche le impostazioni di accessibilità del telefono: VoiceOver o TalkBack, dimensione del testo e riduzione del movimento.</p>`);
     schermo.querySelector('[data-torna]').addEventListener('click', () => vai('account'));
@@ -3194,60 +3195,84 @@
     } catch (e) { /* niente */ }
   }
 
-  // ---------- Preferenze privacy ----------
+  // ---------- Privacy ----------
+  // Descrive quello che l'app fa davvero. Se cambia un dato raccolto o un servizio usato,
+  // va aggiornata anche questa pagina (e i testi in testi-en/fr/de/es.js).
   const PRIVACY = [
-    ['statistiche', 'Statistiche anonime', 'Conteggio anonimo dell\'uso delle funzioni, per migliorare l\'app.'],
-    ['personalizzazione', 'Personalizzazione', 'Memorizzazione dei viaggi abituali, proposti in Home.'],
-    ['posizione', 'Posizione', 'Rilevamento del treno e dell\'arrivo in stazione, senza inserimento manuale.'],
-    ['comunicazioni', 'Notizie dal progetto', 'Comunicazioni periodiche sulle novità del progetto DE CIA.'],
+    ['utente', 'Chi gestisce i dati', [
+      'Il gruppo DE CIA, per un progetto universitario. fiù è un prototipo e non è un servizio di Trenitalia.',
+    ]],
+    ['home', 'Cosa resta sul telefono', [
+      'Nome, email, viaggi salvati, ricerche, stazioni preferite, posizione e impostazioni.',
+      'La password non viene salvata: resta solo un\'impronta che serve a riconoscerla.',
+      '"Elimina account" cancella questi dati dal telefono. Restano solo la lingua e le scelte di aspetto e accessibilità.',
+    ]],
+    ['invia', 'Richieste al capotreno', [
+      'Vengono inviati i numeri dei due treni, la lingua, l\'ID utente e, se attivata, la necessità di assistenza. Nome ed email non vengono inviati.',
+      'La necessità di assistenza può rivelare informazioni sulla salute: è facoltativa e parte solo se viene attivata.',
+      'Nel prototipo l\'accesso del capotreno è simulato: chiunque provi quella parte dell\'app può vedere le richieste.',
+      'Con un SMS il gruppo riceve anche il numero di telefono.',
+    ]],
+    ['posizione', 'Posizione', [
+      'Viene letta solo toccando "Stazioni più vicine", dopo il permesso del telefono. Serve a mostrare le distanze, resta sul telefono e non viene inviata al gruppo.',
+    ]],
+    ['campana', 'Notifiche', [
+      'Se attivate, vengono salvati l\'indirizzo tecnico per le notifiche, l\'ID utente e gli avvisi programmati dei viaggi.',
+      'Gli avvisi passano dal servizio di notifiche del telefono, per esempio Apple o Google. Si disattivano dalle impostazioni del telefono.',
+    ]],
+    ['messaggio', 'Messaggi e prove di ritardo', [
+      'Assistenza, reclami e valutazioni arrivano al gruppo DE CIA con nome, ID utente, lingua ed email, se indicata. Per il capotreno arriva anche il codice inserito.',
+      'Per il viaggio di prova vengono salvati anche i dati del ritardo, collegati all\'ID utente.',
+    ]],
+    ['lingua', 'Servizi esterni', [
+      'L\'app è ospitata da Vercel, i dati sono su Supabase e le email passano da Resend. Le foto arrivano da Wikimedia e le mappe da OpenStreetMap.',
+      'Vercel, Wikimedia e OpenStreetMap ricevono l\'indirizzo internet (IP) del telefono, come succede con ogni sito.',
+      'Alcuni di questi servizi possono trattare i dati fuori dall\'Unione europea.',
+    ]],
+    ['scudo', 'Cookie', [
+      'fiù non usa cookie. Usa la memoria del telefono solo per funzionare, quindi non serve un banner per il consenso.',
+    ]],
+    ['documento', 'Perché e per quanto tempo', [
+      'I dati servono a fornire le funzioni richieste. Posizione, notifiche e assistenza si basano sul consenso, che si può ritirare in qualsiasi momento.',
+      'I dati nell\'archivio del gruppo non si cancellano ancora da soli: vengono cancellati a mano, anche su richiesta.',
+    ]],
+    ['spunta', 'I diritti sui propri dati', [
+      'È possibile chiedere di vedere, correggere, ricevere, limitare o cancellare i propri dati, oppure opporsi al loro uso.',
+      'Nella richiesta va indicato l\'ID utente. Va copiato prima di eliminare l\'account, perché poi cambia.',
+      'È possibile anche presentare un reclamo al Garante per la protezione dei dati personali.',
+    ]],
   ];
-  const leggiPrivacy = () => leggiJson('coinc_privacy', null);
-  function salvaPrivacy(v) { scrivi('coinc_privacy', JSON.stringify({ ...v, il: new Date().toISOString() })); }
+  const privacyAperte = new Set(); // la pagina si ridisegna da sola: le voci aperte restano aperte
+  const notaInvio = () => '<p class="piccolo" style="margin:10px 0 0">Il messaggio arriva al gruppo DE CIA con nome e ID utente. <a href="#privacy">Come sono usati i dati</a></p>';
 
   function paginaPrivacy() {
-    const pv = leggiPrivacy() || {};
-    const quando = pv.il ? new Date(pv.il).toLocaleString(LOC, { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+    const s = sessione();
     mostra(`
-      <button class="indietro" data-torna>${ico('indietro')}${sessione() === 'capotreno' ? 'Profilo' : 'Account'}</button>
-      <h1>Preferenze privacy</h1>
-      <p class="muto">Scelta dei dati utilizzabili. I dati necessari servono al funzionamento dell\'app (seguire il viaggio, avvisare il capotreno). Gli altri sono facoltativi e modificabili in qualsiasi momento.</p>
-      <div class="fila-bottoni" style="margin:14px 0 4px">
-        <button class="btn btn-primario" id="tutti-si">Consenti tutti</button>
-        <button class="btn btn-secondario" id="tutti-no">Rifiuta tutti</button>
+      ${s ? tornaAccount() : barraIndietro()}
+      <h1>Privacy</h1>
+      <div class="card" style="margin-top:14px">
+        <h2>In breve</h2>
+        <ul class="elenco">
+          <li>Nessun cookie, nessuna pubblicità, nessuna statistica sull'uso.</li>
+          <li>Account e posizione restano su questo telefono.</li>
+          <li>Al gruppo DE CIA arrivano solo richieste, avvisi attivati, messaggi e prove di ritardo del viaggio di prova.</li>
+          <li>È un prototipo: è meglio usare dati di prova.</li>
+        </ul>
       </div>
-      <p class="titolo-gruppo">Gestisci i servizi</p>
-      <div class="card" style="padding-top:4px;padding-bottom:4px">
-        <label class="voce-switch">${ico('scudo')}<span class="testi-s"><b>Necessari</b><span>Accesso, viaggi salvati e richieste al capotreno. Sempre attivi.</span></span>
-          <span class="switch"><input type="checkbox" role="switch" checked disabled aria-label="Necessari"><i></i></span></label>
-        ${PRIVACY.map(([k, t, s]) => `<label class="voce-switch">${ico({ statistiche: 'regia', personalizzazione: 'utente', posizione: 'percorso', comunicazioni: 'messaggio' }[k])}<span class="testi-s"><b>${t}</b><span>${s}</span></span>
-          <span class="switch"><input type="checkbox" role="switch" data-privacy="${k}" ${pv[k] ? 'checked' : ''}><i></i></span></label>`).join('')}
-      </div>
+      ${PRIVACY.map(([icona, t, righe], i) => `<details class="card apri" data-pv="${i}" ${privacyAperte.has(i) ? 'open' : ''}><summary><span class="titolo-icona">${ico(icona)}<span>${t}</span></span><span class="chevron">${ico('avanti')}</span></summary>
+        <div class="corpo">${righe.map((r, n) => `<p class="muto" style="margin:${n ? '10px' : '0'} 0 0">${esc(r)}</p>`).join('')}</div></details>`).join('')}
       <p class="titolo-gruppo">ID utente</p>
       <div class="card">
         <div class="codice" style="display:flex;align-items:center;gap:10px"><span class="id-utente" translate="no" style="flex:1">${esc(vid)}</span>
           <button class="btn btn-secondario btn-piccolo" id="copia-id" style="margin:0;width:auto">${ico('copia')}Copia</button></div>
-        <p class="piccolo" style="margin:10px 0 0">${quando ? `Consenso aggiornato il ${esc(quando)}.` : 'Nessuna scelta effettuata: sono utilizzati solo i dati necessari.'} Per richieste sui dati personali indicare questo ID.</p>
+        <p class="piccolo" style="margin:10px 0 0">Codice casuale creato da questo telefono. Va indicato nelle richieste sui dati.</p>
       </div>
-      <p class="piccolo">Prototipo: oggi l'app non raccoglie statistiche, posizione o contatti. Le scelte servono a provare la pagina con gli utenti.</p>`);
-    schermo.querySelector('[data-torna]').addEventListener('click', () => vai('account'));
-    const tutti = (v) => {
-      const o = {};
-      PRIVACY.forEach(([k]) => { o[k] = v; });
-      salvaPrivacy(o);
-      toast('ok', v ? 'Tutti i consensi accettati' : 'Tutti i consensi rifiutati', 'La scelta è modificabile in qualsiasi momento.');
-      ultimaFirma = '';
-      disegna(true);
-    };
-    $('tutti-si').addEventListener('click', () => tutti(true));
-    $('tutti-no').addEventListener('click', () => tutti(false));
-    schermo.querySelectorAll('[data-privacy]').forEach((c) => c.addEventListener('change', () => {
-      const o = leggiPrivacy() || {};
-      o[c.dataset.privacy] = c.checked;
-      salvaPrivacy(o);
-      toast('ok', 'Preferenza salvata');
-      c.blur();
-      ultimaFirma = '';
-      disegna(true);
+      <a class="btn btn-secondario" href="${s ? '#assistenza' : '/#racconta'}">${ico('messaggio')}Scrivi al gruppo DE CIA</a>
+      <a class="btn btn-terziario" href="https://www.garanteprivacy.it/" target="_blank" rel="noopener">Sito del Garante privacy</a>
+      <p class="piccolo" style="text-align:center">Aggiornata il 30 dicembre 2026</p>`);
+    if (s) collegaTorna(); else collegaIndietro();
+    schermo.querySelectorAll('[data-pv]').forEach((d) => d.addEventListener('toggle', () => {
+      if (d.open) privacyAperte.add(+d.dataset.pv); else privacyAperte.delete(+d.dataset.pv);
     }));
     $('copia-id').addEventListener('click', async () => {
       try { await navigator.clipboard.writeText(vid); toast('ok', 'ID copiato'); } catch (e) { window.prompt('Copia:', vid); }
@@ -3321,6 +3346,7 @@
         <div class="campo"><label for="testo-c">Descrizione della richiesta</label><textarea id="testo-c" maxlength="2000" placeholder="Per esempio: il treno non compare"></textarea></div>
         ${campoEmail()}
         <button class="btn btn-primario" id="invia-c">${ico('invia')}Invia il messaggio</button>
+        ${notaInvio()}
       </div>
       <p class="titolo-gruppo">Altri contatti</p>
       <div class="card numeri-utili" style="padding-top:4px;padding-bottom:4px"><ul>
@@ -3350,6 +3376,7 @@
           <div class="campo"><label for="testo-c">Cosa è successo?</label><textarea id="testo-c" maxlength="3000" placeholder="Giorno, treno e cosa è successo"></textarea></div>
           ${campoEmail()}
           <button class="btn btn-primario" id="invia-c">${ico('invia')}Invia il reclamo</button>
+          ${notaInvio()}
         </div>
         <p class="piccolo">Il reclamo è inviato al gruppo DE CIA, non a Trenitalia. Per un reclamo ufficiale a Trenitalia è disponibile il modulo su trenitalia.com.</p>`);
       collegaTorna();
@@ -3371,6 +3398,7 @@
         <p class="sottotitolo" id="nome-voto" style="margin:0 0 12px;min-height:24px">${nomiVoto[voto] || 'Selezionare le stelle'}</p>
         <div class="campo" style="text-align:left"><label for="testo-c">Aspetti positivi e da migliorare (facoltativo)</label><textarea id="testo-c" maxlength="2000"></textarea></div>
         <button class="btn btn-primario" id="invia-c">${ico('invia')}Invia</button>
+        ${notaInvio()}
       </div>`);
     collegaTorna();
     schermo.querySelectorAll('[data-voto]').forEach((b) => b.addEventListener('click', () => {
@@ -3446,7 +3474,7 @@
   }
 
   async function eliminaAccount() {
-    const si = await chiediConferma({ icona: 'cestino', titolo: 'Eliminare l\'account?', testo: 'Saranno cancellati da questo telefono account, viaggi salvati, notifiche e preferenze privacy. L\'operazione non è reversibile.', si: 'Elimina account', classeSi: 'btn-distruttivo' });
+    const si = await chiediConferma({ icona: 'cestino', titolo: 'Eliminare l\'account?', testo: 'Saranno cancellati da questo telefono account, viaggi salvati e notifiche. Le richieste già inviate restano nell\'archivio del gruppo: per cancellarle serve l\'ID utente, nella pagina Privacy. L\'operazione non è reversibile.', si: 'Elimina account', classeSi: 'btn-distruttivo' });
     if (!si) return;
     const tieni = ['coinc_lingua', 'coinc_pref'];
     try {
