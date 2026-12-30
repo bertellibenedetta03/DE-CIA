@@ -2468,3 +2468,15 @@ html.con-foglio { overflow: hidden; }
 .passi-pg .pillola { flex: none; margin: 0; font-size: 13px; }
 .prova .piccolo { margin: 12px 0 0; }
 .prova .btn-piccolo svg { width: 18px; height: 18px; }
+
+/* Indennizzo: previsto (verde), non previsto (neutro), da verificare (giallo) */
+.esito[class*="ind-"] { margin: 14px 0 0; }
+.esito[class*="ind-"] > span { display: grid; gap: 3px; min-width: 0; }
+.esito[class*="ind-"] > span > span { font-size: 14px; line-height: 20px; font-weight: 400; }
+.esito.ind-si { background: var(--verde-tenue); color: var(--verde-testo); }
+.esito.ind-no { background: var(--segmenti); color: var(--testo); }
+.esito.ind-prezzo { background: var(--arancio-tenue); color: var(--arancio); }
+.esito.ind-rinuncia { background: var(--blu-tenue); color: var(--blu-testo); }
+.ind-pg { font-size: 14px; line-height: 19px; font-weight: 600; color: var(--testo-2); }
+.ind-pg.si { color: var(--verde-testo); }
+.prova[open] .ind-pg { display: none; } /* aperta, è scritto per esteso sotto */
