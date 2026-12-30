@@ -2352,3 +2352,52 @@ p.verso-tc { display: flex; align-items: center; gap: 10px; margin: 0 0 18px; fo
 .margine-ct b { font-size: 24px; line-height: 28px; font-weight: 700; }
 .margine-ct.giallo { background: var(--arancio-tenue); color: var(--arancio); }
 .margine-ct.rosso { background: var(--rosso-tenue); color: var(--rosso-testo); }
+
+/* ---------- Giro 21 ---------- */
+/* Tutto il biglietto, dalla partenza all'arrivo, dentro un rettangolo azzurro chiaro */
+.biglietto-v { margin: 4px -10px 22px; padding: 10px; border-radius: 28px; background: var(--blu-tenue); }
+/* Capotreno: il rettangolo sporge un poco dalla lista, che quindi non deve tagliarlo */
+.barra-f .linea-f { overflow: visible; }
+/* Stazione di cambio e tendina formano un solo rettangolo, in evidenza sulla linea */
+.barra-f .linea-f li.forte { margin: 10px -8px 0; padding: 14px 14px 14px 12px; border-radius: 20px 20px 0 0; background: var(--blu); color: var(--su-blu); }
+.barra-f .linea-f li.forte::before { content: none; }
+.barra-f .linea-f li.forte .pallino { opacity: 1; margin-left: 0; width: 16px; height: 16px; background: #fff; border: 3px solid var(--su-blu); }
+.linea-f li.forte .nome-f { gap: 0; }
+.barra-f .linea-f li.forte .nome-f > span, .barra-f .linea-f li.forte .ora-f, .barra-f .linea-f li.forte .ora-f b { color: var(--su-blu); font-weight: 700; font-size: 24px; line-height: 30px; letter-spacing: -0.02em; }
+.sopra-f { font-size: 14px; line-height: 18px; font-weight: 500; color: var(--su-blu); }
+.barra-f .linea-f li.tendina-ct { margin: 0 -8px 12px; padding: 0; border: 2px solid var(--blu); border-top: 0; border-radius: 0 0 20px 20px; background: var(--blu-tenue); overflow: hidden; }
+.barra-f .linea-f li.tendina-ct::before { content: none; }
+.tendina-ct summary { list-style: none; display: flex; align-items: center; cursor: pointer; color: var(--testo); }
+.tendina-ct summary::-webkit-details-marker { display: none; }
+.tendina-ct summary > svg { flex: none; width: 20px; height: 20px; transform: rotate(90deg); transition: transform 0.25s ease; }
+.tendina-ct details[open] > summary > svg { transform: rotate(-90deg); }
+.tendina-ct > details > summary { gap: 10px; min-height: 52px; padding: 10px 14px; }
+.tendina-ct > details > summary b { flex: 1; font-size: 17px; font-weight: 700; }
+.tot-ct { padding: 3px 11px; border-radius: 99px; background: var(--card); font-size: 14px; line-height: 20px; font-weight: 600; }
+/* Ogni coincidenza è una scheda che si apre */
+.n-cv { display: inline-flex; align-items: center; gap: 3px; padding: 3px 9px; border-radius: 99px; background: var(--blu); color: var(--su-blu); font-size: 14px; line-height: 20px; font-weight: 700; }
+.n-cv svg { width: 16px; height: 16px; }
+.coinc-v[open] .n-cv { display: none; }
+.lista-ct { display: grid; gap: 8px; padding: 0 8px 8px; }
+.coinc-v { border-radius: 14px; background: var(--card); box-shadow: 0 1px 4px rgba(31, 33, 37, 0.07); }
+.coinc-v > summary { gap: 12px; padding: 12px; }
+.coinc-v .ora-c { align-self: flex-start; min-width: 46px; font-size: 20px; line-height: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.coinc-v .dove-c { flex: 1; min-width: 0; display: grid; justify-items: start; gap: 2px; }
+.coinc-v .dove-c b { font-size: 16px; line-height: 24px; font-weight: 600; }
+.coinc-v .dove-c > span { font-size: 13px; line-height: 18px; color: var(--testo-2); }
+.coinc-v .dove-c > .margine-c { margin-top: 3px; font-weight: 600; }
+.coinc-v .margine-c.giallo, .coinc-v .margine-c.rosso { padding: 2px 9px; border-radius: 99px; background: var(--arancio-tenue); color: var(--arancio); }
+.coinc-v .margine-c.rosso { background: var(--rosso-tenue); color: var(--rosso-testo); }
+.dentro-cv { padding: 0 12px 12px; animation: su 0.25s ease; }
+.conta-cv { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.conta-cv > span { display: grid; justify-items: center; gap: 2px; padding: 10px 6px; border-radius: 12px; background: var(--blu-tenue); text-align: center; }
+.conta-cv > span + span { background: var(--segmenti); }
+.conta-cv b { font-size: 28px; line-height: 32px; font-weight: 700; }
+.conta-cv > span > span { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; line-height: 18px; font-weight: 500; }
+.conta-cv svg { width: 16px; height: 16px; flex: none; }
+.conta-cv .zero { color: var(--testo-2); }
+#schermo .dentro-cv .btn { margin: 10px 0 0; }
+/* Le altre stazioni con coincidenze restano in secondo piano */
+.barra-f .coinc-f summary { color: var(--testo-2); font-weight: 500; }
+.gruppo-ct { scroll-margin-top: 76px; }
+@media (prefers-reduced-motion: reduce) { .dentro-cv { animation: none; } }

@@ -1878,8 +1878,8 @@
     const idAvvisi = giaSalvato ? giaSalvato.id : prova ? ID_VIAGGIO : id;
     mostra(`
       <button class="indietro" data-torna>${ico('indietro')}${nelViaggio ? 'I miei viaggi' : 'Risultati'}</button>
-      <div class="viaggio-unico">
-        ${riassuntoHtml(s, data, V, giaSalvato && !nelViaggio ? `<button type="button" class="gia-salvato" id="apri-salvato">${ico('spunta')}<span>Viaggio salvato</span>${ico('avanti')}</button>` : '')}
+      ${riassuntoHtml(s, data, V, giaSalvato && !nelViaggio ? `<button type="button" class="gia-salvato" id="apri-salvato">${ico('spunta')}<span>Viaggio salvato</span>${ico('avanti')}</button>` : '')}
+      <div class="viaggio-unico biglietto-v">
         ${testaStazione(kDa, primo.da, 'Partenza')}
         ${corpo}
         ${testaStazione(kA, ultimo.a, 'Arrivo')}
@@ -2285,8 +2285,8 @@
     mostra(`
       <button class="indietro" data-torna>${ico('indietro')}I miei viaggi</button>
       ${bannerRete()}
-      <div class="viaggio-unico">
       ${riassuntoHtml(V.s, isoOggi(), V)}
+      <div class="viaggio-unico biglietto-v">
       ${testaStazione(chiaveStazione(t1.da), t1.da, 'Partenza')}
       ${trenoCard(t1, 'REG', 'Venezia Mestre', ritHtml({ rit: v.ritardo_min || 0 }))}
       ${tappa(cambioHtml(V) + avvisaHtml(V))}
@@ -2462,7 +2462,7 @@
       const cls = [i <= ultima ? 'fatta' : 'dafare', qui ? (tra ? 'qui avanza' : 'qui ferma') : prossima ? 'avanza' : '', x.classe || ''].join(' ');
       const diff = orari[i] - minuti(o);
       const orario2 = `<b>${daMinuti(orari[i])}</b>${/serve-f/.test(x.classe || '') && diff > 0 ? `<small class="tardi">+${diff} min</small>` : ''}`;
-      return `<li class="${cls}" style="--i:${i}${qui && tra ? `;--p:${metaSotto}%` : prossima ? `;--p:${metaSopra}%` : ''}"><span class="pallino"></span><span class="nome-f"><span>${esc(n)}</span>${x.sotto ? `<span class="sotto-f">${x.sotto}</span>` : ''}</span><span class="ora-f">${orario2}</span></li>${x.dopo ? `<li class="dopo-f ${i < ultima || (qui && avanti > 0.5) ? 'fatta' : ''}">${x.dopo}</li>` : ''}`;
+      return `<li class="${cls}" style="--i:${i}${qui && tra ? `;--p:${metaSotto}%` : prossima ? `;--p:${metaSopra}%` : ''}"><span class="pallino"></span><span class="nome-f">${x.sopra ? `<small class="sopra-f">${x.sopra}</small>` : ''}<span>${esc(n)}</span>${x.sotto ? `<span class="sotto-f">${x.sotto}</span>` : ''}</span><span class="ora-f">${orario2}</span></li>${x.dopo ? `<li class="dopo-f ${x.classeDopo || ''} ${i < ultima || (qui && avanti > 0.5) ? 'fatta' : ''}">${x.dopo}</li>` : ''}`;
     }).join('')}</ol>`;
   }
   function apriFermate(numero) {
@@ -2723,6 +2723,28 @@
     return { tutte: l.length, assist: l.filter(assistenza).length };
   };
   let filtroBordo = 'tutte';
+  let vaiGruppo = '';
+
+  // Una coincidenza nella tendina: chiusa mostra treno, margine e un numero se ci sono richieste; aperta le divide per tipo
+  function coincidenzaHtml(x, k, arrivo) {
+    const margine = x.partenza ? minuti(x.partenza) - arrivo : null;
+    const normali = k.tutte - k.assist;
+    return `<details class="coinc-v ${k.tutte ? 'con-richieste' : ''}" data-sez="cv-${esc(x.numero)}" ${aperto(`cv-${x.numero}`, false)}>
+        <summary>
+          <span class="ora-c">${esc(x.partenza)}</span>
+          <span class="dove-c"><b>${esc(x.verso)}</b><span>${esc(x.tipo)} ${esc(x.numero)}</span>
+            ${margine === null ? '' : `<span class="margine-c ${margine < 1 ? 'rosso' : margine < 5 ? 'giallo' : ''}">${margine < 0 ? 'Già partito all\'arrivo' : `${margine} min dopo l'arrivo`}</span>`}</span>
+          ${k.tutte ? `<span class="n-cv">${ico('passeggero')}${k.tutte}</span>` : ''}${ico('avanti')}
+        </summary>
+        <div class="dentro-cv">
+          <div class="conta-cv">
+            <span class="${normali ? '' : 'zero'}"><b>${normali}</b><span>${ico('passeggero')}${normali === 1 ? 'Richiesta' : 'Richieste'}</span></span>
+            <span class="${k.assist ? '' : 'zero'}"><b>${k.assist}</b><span>${ico('assistenza')}Con assistenza</span></span>
+          </div>
+          ${k.tutte ? `<a class="btn btn-primario" href="#bordo" data-filtro="tutte" data-gruppo="${esc(x.numero)}">Vedi le richieste${ico('avanti')}</a>` : ''}
+        </div>
+      </details>`;
+  }
 
   function bottoneRichieste(rich) {
     const a = rich.filter(assistenza).length;
@@ -2786,35 +2808,25 @@
         ${lineaFermateHtml(stCt, (i, nome) => {
           const tipo = (D.corsa_capotreno.find(([n]) => n === nome) || [])[2];
           if (tipo === 'coincidenze') {
+            const lista = coincidenzeCon(rich).sort((p, q) => (p.partenza ? minuti(p.partenza) : 9999) - (q.partenza ? minuti(q.partenza) : 9999));
             return {
               classe: 'nodo forte',
-              sotto: `<span class="tag-f pieno">${COINC().length} coincidenze · ${rich.length} ${rich.length === 1 ? 'richiesta' : 'richieste'}</span>`,
-              dopo: `<details class="coinc-f" data-sez="ct-${esc(nome)}" ${aperto(`ct-${nome}`, true)}><summary>Coincidenze a ${esc(nome)} · arrivo ${esc(arrivo)}${ico('avanti')}</summary>
-                <ul class="coinc-ct">${COINC().map((x) => {
-                  const k = contaPer(rich, x.numero);
-                  const margine = minuti(x.partenza) - minuti(arrivo);
-                  return `<li>
-                    <span class="ora-c">${esc(x.partenza)}</span>
-                    <span class="dove-c"><b>${esc(x.verso)}</b><span>${esc(x.tipo)} ${esc(x.numero)}</span>
-                      <span class="margine-c ${margine < 0 ? 'rosso' : margine < 5 ? 'giallo' : ''}">${margine < 0 ? 'Già partito all\'arrivo' : `${margine} min dopo l'arrivo`}</span></span>
-                    <span class="conta-c">
-                      <span class="conta ${k.tutte - k.assist ? '' : 'zero'}">${ico('passeggero')}${k.tutte - k.assist}</span>
-                      <span class="conta assist ${k.assist ? '' : 'zero'}">${ico('assistenza')}${k.assist}</span>
-                    </span></li>`;
-                }).join('')}</ul>
-                <p class="piccolo" style="margin:6px 0 0">Richieste (blu) e richieste con assistenza (grigio) per ogni coincidenza.</p></details>`,
+              sopra: 'Stazione di cambio',
+              classeDopo: 'tendina-ct',
+              dopo: `<details data-sez="ct-${esc(nome)}" ${aperto(`ct-${nome}`, true)}><summary><b>${lista.length} coincidenze</b><span class="tot-ct">${rich.length} ${rich.length === 1 ? 'richiesta' : 'richieste'}</span>${ico('avanti')}</summary>
+                <div class="lista-ct">${lista.map((x) => coincidenzaHtml(x, contaPer(rich, x.numero), minuti(arrivo))).join('')}</div></details>`,
             };
           }
-          if (tipo === 'nodo') return { classe: 'nodo', sotto: '<span class="tag-f">coincidenze</span>', dopo: `<details class="coinc-f" data-sez="ct-${esc(nome)}" ${aperto(`ct-${nome}`, false)}><summary>Coincidenze a ${esc(nome)}${ico('avanti')}</summary><p class="piccolo" style="margin:6px 0 0">Elenco non disponibile nel prototipo.</p></details>` };
+          if (tipo === 'nodo') return { classe: 'nodo', dopo: `<details class="coinc-f" data-sez="ct-${esc(nome)}" ${aperto(`ct-${nome}`, false)}><summary>Coincidenze a ${esc(nome)}${ico('avanti')}</summary><p class="piccolo" style="margin:6px 0 0">Elenco non disponibile nel prototipo.</p></details>` };
           return {};
         })}
-        <p class="piccolo" style="margin:8px 0 0">In evidenza le stazioni con coincidenze. Orari: ${esc(D.fonte)}.</p>
+        <p class="piccolo" style="margin:8px 0 0">Orari: ${esc(D.fonte)}.</p>
       </div></div>
       </div>
       <button class="btn btn-terziario" id="cambia-treno">${ico('treno')}Cambia treno</button>`);
     $('cambia-treno').addEventListener('click', () => { scrivi('coinc_treno_ct', ''); animaPagina = true; disegna(true); });
     collegaSezioni();
-    schermo.querySelectorAll('[data-filtro]').forEach((a) => a.addEventListener('click', () => { filtroBordo = a.dataset.filtro; }));
+    schermo.querySelectorAll('[data-filtro]').forEach((a) => a.addEventListener('click', () => { filtroBordo = a.dataset.filtro; vaiGruppo = a.dataset.gruppo || ''; }));
   }
   let ricercaCt = '';
 
@@ -2883,7 +2895,7 @@
       const ritCt = stato.viaggio.ritardo_min || 0;
       const arrivoCt = minuti(D.viaggio.treni[0].arrivo) + ritCt;
       const margineCt = mioTreno ? minuti(x.partenza) - arrivoCt : 0;
-      html += `<div class="card gruppo-ct tratto-c" data-tour="richieste" style="--i:${x.numero.length}">
+      html += `<div class="card gruppo-ct tratto-c" data-tour="richieste" data-gruppo-ct="${esc(x.numero)}" style="--i:${x.numero.length}">
         <div class="riga-tc">${siglaTipo(x)}
           ${nuove ? `<span class="pillola arancio">${nuove} ${nuove === 1 ? 'nuova' : 'nuove'}</span>` : attesa ? `<span class="pillola rossa">in attesa da molto</span>` : ''}</div>
         <p class="verso-tc"><span class="cerchio-v">${ico('frecciadx')}</span><span>per ${esc(x.verso)}</span></p>
@@ -2909,6 +2921,12 @@
     mostra(html);
     collegaSezioni();
 
+    // Arrivando da una coincidenza di "Il mio treno" si va dritti alla sua scheda
+    if (vaiGruppo) {
+      const g = schermo.querySelector(`[data-gruppo-ct="${CSS.escape(vaiGruppo)}"]`);
+      vaiGruppo = '';
+      if (g) setTimeout(() => g.scrollIntoView({ block: 'start', behavior: 'smooth' }), 350);
+    }
     schermo.querySelectorAll('[data-f]').forEach((b) => b.addEventListener('click', () => { filtroBordo = b.dataset.f; ultimaFirma = ''; disegna(true); }));
     schermo.querySelectorAll('[data-traduci]').forEach((b) => b.addEventListener('click', () => {
       const id = Number(b.dataset.traduci) || b.dataset.traduci;

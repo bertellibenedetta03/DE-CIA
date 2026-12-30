@@ -1412,3 +1412,10 @@ window.MODELLI.push(
 );
 
 Object.assign(window.TESTI, {"Ultimo rilevamento": "Letzte Erfassung"});
+
+Object.assign(window.TESTI, {"Vedi le richieste": "Anfragen ansehen"});
+window.MODELLI.push(
+  [/^(\d+) coincidenze$/, "$1 Anschlüsse"],
+  [/^1 richiesta$/, "1 Anfrage"],
+  [/^(\d+) richieste$/, "$1 Anfragen"]
+);
