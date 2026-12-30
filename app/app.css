@@ -2562,3 +2562,29 @@ body.fuori { display: flow-root; } /* senza, il margine della scheda allunghereb
   body.fuori .ruolo { padding: 9px 14px; }
   .piede-i { margin-top: 4px; }
 }
+
+/* Risultati: treno già salvato (fascia piena) e anteprima a tendina degli altri */
+.card-sol { display: block; padding: 0; overflow: hidden; }
+div.card-sol { cursor: default; }
+div.card-sol:active { transform: none; }
+.capo-sol { display: grid; gap: 8px; width: 100%; padding: 14px 16px; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.capo-sol .orari-sol > svg:last-child { width: 20px; height: 20px; margin-left: 2px; transition: transform 0.2s; }
+.capo-sol[aria-expanded="true"] .orari-sol > svg:last-child { transform: rotate(180deg); }
+.card-sol.salvata { border: 2px solid var(--blu); }
+.fascia-sal { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px; background: var(--blu); color: var(--su-blu); font-size: 15px; }
+.fascia-sal b { font-size: 17px; font-weight: 700; }
+.fascia-sal > span { margin-left: auto; font-weight: 500; }
+.fascia-sal svg { flex: none; width: 20px; height: 20px; }
+.ante-sol { padding: 0 16px 16px; }
+.ante-sol[hidden] { display: none; }
+.ante-sol .btn { margin: 14px 0 0; }
+.ante-sol .nota-tc { margin: 12px 0 0; }
+.tappe-an { list-style: none; margin: 0; padding: 14px 0 0; border-top: 1px solid var(--linea); }
+.tappe-an li { position: relative; display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 30px; padding-bottom: 14px; font-size: 16px; line-height: 22px; }
+.tappe-an li:last-child { padding-bottom: 0; }
+.tappe-an li::before { content: ""; position: absolute; left: 60px; top: 5px; z-index: 1; width: 12px; height: 12px; box-sizing: border-box; border: 3px solid var(--blu); border-radius: 50%; background: var(--card); }
+.tappe-an li:not(:last-child)::after { content: ""; position: absolute; left: 64px; top: 12px; bottom: -8px; width: 4px; background: var(--blu); }
+.ora-an { text-align: right; font-variant-numeric: tabular-nums; }
+.tappe-an small { display: block; font-size: 14px; line-height: 19px; color: var(--testo-2); }
+.voce-v.trovata .scorri-v { border-radius: 20px; animation: trovata 2.4s ease both; }
+@keyframes trovata { 0%, 70% { box-shadow: 0 0 0 3px var(--blu); } 100% { box-shadow: 0 0 0 3px transparent; } }

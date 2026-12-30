@@ -1205,7 +1205,7 @@ Object.assign(window.TESTI, {"Ritorno": "Rückfahrt", "Calendario": "Kalender"})
 
 // ---------- Giro 7 (17/12/2026): Aggiungi un treno e risultati ----------
 (function () {
-  Object.assign(window.TESTI, {"Via": "Über", "Passando da": "Über", "Togli la stazione intermedia": "Zwischenbahnhof entfernen", "Numero massimo di cambi": "Maximale Anzahl Umstiege", "Diretti": "Direkt", "Max 1": "Max. 1", "Tutti": "Alle", "Regionali": "Regionalzüge", "Ordina": "Sortieren", "Arriva prima": "Früheste Ankunft", "Più tranquillo": "Am entspanntesten", "Più veloce": "Am schnellsten", "Prima": "Früher", "Dopo": "Später", "indice di tranquillità": "Ruhe-Index", "Cambi": "Umstiege", "Partenza ora": "Abfahrt jetzt", "Nessun collegamento con questi filtri. Provare un altro giorno o cambiare i filtri.": "Keine Verbindung mit diesen Filtern. Einen anderen Tag versuchen oder die Filter ändern.", "Orario ufficiale Trenitalia (dati aperti). Indice di tranquillità: calcolato dall'app con i cambi e i minuti per cambiare, non con i ritardi reali. Prezzi non disponibili nei dati aperti.": "Offizieller Trenitalia-Fahrplan (offene Daten). Ruhe-Index: von der App aus den Umstiegen und den Umstiegsminuten berechnet, nicht aus echten Verspätungen. Preise sind in den offenen Daten nicht verfügbar."});
+  Object.assign(window.TESTI, {"Via": "Über", "Passando da": "Über", "Togli la stazione intermedia": "Zwischenbahnhof entfernen", "Numero massimo di cambi": "Maximale Anzahl Umstiege", "Diretti": "Direkt", "Max 1": "Max. 1", "Tutti": "Alle", "Regionali": "Regionalzüge", "Ordina": "Sortieren", "Arriva prima": "Früheste Ankunft", "Più tranquillo": "Am entspanntesten", "Più veloce": "Am schnellsten", "Prima": "Früher", "Dopo": "Später", "indice di tranquillità": "Ruhe-Index", "Cambi": "Umstiege", "Partenza ora": "Abfahrt jetzt", "Nessun collegamento con questi filtri. Provare un altro giorno o cambiare i filtri.": "Keine Verbindung mit diesen Filtern. Einen anderen Tag versuchen oder die Filter ändern.", "Orario ufficiale Trenitalia (dati aperti). Indice di tranquillità: calcolato dall'app con i cambi e i minuti per cambiare, non con i ritardi reali.": "Offizieller Trenitalia-Fahrplan (offene Daten). Ruhe-Index: von der App aus den Umstiegen und den Umstiegsminuten berechnet, nicht aus echten Verspätungen."});
   window.MODELLI.unshift(
     [/^via (.+)$/, (x) => `über ${x}`]
   );
@@ -1339,7 +1339,7 @@ window.MODELLI.unshift(
   [/^(\d+) salvate$/, "$1 gespeichert"],
   [/^Arrivano alle (\S+), nei giorni scelti\.$/, "Sie kommen um $1 Uhr an den gewählten Tagen."],
   [/^Partenza da (.+) alle (\S+)\.$/, "Abfahrt in $1 um $2 Uhr."],
-  [/^Circa (.*€.*)$/, "Etwa $1"],
+  [/^(\d+) min, riparte alle (\S+)$/, "$1 Min., weiter um $2"],
   [/^Indennizzo previsto: (.+)$/, "Entschädigung vorgesehen: $1"],
   [/^Ritardo all'arrivo: (\d+) min\. Con un biglietto da (.+) l'indennizzo parte da (\d+) minuti\.$/, "Verspätung bei Ankunft: $1 Min. Bei einer Fahrkarte für $2 beginnt die Entschädigung ab $3 Minuten."],
   [/^Per ora nessun ritardo all'arrivo\. Con un biglietto da (.+) l'indennizzo parte da (\d+) minuti\.$/, "Bisher keine Verspätung bei Ankunft. Bei einer Fahrkarte für $1 beginnt die Entschädigung ab $2 Minuten."],

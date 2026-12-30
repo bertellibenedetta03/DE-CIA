@@ -1205,7 +1205,7 @@ Object.assign(window.TESTI, {"Ritorno": "Retour", "Calendario": "Calendrier"});
 
 // ---------- Giro 7 (17/12/2026): Aggiungi un treno e risultati ----------
 (function () {
-  Object.assign(window.TESTI, {"Via": "Via", "Passando da": "En passant par", "Togli la stazione intermedia": "Retirer la gare intermédiaire", "Numero massimo di cambi": "Nombre maximum de correspondances", "Diretti": "Directs", "Max 1": "Max 1", "Tutti": "Tous", "Regionali": "Régionaux", "Ordina": "Trier", "Arriva prima": "Arrive en premier", "Più tranquillo": "Le plus serein", "Più veloce": "Le plus rapide", "Prima": "Plus tôt", "Dopo": "Plus tard", "indice di tranquillità": "indice de sérénité", "Cambi": "Correspondances", "Partenza ora": "Départ maintenant", "Nessun collegamento con questi filtri. Provare un altro giorno o cambiare i filtri.": "Aucune liaison avec ces filtres. Essayer un autre jour ou modifier les filtres.", "Orario ufficiale Trenitalia (dati aperti). Indice di tranquillità: calcolato dall'app con i cambi e i minuti per cambiare, non con i ritardi reali. Prezzi non disponibili nei dati aperti.": "Horaire officiel Trenitalia (données ouvertes). Indice de sérénité : calculé par l'application à partir des correspondances et des minutes disponibles, pas des retards réels. Les prix ne sont pas disponibles dans les données ouvertes."});
+  Object.assign(window.TESTI, {"Via": "Via", "Passando da": "En passant par", "Togli la stazione intermedia": "Retirer la gare intermédiaire", "Numero massimo di cambi": "Nombre maximum de correspondances", "Diretti": "Directs", "Max 1": "Max 1", "Tutti": "Tous", "Regionali": "Régionaux", "Ordina": "Trier", "Arriva prima": "Arrive en premier", "Più tranquillo": "Le plus serein", "Più veloce": "Le plus rapide", "Prima": "Plus tôt", "Dopo": "Plus tard", "indice di tranquillità": "indice de sérénité", "Cambi": "Correspondances", "Partenza ora": "Départ maintenant", "Nessun collegamento con questi filtri. Provare un altro giorno o cambiare i filtri.": "Aucune liaison avec ces filtres. Essayer un autre jour ou modifier les filtres.", "Orario ufficiale Trenitalia (dati aperti). Indice di tranquillità: calcolato dall'app con i cambi e i minuti per cambiare, non con i ritardi reali.": "Horaire officiel Trenitalia (données ouvertes). Indice de sérénité : calculé par l'application à partir des correspondances et des minutes disponibles, pas des retards réels."});
   window.MODELLI.unshift(
     [/^via (.+)$/, (x) => `via ${x}`]
   );
@@ -1339,7 +1339,7 @@ window.MODELLI.unshift(
   [/^(\d+) salvate$/, "$1 enregistrées"],
   [/^Arrivano alle (\S+), nei giorni scelti\.$/, "Elles arrivent à $1, les jours choisis."],
   [/^Partenza da (.+) alle (\S+)\.$/, "Départ de $1 à $2."],
-  [/^Circa (.*€.*)$/, "Environ $1"],
+  [/^(\d+) min, riparte alle (\S+)$/, "$1 min, repart \u00e0 $2"],
   [/^Indennizzo previsto: (.+)$/, "Indemnisation prévue : $1"],
   [/^Ritardo all'arrivo: (\d+) min\. Con un biglietto da (.+) l'indennizzo parte da (\d+) minuti\.$/, "Retard à l'arrivée : $1 min. Avec un billet à $2, l'indemnisation commence à $3 minutes."],
   [/^Per ora nessun ritardo all'arrivo\. Con un biglietto da (.+) l'indennizzo parte da (\d+) minuti\.$/, "Aucun retard à l'arrivée pour l'instant. Avec un billet à $1, l'indemnisation commence à $2 minutes."],
