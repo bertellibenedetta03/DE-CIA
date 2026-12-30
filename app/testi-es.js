@@ -1488,9 +1488,9 @@ Object.assign(window.TESTI, {
 Object.assign(window.TESTI, {
   "Non disponibile: treno soppresso.": "No disponible: tren cancelado.",
   "Il treno in coincidenza è già partito.": "El tren de conexión ya ha salido.",
-  "Si attiva quando la coincidenza è a rischio.": "Se activa cuando la conexión está en riesgo.",
-  "Quando la coincidenza è a rischio si attiva il bottone \"Avvisa il capotreno\". È sufficiente un tocco.": "Cuando la conexión está en riesgo se activa el botón «Avisar al revisor». Basta un toque.",
-  "Il bottone si attiva quando la coincidenza è a rischio: il capotreno viene informato del cambio e verifica con la stazione la possibilità di attesa.": "El botón se activa cuando la conexión está en riesgo: se informa al revisor del transbordo y este comprueba con la estación si el tren puede esperar."
+  "Si attiva quando il margine per il cambio è ridotto.": "Se activa cuando el margen para el transbordo es reducido.",
+  "Quando il margine per il cambio è ridotto o la coincidenza è a rischio si attiva il bottone \"Avvisa il capotreno\". È sufficiente un tocco.": "Cuando el margen para el transbordo es reducido o la conexión está en riesgo se activa el botón «Avisar al revisor». Basta un toque.",
+  "Il bottone si attiva quando il margine per il cambio è ridotto o la coincidenza è a rischio: il capotreno viene informato del cambio e verifica con la stazione la possibilità di attesa.": "El botón se activa cuando el margen para el transbordo es reducido o la conexión está en riesgo: se informa al revisor del transbordo y este comprueba con la estación si el tren puede esperar."
 });
 
 Object.assign(window.TESTI, {

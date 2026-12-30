@@ -1488,9 +1488,9 @@ Object.assign(window.TESTI, {
 Object.assign(window.TESTI, {
   "Non disponibile: treno soppresso.": "Non disponible : train supprimé.",
   "Il treno in coincidenza è già partito.": "Le train en correspondance est déjà parti.",
-  "Si attiva quando la coincidenza è a rischio.": "S'active quand la correspondance est menacée.",
-  "Quando la coincidenza è a rischio si attiva il bottone \"Avvisa il capotreno\". È sufficiente un tocco.": "Quand la correspondance est menacée, le bouton « Prévenir le chef de bord » s'active. Il suffit d'un geste.",
-  "Il bottone si attiva quando la coincidenza è a rischio: il capotreno viene informato del cambio e verifica con la stazione la possibilità di attesa.": "Le bouton s'active quand la correspondance est menacée : le chef de bord est informé du changement et vérifie avec la gare si le train peut attendre."
+  "Si attiva quando il margine per il cambio è ridotto.": "S'active quand la marge pour le changement est réduite.",
+  "Quando il margine per il cambio è ridotto o la coincidenza è a rischio si attiva il bottone \"Avvisa il capotreno\". È sufficiente un tocco.": "Quand la marge pour le changement est réduite ou que la correspondance est menacée, le bouton « Prévenir le chef de bord » s'active. Il suffit d'un geste.",
+  "Il bottone si attiva quando il margine per il cambio è ridotto o la coincidenza è a rischio: il capotreno viene informato del cambio e verifica con la stazione la possibilità di attesa.": "Le bouton s'active quand la marge pour le changement est réduite ou que la correspondance est menacée : le chef de bord est informé du changement et vérifie avec la gare si le train peut attendre."
 });
 
 Object.assign(window.TESTI, {

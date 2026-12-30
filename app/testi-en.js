@@ -1562,9 +1562,9 @@ Object.assign(window.TESTI, {
 Object.assign(window.TESTI, {
   "Non disponibile: treno soppresso.": "Not available: train cancelled.",
   "Il treno in coincidenza è già partito.": "The connecting train has already left.",
-  "Si attiva quando la coincidenza è a rischio.": "It becomes active when the connection is at risk.",
-  "Quando la coincidenza è a rischio si attiva il bottone \"Avvisa il capotreno\". È sufficiente un tocco.": "When the connection is at risk, the \"Alert the conductor\" button becomes active. One tap is enough.",
-  "Il bottone si attiva quando la coincidenza è a rischio: il capotreno viene informato del cambio e verifica con la stazione la possibilità di attesa.": "The button becomes active when the connection is at risk: the conductor is informed of the change and checks with the station whether the train can wait."
+  "Si attiva quando il margine per il cambio è ridotto.": "It becomes active when the time to change is tight.",
+  "Quando il margine per il cambio è ridotto o la coincidenza è a rischio si attiva il bottone \"Avvisa il capotreno\". È sufficiente un tocco.": "When the time to change is tight or the connection is at risk, the \"Alert the conductor\" button becomes active. One tap is enough.",
+  "Il bottone si attiva quando il margine per il cambio è ridotto o la coincidenza è a rischio: il capotreno viene informato del cambio e verifica con la stazione la possibilità di attesa.": "The button becomes active when the time to change is tight or the connection is at risk: the conductor is informed of the change and checks with the station whether the train can wait."
 });
 
 Object.assign(window.TESTI, {

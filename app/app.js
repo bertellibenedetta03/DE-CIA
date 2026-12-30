@@ -1741,12 +1741,12 @@
           ${senzaDati ? '<p class="nota-c">Ritardo reale non disponibile: minuti da orario.</p>' : ''}
         </div>`;
   }
-  // "Avvisa il capotreno" si può toccare solo con la coincidenza a rischio (o persa per il ritardo),
+  // "Avvisa il capotreno" si può toccare con il margine ridotto (giallo) e con la coincidenza a rischio o persa per il ritardo,
   // finché il secondo treno non è partito. Altrimenti è spento: qui la riga che spiega perché
   function avvisaSpento(V) {
     if (V.soppresso) return 'Non disponibile: treno soppresso.';
     if (!V.prova && V.t2 && oraRoma() > V.t2.partenza + V.rit2) return 'Il treno in coincidenza è già partito.';
-    return V.rischio ? '' : 'Si attiva quando la coincidenza è a rischio.';
+    return V.rischio || V.colore === 'giallo' ? '' : 'Si attiva quando il margine per il cambio è ridotto.';
   }
   // "Avvisa il capotreno", subito sotto il cambio
   function avvisaHtml(V) {
@@ -3733,7 +3733,7 @@
       ['Come rispondo ai passeggeri?', 'Dopo il contatto con il capostazione si seleziona una risposta, inviata a tutti i passeggeri della coincidenza.'],
     ] : [
       ['Come seguo il mio viaggio?', 'Dalla Home si scelgono partenza, destinazione e orario, poi "Aggiungi ai miei viaggi".'],
-      ['Quando posso avvisare il capotreno?', 'Quando la coincidenza è a rischio si attiva il bottone "Avvisa il capotreno". È sufficiente un tocco.'],
+      ['Quando posso avvisare il capotreno?', 'Quando il margine per il cambio è ridotto o la coincidenza è a rischio si attiva il bottone "Avvisa il capotreno". È sufficiente un tocco.'],
       ['Cosa succede dopo che ho avvisato?', 'Il capotreno legge la richiesta e verifica con la stazione. Ogni passaggio è visibile nella pagina del viaggio e la risposta arriva con una notifica.'],
       ['Passeggeri con disabilità o difficoltà motorie', 'Nella richiesta al capotreno è possibile attivare "Assistenza necessaria", anche in modo permanente da Account, Accessibilità.'],
       ['E se non c\'è internet?', 'La richiesta resta in attesa e viene inviata al ritorno del segnale. È disponibile anche un SMS già compilato.'],
@@ -4003,7 +4003,7 @@
     ],
     dettaglio: [
       { sel: '[data-tour="margine"]', titolo: 'Minuti per il cambio', testo: 'Minuti reali per la coincidenza a Monselice. Verde: sufficiente. Giallo: ridotto. Rosso: a rischio.' },
-      { sel: '[data-tour="avvisa"]', titolo: 'Avvisa il capotreno', testo: 'Il bottone si attiva quando la coincidenza è a rischio: il capotreno viene informato del cambio e verifica con la stazione la possibilità di attesa.' },
+      { sel: '[data-tour="avvisa"]', titolo: 'Avvisa il capotreno', testo: 'Il bottone si attiva quando il margine per il cambio è ridotto o la coincidenza è a rischio: il capotreno viene informato del cambio e verifica con la stazione la possibilità di attesa.' },
       { sel: '[data-tour="sezioni"]', titolo: 'Hai perso il treno?', testo: 'Treni successivi, validità del biglietto e rimborso.' },
     ],
     capotreno: [

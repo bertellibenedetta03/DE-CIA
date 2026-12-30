@@ -1488,9 +1488,9 @@ Object.assign(window.TESTI, {
 Object.assign(window.TESTI, {
   "Non disponibile: treno soppresso.": "Nicht verfügbar: Zug fällt aus.",
   "Il treno in coincidenza è già partito.": "Der Anschlusszug ist bereits abgefahren.",
-  "Si attiva quando la coincidenza è a rischio.": "Wird aktiv, wenn der Anschluss gefährdet ist.",
-  "Quando la coincidenza è a rischio si attiva il bottone \"Avvisa il capotreno\". È sufficiente un tocco.": "Wenn der Anschluss gefährdet ist, wird „Zugbegleiter informieren“ aktiv. Ein Tippen genügt.",
-  "Il bottone si attiva quando la coincidenza è a rischio: il capotreno viene informato del cambio e verifica con la stazione la possibilità di attesa.": "Die Schaltfläche wird aktiv, wenn der Anschluss gefährdet ist: Der Zugbegleiter wird über den Umstieg informiert und klärt mit dem Bahnhof, ob der Zug warten kann."
+  "Si attiva quando il margine per il cambio è ridotto.": "Wird aktiv, wenn die Zeit zum Umsteigen knapp ist.",
+  "Quando il margine per il cambio è ridotto o la coincidenza è a rischio si attiva il bottone \"Avvisa il capotreno\". È sufficiente un tocco.": "Wenn die Zeit zum Umsteigen knapp oder der Anschluss gefährdet ist, wird „Zugbegleiter informieren“ aktiv. Ein Tippen genügt.",
+  "Il bottone si attiva quando il margine per il cambio è ridotto o la coincidenza è a rischio: il capotreno viene informato del cambio e verifica con la stazione la possibilità di attesa.": "Die Schaltfläche wird aktiv, wenn die Zeit zum Umsteigen knapp oder der Anschluss gefährdet ist: Der Zugbegleiter wird über den Umstieg informiert und klärt mit dem Bahnhof, ob der Zug warten kann."
 });
 
 Object.assign(window.TESTI, {
