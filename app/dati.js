@@ -23,7 +23,7 @@
     // Accesso con Google. Il "Client ID" non è segreto: si crea nella Google Cloud Console
     // (docs/GUIDA_APP.md, punto H25). Finché è vuoto il bottone Google non compare.
     // Il bottone compare solo su questi indirizzi, gli unici registrati da Google.
-    google: { client_id: '', siti: ['https://decia-theta.vercel.app'] },
+    google: { client_id: '66892368842-6n13ah27u9hk5afjprqgftoev4m4nrgi.apps.googleusercontent.com', siti: ['https://decia-theta.vercel.app'] },
     fonte: 'Orario ufficiale Trenitalia (dati aperti GTFS), aggiornato al 14/12/2026',
     viaggio: {
       titolo: 'Bevilacqua → Monselice → Ferrara',

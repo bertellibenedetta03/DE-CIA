@@ -406,7 +406,7 @@ Per il passeggero, in aggiunta a email e password. È l'accesso vero di Google, 
 8. In **Application type** scegli **Web application**.
 9. Sotto **Authorized redirect URIs** tocca **Add URI** e incolla `https://decia-theta.vercel.app/app/` (con la barra finale).
 10. Tocca **Create** e copia il **Client ID**: finisce con `.apps.googleusercontent.com`. Il **Client secret** non serve: non va mandato a nessuno.
-11. Il Client ID va scritto in `app/dati.js`, voce `google.client_id` (lo fa Claude).
+11. Il Client ID va scritto in `app/dati.js`, voce `google.client_id`. Fatto il 30 dicembre 2026: il bottone è acceso.
 
 **Da sapere**
 
