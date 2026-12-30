@@ -291,7 +291,7 @@
     const resta = Math.max(0, 1500 - (performance.now() - (window.__avvio || 0)));
     setTimeout(() => {
       a.classList.add('via');
-      setTimeout(() => { a.remove(); applicaPref(pref()); forseGuida(); }, 350);
+      setTimeout(() => { a.remove(); applicaPref(pref()); avvisoPrivacy(); forseGuida(); }, 350);
     }, resta);
   }
   function mostraCaricamento(ms, scritta) {
@@ -723,9 +723,9 @@
           <span class="freccia">${ico('avanti')}</span>
         </button>
       </div>
-      <div class="nota-prototipo">${ico('scudo')}<span><span>fiù non usa cookie né pubblicità. Alcune funzioni usano posizione, notifiche e richieste di assistenza, solo se attivate.</span> <a href="#privacy">Leggi la privacy</a></span></div>
       <a class="btn btn-terziario" href="#regia">${ico('regia')}Area del gruppo DE CIA (regia)</a>
-      <p class="piccolo" style="text-align:center">Prototipo DE CIA sul viaggio di prova ${esc(D.viaggio.titolo)}.</p>`);
+      <p class="piccolo" style="text-align:center">Prototipo DE CIA sul viaggio di prova ${esc(D.viaggio.titolo)}.</p>
+      <p class="piccolo" style="text-align:center"><a href="#privacy">Leggi la privacy</a></p>`);
     schermo.querySelectorAll('[data-ruolo]').forEach((b) =>
       b.addEventListener('click', () => vai(`accesso-${b.dataset.ruolo}`))
     );
@@ -3245,6 +3245,21 @@
   ];
   const privacyAperte = new Set(); // la pagina si ridisegna da sola: le voci aperte restano aperte
   const notaInvio = () => '<p class="piccolo" style="margin:10px 0 0">Il messaggio arriva al gruppo DE CIA con nome e ID utente. <a href="#privacy">Come sono usati i dati</a></p>';
+
+  // Avviso all'apertura, per tutti (anche per chi è già entrato). Dopo "Ho capito" o "Leggi la
+  // privacy" non torna più; se si chiude in un altro modo, ricompare alla prossima apertura.
+  function avvisoPrivacy() {
+    if (leggi('coinc_privacy_vista') || paginaCorrente === 'privacy' || bloccato()) return;
+    const { f, chiudi } = apriFoglio(`
+      <div class="icona-foglio">${ico('scudo')}</div>
+      <h2>Privacy</h2>
+      <p class="muto">fiù non usa cookie né pubblicità. Alcune funzioni usano posizione, notifiche e richieste di assistenza, solo se attivate.</p>
+      <button class="btn btn-primario" data-ok>Ho capito</button>
+      <button class="btn btn-secondario" data-leggi>Leggi la privacy</button>`);
+    const vista = () => scrivi('coinc_privacy_vista', new Date().toISOString());
+    f.querySelector('[data-ok]').addEventListener('click', () => { vista(); chiudi(); });
+    f.querySelector('[data-leggi]').addEventListener('click', () => { vista(); chiudi(false); vai('privacy'); });
+  }
 
   function paginaPrivacy() {
     const s = sessione();
