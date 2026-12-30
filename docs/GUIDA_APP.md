@@ -308,10 +308,10 @@ Le misure delle scritte sono state prese dagli screenshot del caso studio (altez
 4. **Cambio**: in evidenza l'orario reale con "+N min"; sotto, "Previsto" e l'orario vecchio barrato. Numero del binario più piccolo.
 5. **I miei viaggi**: tolto "Avvisa il capotreno", che resta dentro il viaggio. Ritardo e minuti del cambio allineati a destra.
 
-### H16. Sedicesimo giro (29 dicembre 2026): nome "fiù", logo e viaggio in una sola scheda
+### H16. Sedicesimo giro (29 dicembre 2026): nome "fiuu", logo e viaggio in una sola scheda
 
-1. **Nome**: "fiù", in `app/dati.js` alla voce `nome_app` (Home, Info, notifiche). Lo stesso nome è scritto anche in `app/index.html`, `app/manifest.webmanifest`, `app/lingua.js` e `app/sw.js`.
-2. **Schermata iniziale**: colore primario con "fiù" al centro, carattere Sora (libero, licenza SIL OFL, file in `app/font`). Resta circa 1 secondo e mezzo all'apertura.
+1. **Nome**: "fiuu", in `app/dati.js` alla voce `nome_app` (Home, Info, notifiche). Lo stesso nome è scritto anche in `app/index.html`, `app/manifest.webmanifest`, `app/lingua.js` e `app/sw.js`.
+2. **Schermata iniziale**: colore primario con "fiuu" al centro, carattere Sora (libero, licenza SIL OFL, file in `app/font`). Resta circa 1 secondo e mezzo all'apertura.
 3. **Icona**: il logo ridisegnato in vettoriale è in `app/icone/icona.svg`; i PNG derivano da quello. Chi ha già l'app sulla schermata Home deve toglierla e aggiungerla di nuovo per vedere nome e icona nuovi.
 4. **Pagina del viaggio**: una scheda azzurro chiaro contiene tutto il viaggio. In alto il riassunto (orari, partenza, arrivo, durata, cambi), poi le tappe unite dal tratteggio. Il semaforo non cambia.
 5. **"Hai perso il treno?"**: con il colore primario; compare solo se la coincidenza è a rischio (rosso) o persa, oppure se il treno è soppresso.
@@ -320,7 +320,7 @@ Le misure delle scritte sono state prese dagli screenshot del caso studio (altez
 
 ### H17. Diciassettesimo giro (29 dicembre 2026): nuovo stile del viaggio e schede tutte uguali
 
-1. **Schermata iniziale**: "fiù" più grande e con le lettere distanziate; stessa spaziatura per il nome nella Home.
+1. **Schermata iniziale**: "fiuu" più grande e con le lettere distanziate; stessa spaziatura per il nome nella Home.
 2. **Cambio**: i minuti sono in un rettangolo bianco stondato; anche i numeri dei binari, più piccoli dei minuti.
 3. **Schede a comparsa**: niente X. Tutte si chiudono con "Chiudi", sempre visibile in fondo, trascinandole verso il basso o toccando fuori. In `app/app.js` se ne occupa `apriFoglio`: ogni scheda nuova deve finire con `${CHIUDI}`.
 4. **"Hai perso il treno?"**: bottone sotto il cambio, al posto del riquadro rosso con i treni successivi. Apre una scheda con, nell'ordine: validità del biglietto, treni successivi, rimborso, prove di ritardo. Compare se la coincidenza è a rischio o persa, se il treno è soppresso o se il capotreno non risponde.
@@ -377,7 +377,7 @@ Dove questo punto e H20 dicono cose diverse, vale questo.
 
 ### H23. Pagina Privacy e avviso iniziale (30 dicembre 2026)
 
-1. **Avviso iniziale**: una scheda che si apre da sola all'avvio, anche per chi è già entrato, una volta per telefono. Si conferma con "Ho capito" oppure si tocca "Leggi la privacy". Per rivederla: Account, "Elimina account". Non è un banner per i cookie, perché fiù non li usa.
+1. **Avviso iniziale**: una scheda che si apre da sola all'avvio, anche per chi è già entrato, una volta per telefono. Si conferma con "Ho capito" oppure si tocca "Leggi la privacy". Per rivederla: Account, "Elimina account". Non è un banner per i cookie, perché fiuu non li usa.
 2. **Pagina Privacy**: si legge anche senza entrare, oppure da Account, "Privacy" (prima "Preferenze privacy"). Indirizzo diretto: `/app/#privacy`.
 3. **Tolti gli interruttori** "Statistiche", "Personalizzazione", "Posizione" e "Notizie": non erano collegati a niente.
 4. **Consenso**: vicino a "Assistenza necessaria" è scritto che attivandola si acconsente a comunicarlo. Sotto i moduli dei messaggi è scritto dove arrivano i dati.
@@ -399,7 +399,7 @@ Per il passeggero, in aggiunta a email e password. È l'accesso vero di Google, 
 1. Apri **console.cloud.google.com/auth/overview** ed entra con il tuo account Google.
 2. Se chiede un progetto, crealo con nome `fiu`.
 3. Tocca **Get started** (Inizia).
-4. In **App name** scrivi `fiù`. In **User support email** scegli la tua email. Tocca **Next**.
+4. In **App name** scrivi `fiuu`. In **User support email** scegli la tua email. Tocca **Next**.
 5. In **Audience** scegli **External** (Esterno). Tocca **Next**.
 6. In **Contact information** scrivi la tua email. Tocca **Next**, accetta le condizioni e tocca **Create**.
 7. A sinistra apri **Clients**, poi tocca **Create client**.
@@ -455,3 +455,12 @@ Per il passeggero, in aggiunta a email e password. È l'accesso vero di Google, 
 5. **Dentro l'app** il segno è in `app/app.js`, voce `logo`: scelta del profilo, Info sull'app, anteprima degli avvisi.
 6. **Per vedere la nuova icona su iPhone** va tolta e aggiunta di nuovo l'app: i viaggi salvati e l'accesso sul telefono si perdono.
 7. Le linee guida chiedono una versione semplificata sotto i 24 px (linguetta del browser): non è ancora disegnata.
+
+### H31. Ingresso animato e nome "fiuu" (30 dicembre 2026)
+
+1. **Nome**: da "fiù" a "fiuu", sempre minuscolo, con il carattere Sora dove compare da solo. Si scrive in `app/dati.js` (`nome_app`), `app/index.html`, `app/manifest.webmanifest`, `app/lingua.js`, `app/sw.js` e nei testi della privacy, anche in `app/testi-*.js`. Le voci salvate sul telefono (`coinc_...`) non sono cambiate: viaggi e accesso restano.
+2. **Nella pagina di accesso di Google** il nome si cambia a mano: console.cloud.google.com/auth/branding, casella **App name**, poi **Save**.
+3. **La scena**: una stazione vista dall'alto con due treni, dietro alla scelta del profilo e all'accesso. Uno è fermo; l'altro arriva dopo la schermata iniziale e l'avviso privacy. È un disegno nostro, in `app/ingresso.js`; misure e tempi sono in fondo ad `app/app.css`, sezione "Ingresso".
+4. **Accesso riuscito** (email, Google o capotreno): la scheda scende, il treno arrivato riparte e si apre l'app. Dura circa 2 secondi e sostituisce il caricamento di prima. Con Google succede al ritorno.
+5. **Chi è già entrato** non la vede: dopo la schermata iniziale si apre subito l'app. Torna dopo "Esci".
+6. **Riduci il movimento** (dell'app o del telefono): i treni sono già fermi e l'app si apre con una dissolvenza.
