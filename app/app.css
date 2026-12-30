@@ -2184,7 +2184,9 @@ button.apri-fermate { width: calc(100% + 32px); border-width: 1px 0 0; border-st
 .viaggio-unico .momento-azione .piccolo { margin-bottom: 0; }
 /* Fermate: i bordi sfumano e in cima e in fondo resta spazio vuoto */
 .scorri-f { margin: 2px 0 0; padding: 22px 0 34px; overscroll-behavior: contain; -webkit-mask-image: linear-gradient(transparent, #000 24px, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(transparent, #000 24px, #000 calc(100% - 28px), transparent); }
-.avatar-grande svg { width: 58%; height: 58%; }
+.avatar-grande svg { width: 60%; height: 60%; }
+/* Il marchio tocca i bordi del suo riquadro: senza questo i piedi possono risultare tagliati */
+.avatar-grande svg, .icona-eroe svg, .icona-app svg, .logo .marchio svg { overflow: visible; }
 
 /* Elenco dei passeggeri (capotreno) */
 .persone { list-style: none; padding: 0; margin: 12px 0 14px; }
