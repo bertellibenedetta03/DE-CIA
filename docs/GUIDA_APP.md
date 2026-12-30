@@ -370,7 +370,7 @@ Dove questo punto e H20 dicono cose diverse, vale questo.
 1. **"Il mio treno"**: ogni stazione di cambio (Mantova, Legnago, Monselice, Padova, Venezia Mestre) è un rettangolo blu piccolo. Toccandolo, nome compreso, escono le coincidenze su fondo chiaro.
 2. **Coincidenze vere**: treni Trenitalia che partono entro 60 minuti, dall'orario ufficiale. File `app/coincidenze-ct.js`, creato da `scripts/aggiorna_coincidenze.py`. Italo non c'è, perché non è in quei dati. A Mantova il 16955 parte: i minuti sono contati dalla sua partenza.
 3. **"A bordo"**: le stazioni di cambio sono sempre visibili, con il numero di persone (senza e con assistenza). Dentro, una coincidenza alla volta, con "Attende" e "Non attende". Niente richieste singole.
-4. **Risposta unica**: vale per tutta la coincidenza e per tutto il giorno. Chi manda la richiesta dopo la riceve in automatico. Se il capotreno la cambia, cambia per tutti. Per ricominciare una prova da zero: Regia, "Azzera".
+4. **Risposta unica**: vale per tutta la coincidenza e per tutto il giorno. Chi manda la richiesta dopo la riceve in automatico. Se il capotreno la cambia, cambia per tutti. Per ricominciare una prova da zero: Regia, "Ricomincia la prova da capo".
 5. **Dove sta la risposta**: in una riga segnaposto di `app_richieste` (`viaggiatore_id = risposta-capotreno`, stato `annullata`, nome `risposta|stazione`). Nessun file SQL da eseguire. Le richieste dei passeggeri sono tutte di Monselice, perché i viaggi dell'app cambiano lì.
 6. **"Cambia treno"**: rosso, con conferma.
 7. **Schede a comparsa**: la pagina sotto resta ferma. Treni successivi con dissolvenza più leggera.
