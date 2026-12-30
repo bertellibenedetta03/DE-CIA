@@ -374,3 +374,12 @@ Dove questo punto e H20 dicono cose diverse, vale questo.
 5. **Dove sta la risposta**: in una riga segnaposto di `app_richieste` (`viaggiatore_id = risposta-capotreno`, stato `annullata`, nome `risposta|stazione`). Nessun file SQL da eseguire. Le richieste dei passeggeri sono tutte di Monselice, perché i viaggi dell'app cambiano lì.
 6. **"Cambia treno"**: rosso, con conferma.
 7. **Schede a comparsa**: la pagina sotto resta ferma. Treni successivi con dissolvenza più leggera.
+
+### H23. Pagina Privacy e avviso iniziale (30 dicembre 2026)
+
+1. **Avviso iniziale**: nella prima schermata, sotto "Passeggero" e "Capotreno", con il link "Leggi la privacy". Non c'è un banner da accettare, perché fiù non usa cookie.
+2. **Pagina Privacy**: si legge anche senza entrare, oppure da Account, "Privacy" (prima "Preferenze privacy"). Indirizzo diretto: `/app/#privacy`.
+3. **Tolti gli interruttori** "Statistiche", "Personalizzazione", "Posizione" e "Notizie": non erano collegati a niente.
+4. **Consenso**: vicino a "Assistenza necessaria" è scritto che attivandola si acconsente a comunicarlo. Sotto i moduli dei messaggi è scritto dove arrivano i dati.
+5. **Da completare**: nomi dei responsabili, email di contatto e per quanto tempo si tengono i dati. I testi sono in `app/app.js`, elenco `PRIVACY`, con le traduzioni in fondo ai file `testi-*.js`.
+6. Se si aggiunge un servizio o un dato nuovo, va aggiornata anche questa pagina.
