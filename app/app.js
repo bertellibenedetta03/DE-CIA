@@ -1665,6 +1665,13 @@
           ${senzaDati ? '<p class="nota-c">Ritardo reale non disponibile: minuti da orario.</p>' : ''}
         </div>`;
   }
+  // "Avvisa il capotreno" si può toccare solo con la coincidenza a rischio (o persa per il ritardo),
+  // finché il secondo treno non è partito. Altrimenti è spento: qui la riga che spiega perché
+  function avvisaSpento(V) {
+    if (V.soppresso) return 'Non disponibile: treno soppresso.';
+    if (!V.prova && V.t2 && oraRoma() > V.t2.partenza + V.rit2) return 'Il treno in coincidenza è già partito.';
+    return V.rischio ? '' : 'Si attiva quando la coincidenza è a rischio.';
+  }
   // "Avvisa il capotreno", subito sotto il cambio
   function avvisaHtml(V) {
     const oggi = V.prova || (V.data === isoOggi() && statoViaggio(V.data, V.s.partenza, V.s.arrivo, ritardoArrivo(V.s, V.data))[0] !== 'arrivato');
@@ -1672,7 +1679,7 @@
       return `<div class="momento-azione"><div data-tour="avvisa"><button class="btn btn-primario" disabled>${ico('invia')}Avvisa il capotreno</button>
         <p class="piccolo" style="text-align:center">Disponibile il giorno del viaggio.</p></div>${persoHtml(V)}</div>`;
     }
-    return `<div class="momento-azione">${richiestaHtml(V.mia, V.colore, V.prova ? V.rit1 > 0 : true, V.prova ? undefined : ctxAvviso(V.s), (msg) => persoHtml(V, msg))}</div>`;
+    return `<div class="momento-azione">${richiestaHtml(V.mia, avvisaSpento(V), V.prova ? undefined : ctxAvviso(V.s), (msg) => persoHtml(V, msg))}</div>`;
   }
   // "Hai perso il treno?": compare solo con la coincidenza a rischio o persa (o il treno soppresso)
   // e quando il capotreno non risponde. Sta nella card della richiesta, sotto il messaggio (msg)
@@ -2380,7 +2387,7 @@
         </div>`;
   }
 
-  function richiestaHtml(mia, c, inRitardo, ctx, perso) {
+  function richiestaHtml(mia, spento, ctx, perso) {
     const T1 = ctx ? ctx.t1 : D.viaggio.treni[0];
     const T2 = ctx ? ctx.t2 : D.viaggio.treni[1];
     const CAMBIO = ctx ? ctx.cambio : D.viaggio.cambio;
@@ -2395,8 +2402,9 @@
     }
     const finale = mia && ['confermata', 'rifiutata', 'non_serve_piu'].includes(mia.stato);
     if (!mia || (!finale && !attivi.includes(mia.stato))) {
-      if (c === 'verde' && !inRitardo) {
-        return `<div data-tour="avvisa"><button class="btn btn-primario" disabled>${ico('invia')}Avvisa il capotreno</button></div>${perso()}`;
+      if (spento) {
+        return `<div data-tour="avvisa"><button class="btn btn-primario" disabled>${ico('invia')}Avvisa il capotreno</button>
+        <p class="piccolo" style="text-align:center">${spento}</p></div>${perso()}`;
       }
       return `<div data-tour="avvisa"><button class="btn btn-primario" id="avvisa">${ico('invia')}Avvisa il capotreno</button>
         <p class="piccolo" style="text-align:center;margin-top:-2px">Il capotreno verifica con la stazione la possibilità di attesa del treno per ${esc(T2.a)}.</p></div>${perso()}`;
@@ -3476,7 +3484,7 @@
       ['Come rispondo ai passeggeri?', 'Dopo il contatto con il capostazione si seleziona una risposta, inviata a tutti i passeggeri della coincidenza.'],
     ] : [
       ['Come seguo il mio viaggio?', 'Dalla Home si scelgono partenza, destinazione e orario, poi "Aggiungi ai miei viaggi".'],
-      ['Quando posso avvisare il capotreno?', 'In caso di ritardo si attiva il bottone "Avvisa il capotreno". È sufficiente un tocco.'],
+      ['Quando posso avvisare il capotreno?', 'Quando la coincidenza è a rischio si attiva il bottone "Avvisa il capotreno". È sufficiente un tocco.'],
       ['Cosa succede dopo che ho avvisato?', 'Il capotreno legge la richiesta e verifica con la stazione. Ogni passaggio è visibile nella pagina del viaggio e la risposta arriva con una notifica.'],
       ['Passeggeri con disabilità o difficoltà motorie', 'Nella richiesta al capotreno è possibile attivare "Assistenza necessaria", anche in modo permanente da Account, Accessibilità.'],
       ['E se non c\'è internet?', 'La richiesta resta in attesa e viene inviata al ritorno del segnale. È disponibile anche un SMS già compilato.'],
@@ -3739,7 +3747,7 @@
     ],
     dettaglio: [
       { sel: '[data-tour="margine"]', titolo: 'Minuti per il cambio', testo: 'Minuti reali per la coincidenza a Monselice. Verde: sufficiente. Giallo: ridotto. Rosso: a rischio.' },
-      { sel: '[data-tour="avvisa"]', titolo: 'Avvisa il capotreno', testo: 'In caso di ritardo il bottone si attiva: il capotreno viene informato del cambio e verifica con la stazione la possibilità di attesa.' },
+      { sel: '[data-tour="avvisa"]', titolo: 'Avvisa il capotreno', testo: 'Il bottone si attiva quando la coincidenza è a rischio: il capotreno viene informato del cambio e verifica con la stazione la possibilità di attesa.' },
       { sel: '[data-tour="sezioni"]', titolo: 'Hai perso il treno?', testo: 'Treni successivi, validità del biglietto e rimborso.' },
     ],
     capotreno: [

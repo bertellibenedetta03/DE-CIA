@@ -297,7 +297,7 @@ Le misure delle scritte sono state prese dagli screenshot del caso studio (altez
 4. **Colore di sfondo**: `#FFFCFB`, provvisorio. Il codice ricevuto era `#FFFCGB`, ma nei codici dei colori la lettera G non esiste. Per cambiarlo:
    1. aprire `app/app.css` e cercare `COLORE DI SFONDO`: è la voce `--sfondo`, l'unica che conta per le pagine;
    2. `app/index.html` e `app/manifest.webmanifest` non vanno toccati: contengono il colore primario della schermata iniziale;
-   3. in `app/sw.js` aumentare di uno il numero di `coincidenze-v41`.
+   3. in `app/sw.js` aumentare di uno il numero di `coincidenze-v44`.
 5. **Tema scuro**: stesso colore primario, sfondo quasi nero, testi chiari.
 
 ### H15. Quindicesimo giro (29 dicembre 2026): ritocchi da WhatsApp
@@ -383,3 +383,9 @@ Dove questo punto e H20 dicono cose diverse, vale questo.
 4. **Consenso**: vicino a "Assistenza necessaria" è scritto che attivandola si acconsente a comunicarlo. Sotto i moduli dei messaggi è scritto dove arrivano i dati.
 5. **Bozza per l'esame** (scelta di Stefano): responsabile "gruppo DE CIA", email di esempio `gruppodecia@gmail.com` (non attiva), dati cancellati entro un mese dopo l'esame. La cancellazione va fatta a mano su Supabase. Prima di un lancio vero servono nomi ed email reali. I testi sono in `app/app.js`, elenco `PRIVACY`, con le traduzioni in fondo ai file `testi-*.js`.
 6. Se si aggiunge un servizio o un dato nuovo, va aggiornata anche questa pagina.
+
+### H24. "Avvisa il capotreno" solo con la coincidenza a rischio (30 dicembre 2026)
+
+1. Il bottone si può toccare solo con "Coincidenza a rischio" o "Coincidenza persa" per il ritardo, finché il secondo treno non è partito.
+2. Con "Tempo sufficiente" e "Margine ridotto" resta visibile ma spento, con la riga "Si attiva quando la coincidenza è a rischio."
+3. È spento anche se un treno è soppresso o se il secondo treno è già partito, con la riga che lo spiega.

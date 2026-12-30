@@ -1486,3 +1486,11 @@ Object.assign(window.TESTI, {
   "Nella richiesta al capotreno viene indicata la necessità di assistenza, che richiede più tempo per il cambio. Attivandola si acconsente a comunicarlo.": "La demande au chef de train indique le besoin d'assistance, qui nécessite plus de temps pour le changement. En l'activant, on consent à communiquer cette information.",
   "Saranno cancellati da questo telefono account, viaggi salvati e notifiche. Le richieste già inviate restano nell'archivio del gruppo: per cancellarle serve l'ID utente, nella pagina Privacy. L'operazione non è reversibile.": "Le compte, les voyages enregistrés et les notifications seront supprimés de ce téléphone. Les demandes déjà envoyées restent dans les archives du groupe : pour les effacer, il faut l'ID utilisateur, sur la page Confidentialité. Cette opération est irréversible."
 });
+
+Object.assign(window.TESTI, {
+  "Non disponibile: treno soppresso.": "Non disponible : train supprimé.",
+  "Il treno in coincidenza è già partito.": "Le train en correspondance est déjà parti.",
+  "Si attiva quando la coincidenza è a rischio.": "S'active quand la correspondance est menacée.",
+  "Quando la coincidenza è a rischio si attiva il bottone \"Avvisa il capotreno\". È sufficiente un tocco.": "Quand la correspondance est menacée, le bouton « Prévenir le chef de bord » s'active. Il suffit d'un geste.",
+  "Il bottone si attiva quando la coincidenza è a rischio: il capotreno viene informato del cambio e verifica con la stazione la possibilità di attesa.": "Le bouton s'active quand la correspondance est menacée : le chef de bord est informé du changement et vérifie avec la gare si le train peut attendre."
+});

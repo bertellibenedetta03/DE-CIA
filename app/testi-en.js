@@ -1560,3 +1560,11 @@ Object.assign(window.TESTI, {
   "Nella richiesta al capotreno viene indicata la necessità di assistenza, che richiede più tempo per il cambio. Attivandola si acconsente a comunicarlo.": "The request to the conductor indicates the need for assistance, which requires more time for the change. By switching it on, you consent to sharing this.",
   "Saranno cancellati da questo telefono account, viaggi salvati e notifiche. Le richieste già inviate restano nell'archivio del gruppo: per cancellarle serve l'ID utente, nella pagina Privacy. L'operazione non è reversibile.": "Account, saved trips and notifications will be deleted from this phone. Requests already sent stay in the group's archive: deleting them requires the user ID, on the Privacy page. This cannot be undone."
 });
+
+Object.assign(window.TESTI, {
+  "Non disponibile: treno soppresso.": "Not available: train cancelled.",
+  "Il treno in coincidenza è già partito.": "The connecting train has already left.",
+  "Si attiva quando la coincidenza è a rischio.": "It becomes active when the connection is at risk.",
+  "Quando la coincidenza è a rischio si attiva il bottone \"Avvisa il capotreno\". È sufficiente un tocco.": "When the connection is at risk, the \"Alert the conductor\" button becomes active. One tap is enough.",
+  "Il bottone si attiva quando la coincidenza è a rischio: il capotreno viene informato del cambio e verifica con la stazione la possibilità di attesa.": "The button becomes active when the connection is at risk: the conductor is informed of the change and checks with the station whether the train can wait."
+});

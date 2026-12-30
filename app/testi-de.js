@@ -1486,3 +1486,11 @@ Object.assign(window.TESTI, {
   "Nella richiesta al capotreno viene indicata la necessità di assistenza, che richiede più tempo per il cambio. Attivandola si acconsente a comunicarlo.": "In der Anfrage an den Zugbegleiter wird der Hilfebedarf angegeben, der mehr Zeit zum Umsteigen erfordert. Mit dem Aktivieren wird der Weitergabe dieser Angabe zugestimmt.",
   "Saranno cancellati da questo telefono account, viaggi salvati e notifiche. Le richieste già inviate restano nell'archivio del gruppo: per cancellarle serve l'ID utente, nella pagina Privacy. L'operazione non è reversibile.": "Konto, gespeicherte Reisen und Mitteilungen werden von diesem Telefon gelöscht. Bereits gesendete Anfragen bleiben im Archiv der Gruppe: Um sie zu löschen, wird die Nutzer-ID auf der Seite Datenschutz benötigt. Dies kann nicht rückgängig gemacht werden."
 });
+
+Object.assign(window.TESTI, {
+  "Non disponibile: treno soppresso.": "Nicht verfügbar: Zug fällt aus.",
+  "Il treno in coincidenza è già partito.": "Der Anschlusszug ist bereits abgefahren.",
+  "Si attiva quando la coincidenza è a rischio.": "Wird aktiv, wenn der Anschluss gefährdet ist.",
+  "Quando la coincidenza è a rischio si attiva il bottone \"Avvisa il capotreno\". È sufficiente un tocco.": "Wenn der Anschluss gefährdet ist, wird „Zugbegleiter informieren“ aktiv. Ein Tippen genügt.",
+  "Il bottone si attiva quando la coincidenza è a rischio: il capotreno viene informato del cambio e verifica con la stazione la possibilità di attesa.": "Die Schaltfläche wird aktiv, wenn der Anschluss gefährdet ist: Der Zugbegleiter wird über den Umstieg informiert und klärt mit dem Bahnhof, ob der Zug warten kann."
+});
