@@ -525,3 +525,10 @@ Scelto da Stefano con le prove a schermo in `palette/`. Contenuti e funzioni non
 ### H39. Semafori meno accesi (30 dicembre 2026)
 
 Verde più spento, giallo e rosso un po' meno accesi, nel riquadro del cambio, nel semaforino, nell'indice di tranquillità e nei bottoni del capotreno. I colori sono in `app/vetro.css`: `--verde`, `--giallo`, `--rosso`, `--k-…` (tinta del vetro) e `--c-…` (cerchio). Il rosso delle scritte non cambia.
+
+### H40. Capotreno più leggibile e icona di vetro (30 dicembre 2026)
+
+1. **"A bordo"**: sono colorate solo le stazioni con richieste; quelle a zero sono schede di vetro. I numeri delle richieste hanno i colori invertiti rispetto al riquadro, mai bianco su azzurro.
+2. **"Il mio treno"**: le coincidenze con richieste sono schede azzurre piene, anche da chiuse; le altre restano di vetro. Dentro, il riquadro con almeno una richiesta è blu notte, quello a zero ha solo il contorno.
+3. **Dove si cambia**: in fondo a `app/vetro.css`; le classi `con-r` e `senza-r` le mette `app/app.js`.
+4. **Icona dell'app**: fondo blu sfumato, riflesso e bordo luminoso, senza cerchi (`app/icone/`). Sull'iPhone l'icona già installata non cambia da sola: bisogna togliere l'app dalla Home e aggiungerla di nuovo, e si perdono i viaggi salvati e l'accesso.

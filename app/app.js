@@ -2993,7 +2993,7 @@
     const pillole = bordo
       ? `<span class="n-st ${k.tutte - k.assist ? '' : 'zero'}" aria-label="Richieste">${ico('persone')}${k.tutte - k.assist}</span><span class="n-st ${k.assist ? '' : 'zero'}" aria-label="Con assistenza">${ico('assistenza')}${k.assist}</span>`
       : k.tutte ? `<span class="n-st">${ico('persone')}${k.tutte}</span>` : '';
-    return `<details class="staz-ct" data-sez="${esc(chiave)}" ${aperto(chiave, false)}>
+    return `<details class="staz-ct ${bordo ? (k.tutte ? 'con-r' : 'senza-r') : ''}" data-sez="${esc(chiave)}" ${aperto(chiave, false)}>
         <summary>${bordo ? '' : '<span class="pallino"></span>'}<span class="nome-st"><b translate="no">${esc(s.nome)}</b>${bordo ? `<small>${daMinuti(s.ora)}</small>` : ''}</span>${pillole}${bordo ? '' : `<b class="ora-st">${daMinuti(s.ora)}</b>`}${ico('avanti')}</summary>
         <div class="lista-ct">${lista.length ? lista.map((x) => coincidenzaHtml(x, s, l.filter((r) => coincidenzaDi(r) === x.numero), bordo)).join('') : '<p class="piccolo">Nessuna coincidenza nell\'ora successiva.</p>'}</div>
       </details>`;
@@ -3030,7 +3030,7 @@
     const chiave = `${bordo ? 'b' : 't'}-${s.nome}-${x.numero}`;
     const data = (stato.risposte || []).find((r) => r.coincidenza === x.numero && r.stazione === s.nome);
     const gruppo = `data-c="${esc(x.numero)}" data-st="${esc(s.nome)}"`;
-    return `<details class="coinc-v" data-sez="${esc(chiave)}" data-gruppo-ct="${esc(`${s.nome}|${x.numero}`)}" ${aperto(chiave, Boolean(bordo && k.tutte))}>
+    return `<details class="coinc-v ${k.tutte ? 'con-r' : ''}" data-sez="${esc(chiave)}" data-gruppo-ct="${esc(`${s.nome}|${x.numero}`)}" ${aperto(chiave, Boolean(bordo && k.tutte))}>
         <summary>
           <span class="ora-c">${x.partenza === null ? '' : daMinuti(x.partenza)}</span>
           <span class="dove-c">${x.verso ? `<b translate="no">${esc(x.verso)}</b>` : ''}<span translate="no">${esc((TR && TR.CATEGORIE[x.cat]) || x.cat)} ${esc(x.numero)}</span>
