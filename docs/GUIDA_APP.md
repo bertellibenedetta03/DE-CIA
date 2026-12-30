@@ -297,7 +297,7 @@ Le misure delle scritte sono state prese dagli screenshot del caso studio (altez
 4. **Colore di sfondo**: `#FFFCFB`, provvisorio. Il codice ricevuto era `#FFFCGB`, ma nei codici dei colori la lettera G non esiste. Per cambiarlo:
    1. aprire `app/app.css` e cercare `COLORE DI SFONDO`: è la voce `--sfondo`, l'unica che conta per le pagine;
    2. `app/index.html` e `app/manifest.webmanifest` non vanno toccati: contengono il colore primario della schermata iniziale;
-   3. in `app/sw.js` aumentare di uno il numero di `coincidenze-v39`.
+   3. in `app/sw.js` aumentare di uno il numero di `coincidenze-v40`.
 5. **Tema scuro**: stesso colore primario, sfondo quasi nero, testi chiari.
 
 ### H15. Quindicesimo giro (29 dicembre 2026): ritocchi da WhatsApp
@@ -358,3 +358,7 @@ Dove questo punto e H19 dicono cose diverse, vale questo.
 2. **Capotreno, "Il mio treno"**, quattro livelli: il treno in servizio; la stazione di cambio, in un rettangolo stondato con il colore primario; la tendina delle coincidenze, attaccata alla stazione; le singole coincidenze, ognuna in una scheda bianca.
 3. **Ogni coincidenza si tocca e si apre**: mostra quante richieste ci sono e quante con assistenza. "Vedi le richieste" porta alla sua scheda in "A bordo".
 4. Le altre stazioni con coincidenze restano in grigio, in secondo piano.
+
+### H21. Pagina "Rimborso" più veloce (30 dicembre 2026)
+
+La pagina aspettava la risposta del server perché la scheda "Hai perso il treno?" bloccava lo schermo mentre si chiudeva. Ora la pagina si disegna subito. La correzione vale per tutte le schede che, chiudendosi, aprono un'altra pagina.

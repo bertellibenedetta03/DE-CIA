@@ -407,9 +407,11 @@
       chiuso = true;
       alNuovoVivo = null;
       f.classList.add('chiude');
+      // La pagina sotto si può ridisegnare subito: se si aspettasse la fine dell'animazione,
+      // la pagina nuova (per esempio il rimborso) comparirebbe solo alla risposta del server
+      foglioAperto = Boolean(document.querySelector('.foglio:not(.chiude)'));
       setTimeout(() => {
         f.remove();
-        foglioAperto = Boolean(document.querySelector('.foglio'));
         if (ridisegna !== false) { ultimaFirma = ''; disegna(); aggiorna(true); }
       }, 200);
     };
