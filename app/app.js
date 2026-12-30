@@ -2277,6 +2277,7 @@
       ${provaCorpo(prove)}
       ${prove.length || attese.length ? '' : `<div class="vuoto"><div class="icona-vuoto">${ico('documento')}</div><p class="sottotitolo" style="margin:0 0 4px;color:var(--testo)">Nessuna prova salvata</p><p class="muto">Le prove si salvano dalla pagina del viaggio: "Hai perso il treno?", poi "Rimborso".</p></div>`}`);
     collegaSchedeViaggi();
+    collegaSezioni();
     collegaProva(schermo, prove);
   }
   function paginaViaggi() {
@@ -2809,14 +2810,20 @@
     return r.join('\n');
   }
 
-  // La scheda di una prova: quanto ritardo, orario previsto e di arrivo, e da cosa nasce
+  // Ogni prova è una tendina: chiusa mostra giorno, tratta e ritardo; aperta gli orari e da cosa nasce
+  const chiaveTendina = (p) => `prova-${p.data}-${p.treno}-${p.stazione}`;
   function provaCorpo(prove) {
     return prove.map((p0, i) => {
       const p = provaIntera(p0);
       const passo = (cls, titolo, sotto, lato) => `<li class="${cls}"><span class="t-pg"><b>${titolo}</b>${sotto ? `<small>${sotto}</small>` : ''}</span>${lato || ''}</li>`;
-      return `<article class="card prova">
-          <p class="data-pg">${esc(dataIt(p.data))}</p>
-          ${p.da ? `<h2 translate="no">${esc(p.da)} → ${esc(p.destinazione)}</h2>` : ''}
+      const chiave = chiaveTendina(p);
+      return `<details class="card prova" data-sez="${esc(chiave)}" ${aperto(chiave, false)}>
+          <summary>
+            <span class="testa-pg"><span class="data-pg">${esc(dataIt(p.data))}</span>
+              ${p.da ? `<b translate="no">${esc(p.da)} → ${esc(p.destinazione)}</b>` : `<b>Treno ${esc(p.treno)}</b>`}</span>
+            <span class="rit-pg">${p.totale === null ? 'Soppresso' : `+${esc(p.totale)} min`}</span>${ico('avanti')}
+          </summary>
+          <div class="dentro-pg">
           <div class="tot-pg"><b>${p.totale === null ? 'Treno soppresso' : `+${esc(p.totale)} min`}</b>${p.totale === null ? '' : `<span>Ritardo all'arrivo a ${esc(p.luogo)}</span>`}</div>
           <div class="ore-pg">
             <div><small>Arrivo previsto</small><b>${esc(p.previsto)}</b></div>
@@ -2831,7 +2838,8 @@
           </ol>
           <div class="fila-bottoni"><button class="btn btn-secondario btn-piccolo" data-copia="${i}">${ico('documento')}Copia il testo</button>${navigator.share ? `<button class="btn btn-secondario btn-piccolo" data-condividi="${i}">Condividi</button>` : ''}</div>
           <p class="piccolo">${fonteProva(p)}</p>
-        </article>`;
+          </div>
+        </details>`;
     }).join('');
   }
 
@@ -3750,7 +3758,11 @@
     });
     $('motivo-r').addEventListener('change', (e) => { motivoRimborso = e.target.value; e.target.blur(); ultimaFirma = ''; disegna(true); });
     if ($('salva-prove')) $('salva-prove').addEventListener('click', () => { salvaProva(V); vibra(6); toast('ok', provaDi(V) ? 'Prove salvate' : 'Scelta registrata', 'In "I miei viaggi", scheda "Prove di ritardo".'); ultimaFirma = ''; disegna(true); });
-    if ($('vedi-prove')) $('vedi-prove').addEventListener('click', apriProve);
+    if ($('vedi-prove')) $('vedi-prove').addEventListener('click', () => {
+      const p = provaDi(V);
+      if (p) sezioniAperte[chiaveTendina(p)] = true; // la prova appena salvata si trova già aperta
+      apriProve();
+    });
     $('prepara-r').addEventListener('click', () => {
       const giorno = daIso(V.data).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
       let testo = `Richiesta di rimborso\nViaggio: ${rotta}, ${giorno}\nTreni: ${treni}${codiceB ? `\nBiglietto: ${codiceB}` : ''}${prezzo ? `\nPrezzo: ${prezzo.toFixed(2).replace('.', ',')} €` : ''}\nMotivo: ${m[0]}`;
