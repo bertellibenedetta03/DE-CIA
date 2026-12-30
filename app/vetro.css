@@ -153,3 +153,20 @@ html:not([data-tema="scuro"]) .btn-aggiungi { background: var(--blu); color: var
 body.fuori { --card: var(--card-piena); --linea: var(--linea-piena); --blu-tenue: var(--blu-tenue-pieno); --segmenti: var(--segmenti-pieni); }
 input, textarea, select { --linea: var(--linea-piena); }
 .conta-cv .zero { color: var(--testo); }
+
+/* ---------- Capotreno: le richieste si staccano dal resto (H40) ---------- */
+/* Numeri sulle stazioni: con richieste a colori invertiti, a zero senza fondo. Mai bianco su azzurro */
+.n-st { background: var(--su-percorso); color: var(--percorso); }
+.n-st.zero { background: none; color: inherit; }
+/* "A bordo": colorate solo le stazioni con richieste, le altre sono schede di vetro */
+.staz-ct.senza-r { background: var(--card); box-shadow: inset 0 0 0 1px var(--linea); }
+.staz-ct.senza-r > summary { background: none; color: var(--testo); }
+.staz-ct.senza-r .nome-st small, .staz-ct.senza-r .n-st { color: var(--testo-2); }
+/* Una coincidenza con richieste è una scheda azzurra piena, uguale nei due temi: le sue variabili valgono solo lì dentro */
+.coinc-v.con-r {
+  --testo: #0C1229; --testo-2: #28324F; --testo-3: #28324F; --blu: #11358B; --blu-scuro: #0C2765; --su-blu: #FFFFFF; --linea: rgba(12, 18, 41, 0.45);
+  --verde-testo: #0B4A26; --verde-tenue: #E3F5EA; --rosso-testo: #8A1815; --rosso-tenue: #FCEBEA; --arancio: #5E4000; --arancio-tenue: #FFF3CF; --rosso-pieno: #B92D29;
+  background: #B0C9FE; color: var(--testo);
+}
+.coinc-v.con-r .conta-cv > span { background: #11358B; color: #FFFFFF; }
+.coinc-v.con-r .conta-cv > span.zero { background: none; box-shadow: inset 0 0 0 1.5px var(--linea); color: var(--testo); }

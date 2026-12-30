@@ -1,6 +1,6 @@
 // DE CIA · Service worker dell'app fiuu
 // Fa due cose: tiene l'app apribile anche con poca rete, e mostra le notifiche.
-const CACHE = 'coincidenze-v64';
+const CACHE = 'coincidenze-v65';
 const FILE = ['/app/', '/app/app.css', '/app/vetro.css', '/app/app.js', '/app/ingresso.js', '/app/dati.js', '/app/orari-tratta.js', '/app/coincidenze-ct.js', '/app/tratta.js', '/app/testi-en.js',
   '/app/testi-fr.js',
   '/app/testi-de.js',
