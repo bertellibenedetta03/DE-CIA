@@ -170,3 +170,8 @@ input, textarea, select { --linea: var(--linea-piena); }
 }
 .coinc-v.con-r .conta-cv > span { background: #11358B; color: #FFFFFF; }
 .coinc-v.con-r .conta-cv > span.zero { background: none; box-shadow: inset 0 0 0 1.5px var(--linea); color: var(--testo); }
+
+/* ---------- "I miei viaggi": schede e bottone tondi come "Partenza" nella Home (H41) ---------- */
+.segmenti.schede-v { padding: 4px; border-radius: 99px; }
+.segmenti.schede-v button { min-height: 50px; border-radius: 99px; }
+.btn-aggiungi, .btn-cerca-v { min-height: 58px; border-radius: 99px; }
