@@ -2295,7 +2295,7 @@
            ${prossimi.length ? `${inCorso.length ? '<h2 class="titolo-v2 dopo-v2">In programma</h2>' : ''}${prossimi.map(cardViaggio).join('')}` : ''}
            <a class="btn btn-secondario btn-aggiungi" href="#home">${ico('cerca')}Aggiungi un viaggio</a>`
         : `<div class="vuoto"><div class="icona-vuoto">${ico('biglietto')}</div><p class="sottotitolo" style="margin:0 0 4px;color:var(--testo)">Nessun viaggio in programma</p><p class="muto">I viaggi si aggiungono dalla Home, scegliendo partenza e destinazione.</p></div>
-           <a class="btn btn-primario" href="#home">${ico('cerca')}Cerca un viaggio</a>`}`);
+           <a class="btn btn-primario btn-cerca-v" href="#home">${ico('cerca')}Cerca un viaggio</a>`}`);
     collegaSchedeViaggi();
     collegaCard();
   }

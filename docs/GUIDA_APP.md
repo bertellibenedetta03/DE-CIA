@@ -532,3 +532,7 @@ Verde più spento, giallo e rosso un po' meno accesi, nel riquadro del cambio, n
 2. **"Il mio treno"**: le coincidenze con richieste sono schede azzurre piene, anche da chiuse; le altre restano di vetro. Dentro, il riquadro con almeno una richiesta è blu notte, quello a zero ha solo il contorno.
 3. **Dove si cambia**: in fondo a `app/vetro.css`; le classi `con-r` e `senza-r` le mette `app/app.js`.
 4. **Icona dell'app**: fondo blu sfumato, riflesso e bordo luminoso, senza cerchi (`app/icone/`). Sull'iPhone l'icona già installata non cambia da sola: bisogna togliere l'app dalla Home e aggiungerla di nuovo, e si perdono i viaggi salvati e l'accesso.
+
+### H41. "I miei viaggi": pulsanti tondi (30 dicembre 2026)
+
+Le schede "Prossimi viaggi" e "Prove di ritardo", "Aggiungi un viaggio" e, a pagina vuota, "Cerca un viaggio" hanno la forma del pulsante "Partenza" della Home. Colori e funzioni non cambiano. Le regole sono in fondo a `app/vetro.css`.
