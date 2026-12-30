@@ -470,3 +470,7 @@ Per il passeggero, in aggiunta a email e password. È l'accesso vero di Google, 
 1. **Icona**: il segno è alto il 64% del riquadro (52% nella versione per Android, che viene ritagliata) ed è centrato. Vale al posto delle misure della parte H30, anche nei riquadri dentro l'app.
 2. **Nome**: "fiuu" in Quicksand Bold, come nel Figma "Marchio FIUU", pagina "Font · Quicksand". File in `app/font`, licenza SIL OFL. Sora non si usa più. Gli altri testi restano in Inter.
 3. **Prima pagina**: treni, icona, "fiuu" e scelta tra Passeggero e Capotreno. In fondo, sempre visibili, "Leggi la privacy" e l'area della regia. Tolti "Assistenza alle coincidenze", la frase sotto e la nota sul viaggio di prova: Stefano dirà se aggiungere altre frasi.
+
+### H33. Centro ottico dell'omino (30 dicembre 2026)
+
+Il segno era centrato sulla misura esterna, ma quasi tutto il suo peso è a destra e sembrava spostato. Ora è più a sinistra di circa il 3% della sua altezza, nell'icona e in tutti i riquadri dell'app. Il disegno del marchio non cambia.
