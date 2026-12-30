@@ -485,5 +485,5 @@ Il segno era centrato sulla misura esterna, ma quasi tutto il suo peso è a dest
 ### H35. Risultati della ricerca: salvati, anteprima e niente prezzi (30 dicembre 2026)
 
 1. **Treno già salvato**: bordo e fascia piena con "Salvato". La fascia dice "Vai al mio viaggio": toccandolo si apre subito il viaggio intero.
-2. **Treno non salvato**: si apre un'anteprima a tendina con partenza, cambio e arrivo, sulla stessa barra della sezione del capotreno, e il bottone "Aggiungi ai miei viaggi". Ne resta aperta una alla volta. Prima si apriva la pagina completa, che ora si vede dopo il salvataggio.
+2. **Treno non salvato**: si apre un'anteprima a tendina con partenza, cambio e arrivo, sulla stessa barra della scheda del treno (azzurra, con i pallini bianchi); il cambio è una fermata come le altre, con i minuti in piccolo, e il bottone "Aggiungi ai miei viaggi". Ne resta aperta una alla volta. Prima si apriva la pagina completa, che ora si vede dopo il salvataggio.
 3. **Prezzi**: compaiono solo dove si parla di rimborso o indennizzo, comprese le prove di ritardo. Tolti dal titolo del viaggio e dalla nota sotto i risultati.
