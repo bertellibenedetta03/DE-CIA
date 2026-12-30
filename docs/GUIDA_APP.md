@@ -165,7 +165,7 @@ Costo: 0 € per voi. Il viaggiatore paga l'SMS come un messaggio normale (spess
 2. **Lingue**: italiano, inglese, francese, tedesco, spagnolo. Si sceglie dal bottone in basso nella prima pagina o da Account → Lingua. I testi sono nei file `app/testi-en.js`, `testi-fr.js`, `testi-de.js`, `testi-es.js`: se cambiate una frase italiana, va cambiata anche lì.
 3. **SMS al capotreno**: partono nella lingua di chi li manda. Il capotreno tocca **Traduci** per leggerli nella sua lingua.
 4. **Home**: "Ciao, nome" in grande, sotto "Cerca il tuo treno".
-5. **Pagina del viaggio**: Primo treno → Cambio a Monselice (colorato) → Secondo treno. Poi "Il mio biglietto" con il prezzo (**6,90 € è un esempio da verificare**, si cambia in `app/dati.js`, voce `biglietto_viaggio`), poi Rimborso e Prove di ritardo, in fondo i treni alternativi. La ricevuta è stata tolta.
+5. **Pagina del viaggio**: Primo treno → Cambio a Monselice (colorato) → Secondo treno. Poi "Il mio biglietto" con il prezzo (ora calcolato dalle tariffe, vedi H29), poi Rimborso e Prove di ritardo, in fondo i treni alternativi. La ricevuta è stata tolta.
 6. **Capotreno**: appena entra, l'app chiede "Su che treno sei a bordo?" (per la prova: 16955). Poi vede: un bottone unico Richieste / Con assistenza, le 4 coincidenze a Monselice con quante richieste per ognuna, e la corsa con le fermate di coincidenza evidenziate. L'agenda è stata tolta. In "A bordo" vede solo le richieste, divise per coincidenza.
 7. **Da verificare**: i binari delle coincidenze diverse dal 3963 (treni 3960, 17076, 17017) e il prezzo del biglietto.
 
@@ -297,7 +297,7 @@ Le misure delle scritte sono state prese dagli screenshot del caso studio (altez
 4. **Colore di sfondo**: `#FFFCFB`, provvisorio. Il codice ricevuto era `#FFFCGB`, ma nei codici dei colori la lettera G non esiste. Per cambiarlo:
    1. aprire `app/app.css` e cercare `COLORE DI SFONDO`: è la voce `--sfondo`, l'unica che conta per le pagine;
    2. `app/index.html` e `app/manifest.webmanifest` non vanno toccati: contengono il colore primario della schermata iniziale;
-   3. in `app/sw.js` aumentare di uno il numero di `coincidenze-v49`.
+   3. in `app/sw.js` aumentare di uno il numero di `coincidenze-v50`.
 5. **Tema scuro**: stesso colore primario, sfondo quasi nero, testi chiari.
 
 ### H15. Quindicesimo giro (29 dicembre 2026): ritocchi da WhatsApp
@@ -435,3 +435,13 @@ Per il passeggero, in aggiunta a email e password. È l'accesso vero di Google, 
 3. **"Causa del ritardo"**: a tappe, primo treno in ritardo, coincidenza persa, treno successivo.
 4. **"Copia il testo"** copia la prova intera: giorno, viaggio, treni, orari, ritardo, causa e fonte. Resta in italiano.
 5. **A tendina**: ogni prova è chiusa e mostra giorno, tratta e ritardo totale. Toccandola si apre con tutto il resto. Arrivando da "Vedi le prove", quella del viaggio è già aperta.
+
+### H29. Prezzo del biglietto e indennizzo previsto o non previsto (30 dicembre 2026)
+
+1. **Il prezzo**: l'app lo sa per i viaggi regionali tra le tre stazioni. Bevilacqua-Ferrara 8,50 €, Monselice-Ferrara 6,55 €, Bevilacqua-Monselice 4,05 €. Sono **stime** calcolate dalle tabelle ufficiali 2026 (Veneto 39/21, Emilia-Romagna 39/6) e da distanze ricavate dalle mappe. Vanno confrontate con il prezzo sull'app Trenitalia. Si cambiano in `app/dati.js`, voce `tariffe`, e vanno ricontrollate ogni gennaio.
+2. **Il passeggero può correggere** il prezzo nella pagina "Rimborso". Per Frecce e Intercity il prezzo cambia ogni giorno: va scritto a mano.
+3. **La regola** (regionali): ritardo alla destinazione del biglietto. Da 60 minuti il 25% con un biglietto da almeno 16 €, da 120 minuti il 50% con un biglietto da almeno 8 €. Sotto i 4 € non si paga.
+4. **Per la nostra tratta**: Bevilacqua-Ferrara dà diritto a 4,25 € solo da 120 minuti in su. Le altre due mai.
+5. **Dove si legge**: in "Hai perso il treno?", in "Rimborso", in ogni prova di ritardo e nel testo copiato.
+6. **Salvare la prova**: l'opzione compare solo se l'indennizzo è previsto, se manca il prezzo per dirlo, oppure se un treno è soppresso o non ci sono altri treni (rinunciando al viaggio il biglietto è rimborsato). Vale anche per le prove salvate in automatico.
+7. **Per mostrarlo all'esame**: Regia, ritardo 12 min (non previsto) oppure 120 min (previsto), poi il viaggio di prova Bevilacqua-Ferrara delle 6.44.

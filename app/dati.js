@@ -58,10 +58,29 @@
       cambio_min: nuovoOrario ? 8 : 9,
     },
 
-    // Il biglietto del viaggio di prova. PREZZO DI ESEMPIO: da controllare su
-    // trenitalia.com (Bevilacqua → Ferrara, regionale, 2ª classe) prima del test.
+    // Prezzi dei biglietti regionali (corsa semplice, adulto, 2ª classe), in euro.
+    // Trenitalia non offre un servizio gratuito che dia i prezzi: sono calcolati dalle tabelle ufficiali
+    // per fasce di km. Per i viaggi tra due regioni conta la distanza totale, divisa tra le due tariffe.
+    // - Veneto: Tariffa 39/21, valida dal 1/1/2026 (trenitalia.com, Tariffa_39_21_Veneto.pdf)
+    // - Emilia-Romagna: Tariffa 39/6, versione del 1/2/2026 (trenitaliatper.it)
+    // I km non sono quelli del prontuario ufficiale, che non è pubblico online: per questo sono STIME.
+    // Il passeggero può correggere il prezzo. Da ricontrollare ogni gennaio.
+    tariffe: {
+      valide_fino: '2026-12-31',
+      tratte: [
+        { tra: ['Bevilacqua', 'Ferrara'], km: 82, prezzo: 8.5 }, // fascia 81-90 km: 8,50 in tutte e due le tabelle
+        { tra: ['Monselice', 'Ferrara'], km: 53, prezzo: 6.55 }, // fascia 51-60 km: 6,60 Veneto, 6,30 Emilia-Romagna
+        { tra: ['Bevilacqua', 'Monselice'], km: 29, prezzo: 4.05 }, // fascia 21-30 km, solo Veneto
+      ],
+    },
+    // Quando spetta l'indennizzo per ritardo (trenitalia.com, letto il 30/12/2026). Sotto i 4 € non viene pagato.
+    indennizzo: {
+      regionali: [{ minuti: 120, quota: 0.5, prezzo_minimo: 8 }, { minuti: 60, quota: 0.25, prezzo_minimo: 16 }],
+      nazionali: [{ minuti: 120, quota: 0.5, prezzo_minimo: 0 }, { minuti: 60, quota: 0.25, prezzo_minimo: 0 }],
+      importo_minimo: 4,
+    },
+
     biglietto_viaggio: {
-      prezzo: 6.9, // DA VERIFICARE
       classe: '2ª classe',
       tipo: 'Regionale, corsa semplice',
       ore_validita: 4, // biglietto di carta: 4 ore dalla convalida
@@ -253,7 +272,7 @@
     // Il biglietto e il rimborso. Regole lette sul sito Trenitalia il 5/12/2026:
     // vanno ricontrollate prima di mostrarle a utenti veri.
     biglietto: {
-      controllato_il: '5 dicembre 2026',
+      controllato_il: '30 dicembre 2026',
       validita: [
         'Biglietto regionale di carta: va convalidato in stazione prima di salire (si può fare fino alle 23.59 del giorno scritto sul biglietto). Da quel momento il viaggio va concluso entro 4 ore, salvo regole diverse di alcune Regioni.',
         'Se le 4 ore scadono durante il viaggio, è possibile arrivare a destinazione senza interruzioni.',
@@ -261,7 +280,8 @@
         'Se si perde la coincidenza a Monselice: con il biglietto di carta il treno successivo per Ferrara rientra di solito nelle 4 ore. Con il biglietto digitale, che vale per i treni scelti, occorre chiedere conferma al capotreno prima di salire.',
       ],
       rimborso: [
-        'Treni regionali, ritardo tra la partenza e la destinazione scritte sul biglietto: 25% del prezzo con un ritardo da 60 a 119 minuti (solo per biglietti da almeno 16 €), 50% con un ritardo di 120 minuti o più (biglietti da almeno 8 €).',
+        'Treni regionali, ritardo tra la partenza e la destinazione scritte sul biglietto: 25% del prezzo con un ritardo da 60 a 119 minuti (solo per biglietti da almeno 16 €), 50% con un ritardo di 120 minuti o più (biglietti da almeno 8 €). Gli importi sotto i 4 € non vengono pagati.',
+        'Conta tutto il viaggio scritto su un solo biglietto, coincidenze comprese. Con due biglietti separati ogni viaggio vale per conto suo.',
         'Si chiede entro 1 anno dal ritardo, con il modulo sul sito Trenitalia o per posta, allegando il biglietto. Con il biglietto digitale regionale, quando spetta, arriva da solo sulla carta usata per pagare.',
         'Fa fede il prezzo riportato sul biglietto: sotto gli 8 € di norma non spetta alcun indennizzo. La prova del ritardo resta utile per un reclamo e per gli abbonati, soggetti a regole regionali.',
       ],

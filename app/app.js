@@ -1686,13 +1686,18 @@
       V.persa = soppresso;
     }
     V.rischio = V.colore === 'rosso';
-    V.alternative = prova ? alternativeProva() : alternativeVere(V);
-    V.ritFinale = V.persa && V.alternative[0] ? V.alternative[0].arrivo - ultimo.arrivo : Math.max(0, prova ? 0 : ritardoArrivo(s, data));
+    V.alternative = prova ? alternativeProva(V) : alternativeVere(V);
+    const dopo = V.persa ? successivoProva(V) : null;
+    V.ritFinale = dopo ? dopo.arrivo - ultimo.arrivo : Math.max(0, prova ? 0 : ritardoArrivo(s, data));
     return V;
   }
-  const alternativeProva = () => D.alternative.map((x) => ({
-    partenza: minuti(x.partenza), arrivo: minuti(x.arrivo), nomi: x.treni, cambio: x.cambio, da: D.viaggio.cambio, regionale: true,
-  }));
+  // Viaggio di prova: i treni scritti in dati.js; con un ritardo lungo (dalla Regia) quelli dopo, dall'orario vero
+  function alternativeProva(V) {
+    const l = D.alternative.map((x) => ({
+      partenza: minuti(x.partenza), arrivo: minuti(x.arrivo), nomi: x.treni, cambio: x.cambio, da: D.viaggio.cambio, regionale: true,
+    })).filter((x) => x.partenza >= V.t1.arrivo + V.rit1);
+    return l.length ? l : alternativeVere(V, true);
+  }
   // I treni dopo quello previsto: dalla stazione del cambio, o dalla partenza se il viaggio è diretto
   function alternativeVere({ s, data, t1, t2, cambio, rit1, piedi, a }, daSubito) {
     const giorno = daIso(data);
@@ -1916,11 +1921,12 @@
           <span class="nome-ts"><small>${cosa}</small><b translate="no">${esc(nome)}</b>${ico('avanti')}</span>
           ${fotoStazione(k, 'sfumata')}
         </button>` : '');
-  // In alto: le due stazioni, poi giorno, durata e cambi
+  const prezzoInTesta = (V) => { const p = prezzoDi(V); return p ? [p.stima ? `Circa ${euro(p.euro)}` : euro(p.euro)] : []; };
+  // In alto: le due stazioni, poi giorno, durata, cambi e prezzo del biglietto
   function riassuntoHtml(s, data, V, sotto) {
     const da = s.tratti[0].da;
     const a = s.tratti[s.tratti.length - 1].a;
-    const voci = [esc(giornoTitolo(data)), durataTesto(s.durata), s.cambi.length ? (s.cambi.length === 1 ? '1 cambio' : `${s.cambi.length} cambi`) : 'Diretto', ...(V.soppresso ? ['Soppresso'] : [])];
+    const voci = [esc(giornoTitolo(data)), durataTesto(s.durata), s.cambi.length ? (s.cambi.length === 1 ? '1 cambio' : `${s.cambi.length} cambi`) : 'Diretto', ...(V.soppresso ? ['Soppresso'] : []), ...prezzoInTesta(V)];
     return `<div class="testa-viaggio centro">
           <h1 class="rotta-v" data-titolo="${esc(da)} → ${esc(a)}"><span translate="no">${esc(da)}</span><span class="freccia-rotta">${ico('frecciadx')}</span><span translate="no">${esc(a)}</span></h1>
           <p class="muto">${voci.map((c) => `<span>${c}</span>`).join(' · ')}</p>
@@ -2272,10 +2278,10 @@
           <span class="pillola">${ico('orologio')}In attesa</span>
           <b>${esc(dataIt(data))}</b>
           <p translate="no">${daMinuti(v.partenza)} ${esc(v.tratti[0].da)} → ${daMinuti(v.arrivo)} ${esc(v.tratti[v.tratti.length - 1].a)}</p>
-          <p class="piccolo">La prova si salva da sola se il treno arriva in ritardo: basta aprire l'app il giorno del viaggio.</p>
+          <p class="piccolo">La prova si salva da sola se il ritardo dà diritto all'indennizzo: basta aprire l'app il giorno del viaggio.</p>
         </div>`).join('')}
       ${provaCorpo(prove)}
-      ${prove.length || attese.length ? '' : `<div class="vuoto"><div class="icona-vuoto">${ico('documento')}</div><p class="sottotitolo" style="margin:0 0 4px;color:var(--testo)">Nessuna prova salvata</p><p class="muto">Le prove si salvano dalla pagina del viaggio: "Hai perso il treno?", poi "Rimborso".</p></div>`}`);
+      ${prove.length || attese.length ? '' : `<div class="vuoto"><div class="icona-vuoto">${ico('documento')}</div><p class="sottotitolo" style="margin:0 0 4px;color:var(--testo)">Nessuna prova salvata</p><p class="muto">Quando l'indennizzo è previsto, la prova si salva dalla pagina del viaggio: "Hai perso il treno?", poi "Rimborso".</p></div>`}`);
     collegaSchedeViaggi();
     collegaSezioni();
     collegaProva(schermo, prove);
@@ -2307,15 +2313,58 @@
   const BV = () => D.biglietto_viaggio;
   // Il biglietto di carta vale 4 ore dalla convalida (se convalidato poco prima della partenza)
   const valeFino = (V) => V.s.partenza + BV().ore_validita * 60;
-  // Rimborso per ritardo del treno regionale, sul MIO biglietto (regole lette su trenitalia.com)
-  function esitoRimborso(V, p) {
-    const r = V.ritFinale;
-    if (r < 60) return { si: false, perche: r ? `Ritardo previsto all'arrivo: ${r} min. L'indennizzo parte da 60 minuti.` : 'Per ora nessun ritardo all\'arrivo: l\'indennizzo parte da 60 minuti.' };
-    if (!p) return { si: false, perche: `Ritardo di ${r} min all'arrivo: per sapere se spetta l'indennizzo occorre scrivere il prezzo del biglietto.` };
-    if (r >= 120 && p >= 8) return { si: true, quanto: euro(p * 0.5), perche: `Ritardo di ${r} min all'arrivo: spetta il 50% del prezzo del biglietto.` };
-    if (p >= 16) return { si: true, quanto: euro(p * 0.25), perche: `Ritardo di ${r} min all'arrivo: spetta il 25% del prezzo del biglietto.` };
-    return { si: false, perche: `Ritardo di ${r} min, ma con un biglietto da ${euro(p)} l'indennizzo non spetta (serve un biglietto da almeno 8 € e 120 minuti, o da 16 € e 60 minuti).` };
+  // Il prezzo del biglietto: quello corretto dal passeggero, altrimenti quello calcolato dalle tariffe (dati.js)
+  const chiavePrezzo = (data, numeri) => `${data}-${numeri.join('-')}`;
+  const soloRegionali = (tratti) => tratti.every((t) => !/^(Freccia|Intercity|Euro|Espresso)/.test(t.nome_categoria || t.nome || ''));
+  function prezzoBiglietto(da, a, data, tratti) {
+    const mio = (leggiJson('coinc_prezzi', {}) || {})[chiavePrezzo(data, tratti.map((t) => t.numero))];
+    if (mio) return { euro: mio, corretto: true };
+    // Frecce e Intercity hanno prezzi che cambiano ogni giorno: lo scrive il passeggero
+    if (!tratti.length || !soloRegionali(tratti)) return null;
+    const x = D.tariffe.tratte.find((t) => t.tra.includes(da) && t.tra.includes(a) && da !== a);
+    return x ? { euro: x.prezzo, stima: true } : null;
   }
+  const prezzoDi = (V) => prezzoBiglietto(V.t1.da, V.a, V.data, V.s.tratti);
+  function correggiPrezzo(V, n) {
+    const l = leggiJson('coinc_prezzi', {}) || {};
+    const k = chiavePrezzo(V.data, V.s.tratti.map((t) => t.numero));
+    delete l[k];
+    if (n) l[k] = n;
+    scrivi('coinc_prezzi', JSON.stringify(Object.fromEntries(Object.entries(l).slice(-60))));
+  }
+  // Indennizzo per ritardo: conta il ritardo alla destinazione scritta sul biglietto.
+  // r: minuti di ritardo a destinazione; p: prezzo o null; aperto: il ritardo può ancora crescere.
+  // Restituisce { stato: 'si' | 'no' | 'prezzo' | 'rinuncia', titolo, perche, poi, salva }: salva dice se la prova serve
+  function indennizzo({ r, p, regionali, soppresso, fermo, aperto: puoCrescere }) {
+    const regole = D.indennizzo[regionali ? 'regionali' : 'nazionali'];
+    const no = (perche, soglia) => ({ stato: 'no', titolo: 'Indennizzo non previsto', perche, salva: false,
+      poi: puoCrescere && soglia ? `Se il ritardo arriva a ${soglia} minuti, qui compare l'opzione per salvare la prova.` : '' });
+    const ritardo = r ? `Ritardo all'arrivo: ${r} min.` : 'Per ora nessun ritardo all\'arrivo.';
+    const minima = Math.min(...regole.map((x) => x.minuti));
+    const regola = p ? regole.find((x) => r >= x.minuti && p >= x.prezzo_minimo) : null;
+    if (regola) {
+      const quanto = Math.round(p * regola.quota * 100) / 100;
+      if (quanto < D.indennizzo.importo_minimo) return no(`${ritardo} L'indennizzo sarebbe di ${euro(quanto)}: sotto i ${D.indennizzo.importo_minimo} € non viene pagato.`);
+      return { stato: 'si', titolo: `Indennizzo previsto: ${euro(quanto)}`, quanto, salva: true, poi: '', perche: `${ritardo} Spetta il ${regola.quota * 100}% del prezzo del biglietto (${euro(p)}).` };
+    }
+    if (soppresso) return { stato: 'rinuncia', titolo: 'Rimborso in caso di rinuncia', perche: 'Treno soppresso: se si rinuncia al viaggio spetta il rimborso integrale del biglietto.', poi: '', salva: true };
+    if (fermo) return { stato: 'rinuncia', titolo: 'Rimborso in caso di rinuncia', perche: 'Coincidenza persa e nessun altro treno in giornata: se si rinuncia al viaggio spetta il rimborso integrale del biglietto.', poi: '', salva: true };
+    if (!p) {
+      return r >= minima ? { stato: 'prezzo', titolo: 'Indennizzo da verificare', perche: `${ritardo} Per sapere se l'indennizzo spetta occorre il prezzo del biglietto.`, poi: '', salva: true }
+        : no(`${ritardo} L'indennizzo parte da ${minima} minuti.`, minima);
+    }
+    const possibili = regole.filter((x) => p >= x.prezzo_minimo && p * x.quota >= D.indennizzo.importo_minimo).map((x) => x.minuti);
+    if (!possibili.length) return no(regionali ? `Il biglietto costa ${euro(p)}: l'indennizzo è previsto solo da 8 €.` : `${ritardo} Con un biglietto da ${euro(p)} l'indennizzo non viene pagato.`);
+    const soglia = Math.min(...possibili);
+    return no(`${ritardo} Con un biglietto da ${euro(p)} l'indennizzo parte da ${soglia} minuti.`, soglia);
+  }
+  function indennizzoDi(V) {
+    const p = prezzoDi(V);
+    const finito = V.data < isoOggi() || (V.data === isoOggi() && !V.prova && oraRoma() > V.s.arrivo + V.ritFinale + 5);
+    return indennizzo({ r: V.ritFinale, p: p && p.euro, regionali: soloRegionali(V.s.tratti), soppresso: V.soppresso, fermo: V.persa && !successivoProva(V), aperto: !finito });
+  }
+  const ICONA_IND = { si: 'spunta', no: 'info', prezzo: 'attenzione', rinuncia: 'info' };
+  const indennizzoHtml = (e) => `<div class="esito ind-${e.stato}">${ico(ICONA_IND[e.stato])}<span><b>${esc(e.titolo)}</b><span>${esc(e.perche)}</span>${e.poi ? `<span>${esc(e.poi)}</span>` : ''}</span></div>`;
 
   // ---------- Il mio biglietto: cosa permette di fare ----------
   const tipoBiglietto = () => (leggi('coinc_tipo_biglietto') === 'digitale' ? 'digitale' : 'carta');
@@ -2357,7 +2406,7 @@
           <h3>Treni successivi</h3>
           ${V.alternative.length ? treniTessere(V, scelto, vale) : '<p class="muto" style="margin:0">Nessun altro treno in questa giornata.</p>'}
         </section>
-        <button type="button" class="riga-p" id="vai-rimborso"><span class="ic-ta">${ico('rimborso')}</span><span class="t-ta"><b>Rimborso</b><small>${V.ritFinale >= 60 ? `Ritardo di ${V.ritFinale} min` : 'Condizioni e richiesta'}</small></span>${ico('avanti')}</button>`;
+        <button type="button" class="riga-p" id="vai-rimborso"><span class="ic-ta">${ico('rimborso')}</span><span class="t-ta"><b>Rimborso</b><small>${V.ritFinale || V.soppresso ? esc(indennizzoDi(V).titolo) : 'Condizioni e richiesta'}</small></span>${ico('avanti')}</button>`;
       const nuova = box.querySelector('.binari-a');
       if (nuova) {
         nuova.scrollLeft = x;
@@ -2667,11 +2716,13 @@
   const leggiProve = () => leggiJson('coinc_prove', []) || [];
   // Per i viaggi veri la prova nasce dal ritardo reale di ViaggiaTreno, e resta sul telefono
   const leggiProveVere = () => leggiJson('coinc_prove_vere', []) || [];
-  const tutteProve = () => [...leggiProveVere(), ...leggiProve()]
+  // Quelle del viaggio di prova nascono sul server a ogni ritardo: si mostrano solo se servono a qualcosa
+  const tutteProve = () => [...leggiProveVere(), ...leggiProve().filter((p) => provaIntera(p).ind.salva)]
     .filter((x, i, l) => l.findIndex((y) => y.data === x.data && y.treno === x.treno && y.stazione === x.stazione) === i).sort((x, y) => (x.data < y.data ? 1 : -1));
   // Il primo treno utile dopo la coincidenza persa. Conta da quando si arriva al cambio, non da
   // quando si apre l'app: altrimenti, aprendola tardi, la prova direbbe un treno sbagliato
-  const successivoProva = (V) => (V.prova ? V.alternative : alternativeVere(V, true))[0] || null;
+  // Con un biglietto regionale conta il primo treno regionale: su una Freccia non vale
+  const successivoProva = (V) => (V.prova ? V.alternative : alternativeVere(V, true)).find((x) => x.regionale || !soloRegionali(V.s.tratti)) || null;
   function creaProva(V, { t, rit, soppresso, stima, persa }) {
     const alt = persa ? successivoProva(V) : null;
     return {
@@ -2694,6 +2745,11 @@
         Object.assign(x, { da: T[0].da, partenza: o(T[0].partenza), treni: T.map((t) => ({ nome: t.nome.split(t.numero)[0] + t.numero, numero: t.numero, da: t.da, partenza: o(t.partenza), a: t.a, arrivo: o(t.arrivo) })) });
       }
     }
+    // Viaggio di prova: il server scrive sempre lo stesso treno successivo, qui si ricalcola dal ritardo
+    if (!p.vera && !x.successivo && x.coincidenza_persa && TR && TR.inOrario(daIso(x.data))) {
+      const y = TR.giornata(x.stazione, x.destinazione, daIso(x.data), { cambioMin: 5 }).find((z) => z.partenza >= minuti(x.orario_reale) && z.arrivo > minuti(x.arrivo_previsto) && z.tratti.every((t) => t.regionale));
+      if (y) x.arrivo_reale = daMinuti(y.arrivo);
+    }
     if (x.coincidenza_persa && x.arrivo_reale && !x.successivo && TR && TR.inOrario(daIso(x.data))) {
       const y = TR.giornata(x.stazione, x.destinazione, daIso(x.data), { cambioMin: 5 }).find((z) => z.arrivo === minuti(x.arrivo_reale));
       if (y) x.successivo = y.tratti.map((t) => `${t.nome_categoria} ${t.numero}`).join(' + ');
@@ -2707,6 +2763,12 @@
     const i = (x.treni || []).findIndex((t) => t.numero === x.treno);
     x.persoT = x.coincidenza_persa && i >= 0 ? x.treni[i + 1] || null : null;
     x.misurato = x.stima === false;
+    const tratti = x.treni || [];
+    x.prezzo = x.da ? prezzoBiglietto(x.da, x.destinazione, x.data, tratti) : null;
+    const fermo = Boolean(x.coincidenza_persa && !x.arrivo_reale);
+    x.ind = x.luogo === x.destinazione || fermo
+      ? indennizzo({ r: x.totale || 0, p: x.prezzo && x.prezzo.euro, regionali: soloRegionali(tratti), soppresso: x.soppresso, fermo })
+      : { stato: 'no', titolo: 'Indennizzo non previsto', perche: `Conta il ritardo all'arrivo a ${x.destinazione}, non quello a ${x.luogo}.`, poi: '', salva: false };
     return x;
   }
   function registraProve() {
@@ -2714,10 +2776,7 @@
     [...leggiViaggi(), ...chiesti].filter((v) => v.soluzione && v.data === isoOggi()).forEach(({ soluzione: s, data, chiesto }) => {
       const V = contestoViaggio(s, data, false);
       // Prova già chiesta: appena il ritardo è vero si salva, senza aspettare l'arrivo (dove poi si aggiorna)
-      if (chiesto && !provaDi(V)) {
-        const r = ritardoDaSalvare(V);
-        if (r && (r.soppresso || r.rit >= 5 || V.persa)) salvaProva(V);
-      }
+      if (chiesto && !provaDi(V) && indennizzoDi(V).salva) salvaProva(V);
       // Conta il ritardo misurato all'arrivo: alla stazione del cambio, poi a destinazione
       const punti = [[V.t1, V.r1]];
       // Con la coincidenza persa il secondo treno è partito senza il passeggero: il suo ritardo non conta
@@ -2728,6 +2787,7 @@
         const p = creaProva(V, { t, rit: r.rit, stima: false, persa });
         const l = leggiProveVere();
         const gia = l.find((x) => x.data === data && x.treno === p.treno && x.stazione === p.stazione);
+        if (!gia && !provaIntera(p).ind.salva) return; // senza indennizzo la prova non serve
         if (gia && gia.stima === false && gia.ritardo_min === p.ritardo_min && gia.coincidenza_persa === persa) return;
         scrivi('coinc_prove_vere', JSON.stringify([p, ...l.filter((x) => x !== gia)].slice(0, 30)));
       });
@@ -2739,11 +2799,13 @@
   const leggiAttese = () => (leggiJson('coinc_prove_attese', []) || []).filter((x) => x.data >= isoOggi());
   const provaDi = (V) => tutteProve().find((p) => p.data === V.data && V.s.tratti.some((t) => t.numero === p.treno));
   function ritardoDaSalvare(V) {
+    // Coincidenza persa: conta il treno che l'ha fatta perdere. Altrimenti il ritardo a destinazione
+    const fine = [V.ultimo, ritardoVivo(V.ultimo, V.a, 'arrivo', V.data)];
     const punti = V.prova ? [[V.t1, { rit: V.rit1 }]]
-      : [[V.t1, V.r1], ...(V.cambio ? [[V.t2, ritardoVivo(V.t2, V.t2.da, 'partenza', V.data)], [V.ultimo, ritardoVivo(V.ultimo, V.a, 'arrivo', V.data)]] : [])];
+      : V.persa && V.cambio ? [[V.t1, V.r1], [V.t2, V.r2, true]] : [fine, [V.t1, V.r1]];
     const x = punti.find(([, r]) => r && r.soppresso) || punti.find(([, r]) => r && r.rit > 0);
     // Misurato solo se il treno è già arrivato in quella stazione (per il secondo treno, alla partenza è una stima)
-    return x ? { t: x[0], rit: x[1].rit || 0, soppresso: Boolean(x[1].soppresso), stima: x[1].soppresso ? false : !(x[1].fatto && x !== (V.cambio && punti[1])) } : null;
+    return x ? { t: x[0], rit: x[1].rit || 0, soppresso: Boolean(x[1].soppresso), stima: x[1].soppresso ? false : !x[1].fatto || Boolean(x[2]) } : null;
   }
   function salvaProva(V) {
     const k = chiaveProva(V);
@@ -2755,15 +2817,13 @@
   }
   // La scelta nella pagina del rimborso, con quello che è successo dopo averla toccata
   function sceltaProveHtml(V) {
-    const chiesta = leggiAttese().some((x) => x.k === chiaveProva(V));
-    if (provaDi(V) && (chiesta || V.data < isoOggi())) {
+    const salvata = provaDi(V);
+    if (salvata) {
       return `<div class="esito verde" style="margin:0 0 10px">${ico('spunta')}<span><b>Prove salvate.</b> <span>Si trovano in "I miei viaggi", scheda "Prove di ritardo".</span></span></div>
         <button class="btn btn-secondario" id="vedi-prove" style="margin:0">${ico('documento')}Vedi le prove</button>`;
     }
-    if (chiesta) {
-      return `<div class="esito blu" style="margin:0">${ico('orologio')}<span><b>Scelta registrata.</b> <span>La prova si salva da sola se il treno arriva in ritardo: basta aprire l'app il giorno del viaggio.</span></span></div>
-        <button class="btn btn-secondario" id="vedi-prove" style="margin:10px 0 0">${ico('documento')}Vai a "Prove di ritardo"</button>`;
-    }
+    // Se non spetta nulla la prova non serve: il motivo è già scritto sopra, nel riquadro dell'indennizzo
+    if (!indennizzoDi(V).salva) return '';
     const passato = V.data < isoOggi() && !provaDi(V);
     return `<button class="btn btn-secondario" id="salva-prove" style="margin:0" ${passato ? 'disabled' : ''}>${ico('documento')}Salva le prove del ritardo per un secondo momento</button>
         ${passato ? '<p class="piccolo" style="margin:8px 0 0;text-align:center">Il viaggio è concluso e l\'app non ha registrato ritardi.</p>' : ''}`;
@@ -2806,6 +2866,8 @@
     r.push(p.soppresso ? `- Treno ${p.treno} soppresso` : `- Treno ${p.treno} in ritardo a ${p.stazione}: previsto ${p.orario_previsto}, ${p.misurato ? 'effettivo' : 'stimato'} ${p.orario_reale} (+${p.ritardo_min} min)`);
     if (p.coincidenza_persa) r.push(`- Coincidenza persa a ${p.stazione}${p.persoT ? `: treno ${p.persoT.numero} delle ${p.persoT.partenza}` : ''}`);
     if (p.finale) r.push(`- Treno successivo${p.successivo ? `: ${p.successivo}` : ''}, arrivo a ${p.destinazione} alle ${p.arrivo_reale}`);
+    if (p.prezzo) r.push('', `Prezzo del biglietto: ${euro(p.prezzo.euro)}${p.prezzo.stima ? ' (stima dalle tariffe regionali)' : ''}`);
+    r.push(`${p.prezzo ? '' : '\n'}${p.ind.titolo}. ${p.ind.perche}`);
     r.push('', `Fonte: ${p.vera ? 'ritardo di ViaggiaTreno, orario ufficiale Trenitalia' : 'viaggio di prova, ritardo impostato dalla Regia'}`, `Registrato il ${new Date(p.aggiornata_il || p.creata_il).toLocaleString('it-IT')}`);
     return r.join('\n');
   }
@@ -2820,7 +2882,8 @@
       return `<details class="card prova" data-sez="${esc(chiave)}" ${aperto(chiave, false)}>
           <summary>
             <span class="testa-pg"><span class="data-pg">${esc(dataIt(p.data))}</span>
-              ${p.da ? `<b translate="no">${esc(p.da)} → ${esc(p.destinazione)}</b>` : `<b>Treno ${esc(p.treno)}</b>`}</span>
+              ${p.da ? `<b translate="no">${esc(p.da)} → ${esc(p.destinazione)}</b>` : `<b>Treno ${esc(p.treno)}</b>`}
+              <span class="ind-pg ${p.ind.stato}">${esc(p.ind.titolo)}</span></span>
             <span class="rit-pg">${p.totale === null ? 'Soppresso' : `+${esc(p.totale)} min`}</span>${ico('avanti')}
           </summary>
           <div class="dentro-pg">
@@ -2829,6 +2892,7 @@
             <div><small>Arrivo previsto</small><b>${esc(p.previsto)}</b></div>
             ${p.effettivo ? `${ico('avanti')}<div class="dopo-pg"><small>${p.finale ? 'Arrivo con il treno successivo' : p.misurato ? 'Arrivo effettivo' : 'Arrivo stimato'}</small><b>${esc(p.effettivo)}</b></div>` : ''}
           </div>
+          ${indennizzoHtml(p.ind)}
           <h3>Causa del ritardo</h3>
           <ol class="passi-pg">
             ${p.soppresso ? passo('rosso', `Treno ${esc(p.treno)} soppresso`)
@@ -3710,15 +3774,16 @@
     if (v.soluzione) return { da, V: contestoViaggio(v.soluzione, v.data, false), codice: v.codice || null };
     return { da, V: contestoViaggio(viaggioProvaSoluzione(), isoOggi(), true), codice: v.codice || null };
   }
-  let prezzoRimborso = null;
   function paginaRimborso() {
     const { da, V, codice: codiceB } = contestoRimborso();
     const treni = V.s.tratti.map((t) => t.numero).join(' + ');
     const rotta = `${V.t1.da} → ${V.a}`;
     if (!V.prova) caricaVivo(V.s.tratti, V.data);
     const prova = provaDi(V);
-    const prezzo = V.prova ? BV().prezzo : prezzoRimborso;
-    const esito = esitoRimborso(V, prezzo);
+    const pb = prezzoDi(V);
+    const prezzo = pb && pb.euro;
+    const esito = indennizzoDi(V);
+    const opzione = sceltaProveHtml(V);
     const m = MOTIVI_RIMBORSO[motivoRimborso];
     const perRitardo = motivoRimborso === 'ritardo' || motivoRimborso === 'coincidenza';
     mostra(`
@@ -3730,18 +3795,19 @@
         <div class="riga-b">${ico('treno')}Treni<span class="val" translate="no">${esc(treni)}</span></div>
         ${codiceB ? `<div class="riga-b">${ico('documento')}Codice<span class="val" translate="no">${esc(codiceB)}</span></div>` : ''}
         <div class="riga-b">${ico('orologio')}Ritardo all'arrivo<span class="val">${V.ritFinale ? `+${V.ritFinale} min` : 'nessuno'}</span></div>
-        <div class="riga-b">${ico('biglietto')}Prezzo del biglietto${V.prova ? `<span class="val">${euro(prezzo)}</span>` : `<span class="val prezzo-r"><input type="text" inputmode="decimal" id="prezzo-r" aria-label="Prezzo del biglietto in euro" placeholder="0,00" value="${prezzo ? prezzo.toFixed(2).replace('.', ',') : ''}"> €</span>`}</div>
+        <div class="riga-b">${ico('biglietto')}Prezzo del biglietto<span class="val prezzo-r"><input type="text" inputmode="decimal" id="prezzo-r" aria-label="Prezzo del biglietto in euro" placeholder="0,00" value="${prezzo ? prezzo.toFixed(2).replace('.', ',') : ''}"> €</span></div>
+        <p class="piccolo" style="margin:8px 0 0">${pb && pb.stima ? 'Stima dalle tariffe regionali ufficiali, adulto in 2ª classe. Se il prezzo sul biglietto è diverso, correggerlo qui.' : pb ? 'Prezzo inserito a mano. Per tornare alla stima, cancellarlo.' : 'Il prezzo di questo treno cambia ogni giorno: scrivere quello indicato sul biglietto.'}</p>
+        ${indennizzoHtml(esito)}
       </div>
       <p class="titolo-gruppo">Richiesta</p>
       <div class="card">
         <div class="campo" style="margin:0"><label for="motivo-r">Motivo della richiesta di rimborso</label>
           <select id="motivo-r"><option value="">Selezionare…</option>${Object.entries(MOTIVI_RIMBORSO).map(([k, [t]]) => `<option value="${k}" ${k === motivoRimborso ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></div>
         ${m ? `<div class="esito blu" style="margin:14px 0 0">${ico('info')}<span>${esc(m[1])}</span></div>
-          ${perRitardo ? `<div class="esito ${esito.si ? 'verde' : 'giallo'}" style="margin:10px 0 0">${ico(esito.si ? 'spunta' : 'attenzione')}<span><b>Esito:</b> <span>${esc(esito.perche)}</span></span></div>
-          <p class="piccolo" style="margin:10px 0 0">${prova ? 'La prova del ritardo salvata dall\'app è allegata.' : 'Nessuna prova del ritardo registrata per questo viaggio.'}</p>` : ''}` : ''}
-        <button class="btn btn-primario" id="prepara-r" style="margin:14px 0 0" ${m ? '' : 'disabled'}>${ico('rimborso')}Prepara la richiesta</button>
-        <p class="oppure-r"><span>oppure</span></p>
-        ${sceltaProveHtml(V)}
+          ${perRitardo && esito.salva ? `<p class="piccolo" style="margin:10px 0 0">${prova ? 'La prova del ritardo salvata dall\'app è allegata.' : 'Nessuna prova del ritardo registrata per questo viaggio.'}</p>` : ''}` : ''}
+        <button class="btn btn-primario" id="prepara-r" style="margin:14px 0 0" ${m && (!perRitardo || esito.salva) ? '' : 'disabled'}>${ico('rimborso')}Prepara la richiesta</button>
+        ${perRitardo && !esito.salva ? `<p class="piccolo" style="margin:8px 0 0;text-align:center">${esc(esito.titolo)}</p>` : ''}
+        ${opzione ? `<p class="oppure-r"><span>oppure</span></p>${opzione}` : ''}
       </div>
       <p class="titolo-gruppo">Condizioni</p>
       <div class="card">
@@ -3752,7 +3818,7 @@
     const pz = $('prezzo-r');
     if (pz) pz.addEventListener('change', () => {
       const n = parseFloat(pz.value.replace(',', '.'));
-      prezzoRimborso = n > 0 && n < 1000 ? n : null;
+      correggiPrezzo(V, n > 0 && n < 1000 ? n : null);
       ultimaFirma = '';
       disegna(true);
     });
@@ -3806,7 +3872,7 @@
   // ---------- Regia (solo per il gruppo) ----------
   function paginaRegia() {
     const v = stato.viaggio;
-    const scelte = [0, 2, 4, 6, 8, 12];
+    const scelte = [0, 2, 4, 6, 8, 12, 120];
     mostra(`
       <h1>Regia</h1>
       <p class="muto">Solo per i test. Le scelte effettuate qui sono visibili subito a passeggeri e capotreno; i passeggeri ricevono una notifica.</p>
@@ -3814,6 +3880,7 @@
         <h2>Ritardo previsto a ${esc(D.viaggio.cambio)}</h2>
         <div class="griglia">${scelte.map((s) => `<button class="btn btn-secondario ${s === v.ritardo_min ? 'scelto' : ''}" data-ritardo="${s}">${s} min</button>`).join('')}</div>
         <div class="riga"><input type="number" id="ritardo" min="0" max="180" inputmode="numeric" placeholder="Altro" aria-label="Altro ritardo in minuti"><button class="btn btn-secondario" id="imposta" style="margin:0">Imposta</button></div>
+        <p class="piccolo" style="margin-top:10px">Con 12 min la coincidenza è persa ma l'indennizzo non è previsto. Con 120 min è previsto.</p>
         <p class="piccolo" style="margin-top:10px">Margine reale adesso: <b>${v.margine_reale} min</b> (verde da 3 in su, giallo 0-2, rosso sotto 0).</p>
       </div>
       <div class="card">
