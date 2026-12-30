@@ -417,8 +417,6 @@ details.apri[open] summary .chevron { transform: rotate(90deg); }
 details.apri .corpo { padding: 0 18px 18px; }
 .elenco { margin: 0 0 8px; padding-left: 20px; }
 .elenco li { margin: 0 0 8px; }
-.prova { padding: 12px 0; border-top: 1px solid var(--linea); }
-.prova:first-of-type { border-top: 0; }
 
 /* ---------- Capotreno ---------- */
 .conteggio { display: flex; align-items: baseline; gap: 10px; margin: 4px 0 6px; }
@@ -2433,3 +2431,31 @@ html.con-foglio { overflow: hidden; }
 .attesa-p .piccolo { margin-top: 8px; }
 .attesa-p .pillola { margin: 0; }
 .attesa-p .pillola svg { width: 15px; height: 15px; }
+
+/* La prova di ritardo: totale grande, previsto e arrivo affiancati, poi la causa a tappe */
+.prova .data-pg { margin: 0; font-size: 14px; color: var(--testo-2); }
+.prova .data-pg::first-letter { text-transform: uppercase; }
+.prova h2 { margin: 2px 0 12px; }
+.prova h3 { margin: 18px 0 10px; font-size: 15px; }
+.tot-pg { display: flex; flex-direction: column; gap: 2px; color: var(--rosso-testo); }
+.tot-pg b { font-size: 34px; line-height: 38px; font-weight: 700; letter-spacing: -0.02em; }
+.tot-pg span { font-size: 15px; font-weight: 600; }
+.ore-pg { display: flex; align-items: stretch; gap: 6px; margin-top: 12px; }
+.ore-pg > div { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; padding: 10px 12px; border-radius: 14px; background: var(--segmenti); }
+.ore-pg > .dopo-pg { background: var(--rosso-tenue); color: var(--rosso-testo); }
+.ore-pg > svg { flex: none; align-self: center; width: 18px; height: 18px; color: var(--testo-3); }
+.ore-pg small { font-size: 13px; line-height: 17px; }
+.ore-pg b { font-size: 26px; line-height: 30px; }
+.passi-pg { list-style: none; margin: 0 0 16px; padding: 0; }
+.passi-pg li { position: relative; display: flex; align-items: flex-start; gap: 8px; padding: 0 0 14px 24px; }
+.passi-pg li:last-child { padding-bottom: 0; }
+.passi-pg li::before { content: ''; position: absolute; z-index: 1; left: 2px; top: 5px; width: 12px; height: 12px; border-radius: 50%; background: var(--blu); }
+.passi-pg li.rosso::before { background: var(--rosso); }
+.passi-pg li:not(:last-child)::after { content: ''; position: absolute; left: 7px; top: 11px; bottom: -8px; width: 2px; background: var(--linea); }
+.passi-pg .t-pg { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.passi-pg b { font-size: 16px; line-height: 22px; }
+.passi-pg small { font-size: 14px; line-height: 19px; color: var(--testo-2); }
+.passi-pg small [translate="no"] { white-space: nowrap; }
+.passi-pg .pillola { flex: none; margin: 0; font-size: 13px; }
+.prova .piccolo { margin: 12px 0 0; }
+.prova .btn-piccolo svg { width: 18px; height: 18px; }

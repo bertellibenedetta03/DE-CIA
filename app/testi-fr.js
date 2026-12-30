@@ -980,8 +980,6 @@ window.TESTI = {
     [/^Hai preparato un SMS \(treno (\S+) → (\S+)\)\. Appena torna internet la richiesta entra anche nell'app, così ne segui lo stato\.$/, "Vous avez préparé un SMS (train $1 → $2). Dès qu'internet revient, la demande entre aussi dans l'appli pour que vous puissiez la suivre."],
     [/^Preparata alle (\S+)\. Tieni l'app aperta se puoi: si invia prima\.$/, "Préparée à $1. Gardez l'appli ouverte si possible : elle part plus vite."],
     [/^Numero che riceve gli SMS: (.+)\.$/, (n) => `Numéro qui reçoit les SMS : ${n === 'non ancora impostato (vedi la guida, parte E)' ? 'pas encore configuré (voir le guide, partie E)' : n}.`],
-    [/^Treno (\S+) a (\S+): previsto (\S+), reale (\S+)$/, "Train $1 à $2 : prévu $3, réel $4"],
-    [/^Coincidenza persa: a (\S+) alle (\S+) invece che alle (\S+)$/, "Correspondance ratée : à $1 à $2 au lieu de $3"],
     [/^Non è ancora partito\. Parte da (.+) alle (\S+)\.$/, "Il n'est pas encore parti. Départ de $1 à $2."],
     [/^È arrivato a (.+)\.$/, "Il est arrivé à $1."],
     [/^È fermo a (.+)\.$/, "Il est à l'arrêt à $1."],
@@ -1346,7 +1344,9 @@ window.MODELLI.unshift(
   [/^(\d+) salvate$/, "$1 enregistrées"],
   [/^Arrivano alle (\S+), nei giorni scelti\.$/, "Elles arrivent à $1, les jours choisis."],
   [/^Partenza da (.+) alle (\S+)\.$/, "Départ de $1 à $2."],
-  [/^Coincidenza persa: a (.+) alle (\S+) invece che alle (\S+)$/, "Correspondance manquée : à $1 à $2 au lieu de $3"],
+  [/^Treno (\S+) in ritardo$/, "Train $1 en retard"],
+  [/^Treno (\S+) soppresso$/, "Train $1 supprimé"],
+  [/^Treno (\S+) delle (\S+)$/, "Train $1 de $2"],
   [/^Ritardo previsto all'arrivo: (\d+) min\. L'indennizzo parte da 60 minuti\.$/, "Retard prévu à l’arrivée : $1 min. L’indemnisation commence à 60 minutes."],
   [/^Ritardo di (\d+) min all'arrivo: per sapere se spetta l'indennizzo occorre scrivere il prezzo del biglietto\.$/, "Retard de $1 min à l’arrivée : saisir le prix du billet pour savoir si une indemnisation est due."],
   [/^Ritardo di (\d+) min all'arrivo: spetta il (\d+)% del prezzo del biglietto\.$/, "Retard de $1 min à l’arrivée : $2 % du prix du billet est dû."],
@@ -1508,5 +1508,12 @@ Object.assign(window.TESTI, {
   "Vai a \"Prove di ritardo\"": "Aller à « Preuves de retard »",
   "Elenco dei viaggi salvati. Quello in corso è in alto, con il ritardo reale. Sotto, i prossimi. Nella seconda scheda, le prove di ritardo.": "Liste des voyages enregistrés. Celui en cours est en haut, avec le retard réel. En dessous, les prochains. Le second onglet contient les preuves de retard.",
   "Nella pagina del viaggio, alla voce \"Rimborso\", sono indicate le condizioni. Le prove del ritardo salvate dall'app sono in \"I miei viaggi\", scheda \"Prove di ritardo\".": "Les conditions sont indiquées sur la page du voyage, sous « Remboursement ». Les preuves de retard enregistrées par l'application sont dans « Mes voyages », onglet « Preuves de retard ».",
-  "In attesa": "En attente"
+  "In attesa": "En attente",
+  "Arrivo previsto": "Arrivée prévue",
+  "Arrivo con il treno successivo": "Arrivée avec le train suivant",
+  "Arrivo effettivo": "Arrivée réelle",
+  "Arrivo stimato": "Arrivée estimée",
+  "Causa del ritardo": "Cause du retard",
+  "Treno successivo": "Train suivant",
+  "Orario previsto": "Horaire prévu"
 });

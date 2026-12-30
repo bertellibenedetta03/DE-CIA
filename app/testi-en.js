@@ -1062,8 +1062,6 @@ window.TESTI = {
       'You prepared a text (train $1 → $2). As soon as the internet is back, the request also goes into the app, so you can follow it.'],
     [/^Preparata alle (\S+)\. Tieni l'app aperta se puoi: si invia prima\.$/, 'Prepared at $1. Keep the app open if you can: it’s sent sooner.'],
     [/^Numero che riceve gli SMS: (.+)\.$/, (n) => `Number receiving texts: ${n === 'non ancora impostato (vedi la guida, parte E)' ? 'not set yet (see the guide, part E)' : n}.`],
-    [/^Treno (\S+) a (\S+): previsto (\S+), reale (\S+)$/, 'Train $1 at $2: scheduled $3, actual $4'],
-    [/^Coincidenza persa: a (\S+) alle (\S+) invece che alle (\S+)$/, 'Connection missed: at $1 at $2 instead of $3'],
     [/^Non è ancora partito\. Parte da (.+) alle (\S+)\.$/, "It hasn't left yet. It leaves $1 at $2."],
     [/^È arrivato a (.+)\.$/, "It has arrived in $1."],
     [/^È fermo a (.+)\.$/, "It is stopped at $1."],
@@ -1420,7 +1418,9 @@ window.MODELLI.unshift(
   [/^(\d+) salvate$/, "$1 saved"],
   [/^Arrivano alle (\S+), nei giorni scelti\.$/, "They arrive at $1, on the chosen days."],
   [/^Partenza da (.+) alle (\S+)\.$/, "Departure from $1 at $2."],
-  [/^Coincidenza persa: a (.+) alle (\S+) invece che alle (\S+)$/, "Connection missed: at $1 at $2 instead of $3"],
+  [/^Treno (\S+) in ritardo$/, "Train $1 late"],
+  [/^Treno (\S+) soppresso$/, "Train $1 cancelled"],
+  [/^Treno (\S+) delle (\S+)$/, "Train $1 at $2"],
   [/^Ritardo previsto all'arrivo: (\d+) min\. L'indennizzo parte da 60 minuti\.$/, "Expected delay on arrival: $1 min. Compensation starts at 60 minutes."],
   [/^Ritardo di (\d+) min all'arrivo: per sapere se spetta l'indennizzo occorre scrivere il prezzo del biglietto\.$/, "$1 min late on arrival: enter the ticket price to see whether compensation is due."],
   [/^Ritardo di (\d+) min all'arrivo: spetta il (\d+)% del prezzo del biglietto\.$/, "$1 min late on arrival: $2% of the ticket price is due."],
@@ -1582,5 +1582,12 @@ Object.assign(window.TESTI, {
   "Vai a \"Prove di ritardo\"": "Go to \"Proof of delay\"",
   "Elenco dei viaggi salvati. Quello in corso è in alto, con il ritardo reale. Sotto, i prossimi. Nella seconda scheda, le prove di ritardo.": "List of saved trips. The one in progress is at the top, with the real delay. Below, the upcoming ones. The second tab holds the proof of delay.",
   "Nella pagina del viaggio, alla voce \"Rimborso\", sono indicate le condizioni. Le prove del ritardo salvate dall'app sono in \"I miei viaggi\", scheda \"Prove di ritardo\".": "The conditions are shown on the trip page, under \"Refund\". The proof of delay saved by the app is in \"My trips\", \"Proof of delay\" tab.",
-  "In attesa": "Pending"
+  "In attesa": "Pending",
+  "Arrivo previsto": "Scheduled arrival",
+  "Arrivo con il treno successivo": "Arrival with the next train",
+  "Arrivo effettivo": "Actual arrival",
+  "Arrivo stimato": "Estimated arrival",
+  "Causa del ritardo": "Cause of the delay",
+  "Treno successivo": "Next train",
+  "Orario previsto": "Scheduled time"
 });
