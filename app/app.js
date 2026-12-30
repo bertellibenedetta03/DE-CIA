@@ -94,27 +94,6 @@
     wifi: '<path d="M12 20h.01M8.5 16.43a5 5 0 0 1 7 0M5 12.86a10 10 0 0 1 5.17-2.69M19 12.86a10 10 0 0 0-2.01-1.52M2 8.82a15 15 0 0 1 4.18-2.65M22 8.82a15 15 0 0 0-11.29-3.76M2 2l20 20"/>',
   };
   const ico = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONE[n] || ''}</svg>`;
-  // Caricamento: una persona che rincorre il treno
-  const CORSA = `<svg class="persona" viewBox="0 0 26 32" aria-hidden="true">
-      <g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="16" cy="5" r="3.2" fill="currentColor" stroke="none"/>
-        <path d="M15 10 11.5 18"/>
-        <path class="braccio-a" d="M14.5 11.5 19 15"/>
-        <path class="braccio-b" d="M14.5 11.5 9.5 14"/>
-        <path class="gamba-a" d="M11.5 18 15.5 23.5 14.5 29.5"/>
-        <path class="gamba-b" d="M11.5 18 7.5 23 3.5 25.5"/>
-      </g>
-    </svg>
-    <svg class="treno-c" viewBox="0 0 132 22" aria-hidden="true">
-      <path d="M2 3h38v14H2a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" fill="#6192FC"/>
-      <path d="M43 3h38v14H43z" fill="#6192FC"/>
-      <path d="M84 3h30c8 0 14 6 16 12v1a1 1 0 0 1-1 1H84z" fill="#6192FC"/>
-      <g fill="#fff"><rect x="5" y="6" width="7" height="4" rx="1"/><rect x="15" y="6" width="7" height="4" rx="1"/><rect x="25" y="6" width="7" height="4" rx="1"/>
-      <rect x="47" y="6" width="7" height="4" rx="1"/><rect x="57" y="6" width="7" height="4" rx="1"/><rect x="67" y="6" width="7" height="4" rx="1"/>
-      <rect x="88" y="6" width="7" height="4" rx="1"/><rect x="98" y="6" width="7" height="4" rx="1"/><path d="M110 6h4c4 0 8 2 10 5h-14z"/></g>
-      <rect x="1" y="12" width="128" height="1.6" fill="#0C1229"/>
-      <g fill="var(--testo)"><circle cx="9" cy="19" r="2.4"/><circle cx="33" cy="19" r="2.4"/><circle cx="50" cy="19" r="2.4"/><circle cx="74" cy="19" r="2.4"/><circle cx="91" cy="19" r="2.4"/><circle cx="118" cy="19" r="2.4"/></g>
-    </svg>`;
 
   // ---------- Memoria del telefono (con riserva se è bloccata) ----------
   const memoria = {};
@@ -282,9 +261,7 @@
     }
   }
 
-  // ---------- Caricamento tra le pagine (treno animato) ----------
-  let timerCaricamento = null;
-  let caricamentoVisibile = true;
+  // ---------- Apertura dell'app ----------
   // Schermata iniziale con il nome dell'app: resta almeno 1,5 secondi, poi sfuma
   function togliAvvio(alTermine) {
     const a = $('avvio');
@@ -295,10 +272,10 @@
       setTimeout(() => { a.remove(); applicaPref(pref()); if (alTermine) alTermine(); else { avvisoPrivacy(); forseArriva(); forseGuida(); } }, 350);
     }, resta);
   }
-  // Il treno dell'ingresso arriva solo quando si vede: finiti schermata iniziale, avviso privacy e caricamento
+  // Il treno dell'ingresso arriva solo quando si vede: finiti schermata iniziale e avviso privacy
   const INGRESSI = { benvenuto: 'profilo', 'accesso-viaggiatore': 'accesso', 'accesso-capotreno': 'accesso' };
   function forseArriva() {
-    if (INGRESSI[paginaCorrente] && !$('avvio') && !caricamentoVisibile && !bloccato()) window.INGRESSO.arriva();
+    if (INGRESSI[paginaCorrente] && !$('avvio') && !bloccato()) window.INGRESSO.arriva();
   }
   // Accesso riuscito: il treno riparte, poi si apre l'app
   async function partiEdEntra(scritta, ruolo, prima) {
@@ -306,28 +283,6 @@
     if (prima) prima();
     entra(ruolo);
     window.INGRESSO.scopri(forseGuida);
-  }
-  function mostraCaricamento(ms, scritta) {
-    const c = $('caricamento');
-    $('scritta-caricamento').textContent = scritta || 'Un attimo…';
-    clearTimeout(timerCaricamento);
-    caricamentoVisibile = true;
-    c.hidden = false;
-    c.classList.remove('via');
-    return new Promise((ok) => {
-      timerCaricamento = setTimeout(() => { nascondiCaricamento(); ok(); }, ms || 650);
-    });
-  }
-  function nascondiCaricamento() {
-    const c = $('caricamento');
-    clearTimeout(timerCaricamento);
-    c.classList.add('via');
-    setTimeout(() => {
-      if (c.classList.contains('via')) c.hidden = true;
-      caricamentoVisibile = false;
-      forseArriva();
-      forseGuida();
-    }, 250);
   }
 
   // ---------- Aggiornamento dal server ----------
@@ -620,17 +575,10 @@
     if (navigator.vibrate && verso === 'scheda' && pref().vibrazione) vibra(4);
     window.scrollTo(0, 0);
     if (riapriPerso && r !== 'rimborso' && r !== riapriPerso.da && !(r === 'viaggi' && schedaViaggi === 'prove')) riapriPerso = null;
-    // L'animazione di caricamento compare quando si apre un viaggio o quando si entra
-    // o si esce dall'app; le altre pagine scorrono come in un'app, senza attese
-    if ((r === 'viaggio' && prima !== 'rimborso') || (SCHEDE_FUORI.includes(prima) !== SCHEDE_FUORI.includes(r) && ![r, prima].some((x) => ['regia', 'privacy'].includes(x)))) mostraCaricamento(r === 'viaggio' ? 900 : 650, testoCaricamento(r));
     ultimaFirma = '';
     disegna(true);
     aggiorna(true);
   });
-  function testoCaricamento(r) {
-    return { viaggio: 'Caricamento del viaggio…', treno: 'Caricamento del treno…', bordo: 'Caricamento del treno…', regia: 'Apro la regia…' }[r] || 'Un attimo…';
-  }
-
   function cornice() {
     const s = sessione();
     window.INGRESSO.mostra(INGRESSI[paginaCorrente] || '');
@@ -1233,7 +1181,6 @@
   }
   const kmTesto = (km) => (km < 1 ? `${Math.round(km * 1000)} m` : `${km.toLocaleString(LOC, { maximumFractionDigits: km < 10 ? 1 : 0 })} km`);
 
-
   // Stazioni preferite (stellina): salvate sul telefono, compaiono per prime nelle liste
   const leggiPreferite = () => leggiJson('coinc_stazioni_preferite', []) || [];
   const ePreferita = (k) => leggiPreferite().includes(k);
@@ -1258,7 +1205,6 @@
       st.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') cambia(e); });
     });
   }
-
 
   function chiediPosizione(conAvviso, dopo) {
     if (!navigator.geolocation) { if (conAvviso) toast('errore', 'Posizione non disponibile', 'Il telefono non permette di leggere la posizione.'); return; }
@@ -2626,8 +2572,6 @@
     return html;
   }
 
-
-
   // ---------- Fermate del treno: fatte (grigie), dove sei adesso, da fare ----------
   function oraRoma() {
     const p = new Intl.DateTimeFormat('it-IT', { timeZone: 'Europe/Rome', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date());
@@ -3129,7 +3073,6 @@
         if (document.activeElement) document.activeElement.blur();
         if (num !== t1.numero) { ricercaCt = num; animaPagina = true; disegna(true); return; }
         ricercaCt = '';
-        await mostraCaricamento(900, 'Mi collego al treno…');
         scrivi('coinc_treno_ct', num);
         notifica('ok', 'Treno collegato', `Treno ${num} collegato. Le richieste dei passeggeri compaiono in "A bordo".`);
         animaPagina = true;
@@ -3631,7 +3574,7 @@
       if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { erroreCampo($('email-c'), 'L\'email non sembra giusta.'); b.disabled = false; return; }
       try {
         if (document.activeElement) document.activeElement.blur();
-        await Promise.all([mandaContatto(tipo, dati.tratta || tratta, dati.testo, email), mostraCaricamento(800, 'Invio…')]);
+        await mandaContatto(tipo, dati.tratta || tratta, dati.testo, email);
         notifica('ok', titoloOk, testoOk);
         inviato(titoloOk, testoOk);
       } catch (err) {
@@ -3912,8 +3855,6 @@
     });
   }
 
-
-
   function sceltaLingua() {
     const L = window.LINGUA.attuale;
     const voce = (cod, nome) => `<li><button data-l="${cod}" translate="no">${nome}${L === cod ? `<span class="freccia" style="color:var(--blu-testo)">${ico('spunta')}</span>` : ''}</button></li>`;
@@ -4056,10 +3997,10 @@
   }
   function forseGuida() {
     const g = guidaDellaPagina();
-    if (!g || $('avvio') || caricamentoVisibile || window.INGRESSO.attivo() || bloccato() || leggi(`coinc_guida_${g}`) === '1') return;
+    if (!g || $('avvio') || window.INGRESSO.attivo() || bloccato() || leggi(`coinc_guida_${g}`) === '1') return;
     if (g !== 'viaggiatore' && !stato) return;
     setTimeout(() => {
-      if (!caricamentoVisibile && !bloccato() && guidaDellaPagina() === g && leggi(`coinc_guida_${g}`) !== '1') avviaGuida(g);
+      if (!bloccato() && guidaDellaPagina() === g && leggi(`coinc_guida_${g}`) !== '1') avviaGuida(g);
     }, 350);
   }
 
@@ -4462,7 +4403,6 @@
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/app/sw.js', { scope: '/app/' }).catch(() => {});
   }
-  $('treno-caricamento').innerHTML = CORSA;
   $('marchio').innerHTML = ico('logo');
   $('tasto-aiuto').innerHTML = ico('aiuto');
   $('tasto-aiuto').setAttribute('aria-haspopup', 'dialog');
@@ -4486,13 +4426,11 @@
   if (!stato.salvato_il) stato = null;
   paginaCorrente = rottaValida(location.hash.slice(1));
   history.replaceState(null, '', `#${paginaCorrente}`);
-  const servonoDati = ['viaggio', 'bordo', 'regia'].includes(paginaCorrente);
   const inizio = Date.now();
-  $('scritta-caricamento').textContent = servonoDati ? testoCaricamento(paginaCorrente) : 'Un attimo…';
   disegna(true);
   aggiorna(true).finally(() => {
     if (!stato) { stato = statoDiRiserva(); disegna(true); }
-    setTimeout(() => { nascondiCaricamento();
+    setTimeout(() => {
       // Di ritorno da Google il treno riparte come negli altri accessi
       togliAvvio(rientro ? async () => {
         await window.INGRESSO.parti('Accesso in corso…');

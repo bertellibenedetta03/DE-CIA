@@ -501,3 +501,10 @@ Presa dal Figma "Marchio FIUU", pagina "Palette · App". I colori sono tutti all
 5. **Stati**: verde `#1FB25A`, giallo `#FFC21A`, rosso `#E8382E`, con testo nero. La scheda del cambio non è più tutta colorata: lo stato è nel semaforo e nell'etichetta.
 6. **Tema scuro**: stessa palette, con le tonalità più scure del blu notte (`#071538`, `#0C2561`); i bottoni principali diventano azzurri.
 7. **Icona**: omino bianco su blu notte. Chi ha già l'app sulla schermata Home deve toglierla e aggiungerla di nuovo.
+
+### H37. Ritocchi alla palette (30 dicembre 2026)
+
+1. **Schermata con l'omino che insegue il treno**: tolta. Le pagine si aprono subito. Resta l'ingresso con i due treni (H31).
+2. **Barra in basso**: vetro chiaro sfocato; solo la voce selezionata è colorata, simbolo compreso. Colori in `app/app.css`: `--vetro-schede`, `--tab`, `--tab-scelta`, `--fondo-tab`.
+3. **Riquadro del cambio**: di nuovo tutto verde, giallo o rosso (sostituisce la regola del punto 5 di H36). Verde `#1C7F4A` e rosso `#C5342F` sono più profondi di quelli delle etichette, così il testo bianco si legge.
+4. **Tema scuro**: sfondo quasi nero e schede grigio antracite; l'azzurro resta solo su bottoni, percorso e voci scelte (sostituisce il punto 6 di H36).
