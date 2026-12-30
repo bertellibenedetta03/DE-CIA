@@ -629,7 +629,6 @@ window.TESTI = {
   "Grazie. In presenza di un indirizzo email seguirà una risposta.": "Merci. Si une adresse e-mail a été indiquée, une réponse suivra.",
   "I dati sono stati cancellati da questo telefono.": "Les données ont été supprimées de ce téléphone.",
   "I passeggeri sono informati dell'attesa del treno.": "Les passagers sont informés de l'attente du train.",
-  "I passeggeri sono informati della verifica in corso con la stazione.": "Les passagers sont informés de la vérification en cours avec la gare.",
   "I viaggi si salvano dalla Home con \"Salva il viaggio\".": "Les trajets s'enregistrent depuis l'accueil avec « Enregistrer le trajet ».",
   "ID utente": "ID utilisateur",
   "Il biglietto": "Le billet",
@@ -777,7 +776,6 @@ window.TESTI = {
   "Valutazione dell'app": "Évaluation de l'application",
   "Valutazione dell'esperienza con l'app. Richiede pochi secondi.": "Évaluation de l'expérience avec l'application. Quelques secondes suffisent.",
   "Verifica in corso con la stazione": "Vérification en cours avec la gare",
-  "Verifica in corso con la stazione di Monselice": "Vérification en cours avec la gare de Monselice",
   "Verifica in corso con la stazione sulla possibilità di attesa.": "Vérification en cours avec la gare sur la possibilité d'attente.",
   "Verifica in corso": "Vérification en cours",
   "verifica in corso": "vérification en cours",
@@ -835,9 +833,7 @@ window.TESTI = {
   "In attesa del passeggero": "En attente du passager",
   "Richiesta in attesa: connessione assente. Sarà inviata al capotreno al ritorno del segnale.": "Demande en attente : pas de connexion. Elle sera envoyée au chef de bord au retour du signal.",
   "Invia anche un SMS": "Envoyer aussi un SMS",
-  "Altre risposte": "Autres réponses",
   "I passeggeri sono informati e vedono i treni alternativi.": "Les passagers sont informés et voient les trains alternatifs.",
-  "I passeggeri sono informati dell'arrivo in tempo.": "Les passagers sont informés de l'arrivée à temps.",
 };
 
 // Frasi con numeri, orari o nomi dentro. $1, $2… = le parti tra parentesi.
