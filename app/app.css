@@ -2422,6 +2422,18 @@ html.con-foglio { overflow: hidden; }
 .dove-c > .data-r.si { color: var(--verde-testo); }
 .dove-c > .data-r.no { color: var(--rosso-testo); }
 .data-r svg { width: 15px; height: 15px; flex: none; }
+.coinc-v[open] .dove-c > .data-r { display: none; } /* aperta, la risposta è scritta grande sotto */
+.risposto-ct { display: flex; align-items: center; gap: 12px; margin: 10px 0 0; padding: 14px; border-radius: 14px; }
+.risposto-ct.si { background: var(--verde-tenue); color: var(--verde-testo); }
+.risposto-ct.no { background: var(--rosso-tenue); color: var(--rosso-testo); }
+.tondo-r { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: #fff; }
+.si > .tondo-r { background: var(--verde-pieno); }
+.no > .tondo-r { background: var(--rosso-pieno, #B83A32); }
+.tondo-r svg { width: 22px; height: 22px; }
+.risposto-ct > span:last-child { display: grid; gap: 2px; min-width: 0; font-size: 14px; line-height: 19px; }
+.risposto-ct b { font-size: 19px; line-height: 24px; }
+.risposto-ct small { font-size: 14px; line-height: 19px; }
+.cambia-r { display: block; min-height: 44px; margin: 2px auto -8px; padding: 8px 14px; border: 0; background: none; color: var(--testo-2); font: inherit; font-size: 15px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
 /* I miei viaggi: schede "Prossimi viaggi" e "Prove di ritardo" */
 .schede-v { margin: 4px 0 20px; grid-auto-columns: auto; }

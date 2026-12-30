@@ -1502,7 +1502,7 @@ Object.assign(window.TESTI, {
 });
 window.MODELLI.push(
   [/^(\d+) min dopo la partenza$/, "$1 min after departure"],
-  [/^Ultima risposta alle (\S+)\.$/, "Last reply at $1."],
+  [/^Inviata alle (\S+)\. Vale anche per chi manda la richiesta dopo\.$/, "Sent at $1. It also applies to later requests."],
   [/^L'app si scollega dal treno (\d+)\. Per vedere di nuovo le richieste dei passeggeri occorre collegare un treno\.$/, "The app disconnects from train $1. To see passenger requests again, a train must be connected."],
   [/^Treno (\d+)$/, "Train $1"]
 );
@@ -1605,5 +1605,9 @@ Object.assign(window.TESTI, {
   "Il prezzo di questo treno cambia ogni giorno: scrivere quello indicato sul biglietto.": "The price of this train changes every day: enter the one shown on the ticket.",
   "Treni regionali, ritardo tra la partenza e la destinazione scritte sul biglietto: 25% del prezzo con un ritardo da 60 a 119 minuti (solo per biglietti da almeno 16 €), 50% con un ritardo di 120 minuti o più (biglietti da almeno 8 €). Gli importi sotto i 4 € non vengono pagati.": "Regional trains, delay between the departure and destination printed on the ticket: 25% of the price for a delay of 60 to 119 minutes (only for tickets of at least €16), 50% for a delay of 120 minutes or more (tickets of at least €8). Amounts below €4 are not paid.",
   "Conta tutto il viaggio scritto su un solo biglietto, coincidenze comprese. Con due biglietti separati ogni viaggio vale per conto suo.": "The whole trip printed on a single ticket counts, connections included. With two separate tickets, each trip counts on its own.",
-  "Con 12 min la coincidenza è persa ma l'indennizzo non è previsto. Con 120 min è previsto.": "With 12 min the connection is missed but no compensation is due. With 120 min it is due."
+  "Con 12 min la coincidenza è persa ma l'indennizzo non è previsto. Con 120 min è previsto.": "With 12 min the connection is missed but no compensation is due. With 120 min it is due.",
+  "Risposta già inviata": "Reply already sent",
+  "Il treno attende": "The train will wait",
+  "Il treno non attende": "The train will not wait",
+  "Cambia risposta": "Change reply"
 });

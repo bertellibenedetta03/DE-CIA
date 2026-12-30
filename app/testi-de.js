@@ -1428,7 +1428,7 @@ Object.assign(window.TESTI, {
 });
 window.MODELLI.push(
   [/^(\d+) min dopo la partenza$/, "$1 Min. nach der Abfahrt"],
-  [/^Ultima risposta alle (\S+)\.$/, "Letzte Antwort um $1."],
+  [/^Inviata alle (\S+)\. Vale anche per chi manda la richiesta dopo\.$/, "Gesendet um $1. Gilt auch für spätere Anfragen."],
   [/^L'app si scollega dal treno (\d+)\. Per vedere di nuovo le richieste dei passeggeri occorre collegare un treno\.$/, "Die App trennt sich vom Zug $1. Um wieder Anfragen zu sehen, muss ein Zug verbunden werden."],
   [/^Treno (\d+)$/, "Zug $1"]
 );
@@ -1531,5 +1531,9 @@ Object.assign(window.TESTI, {
   "Il prezzo di questo treno cambia ogni giorno: scrivere quello indicato sul biglietto.": "Der Preis dieses Zuges ändert sich täglich: den auf der Fahrkarte angegebenen eintragen.",
   "Treni regionali, ritardo tra la partenza e la destinazione scritte sul biglietto: 25% del prezzo con un ritardo da 60 a 119 minuti (solo per biglietti da almeno 16 €), 50% con un ritardo di 120 minuti o più (biglietti da almeno 8 €). Gli importi sotto i 4 € non vengono pagati.": "Regionalzüge, Verspätung zwischen dem auf der Fahrkarte angegebenen Start und Ziel: 25 % des Preises bei 60 bis 119 Minuten (nur für Fahrkarten ab 16 €), 50 % ab 120 Minuten (Fahrkarten ab 8 €). Beträge unter 4 € werden nicht ausgezahlt.",
   "Conta tutto il viaggio scritto su un solo biglietto, coincidenze comprese. Con due biglietti separati ogni viaggio vale per conto suo.": "Es zählt die gesamte Fahrt auf einer einzigen Fahrkarte, einschließlich Anschlüssen. Bei zwei getrennten Fahrkarten zählt jede Fahrt für sich.",
-  "Con 12 min la coincidenza è persa ma l'indennizzo non è previsto. Con 120 min è previsto.": "Bei 12 Min. ist der Anschluss verpasst, aber keine Entschädigung vorgesehen. Bei 120 Min. ist sie vorgesehen."
+  "Con 12 min la coincidenza è persa ma l'indennizzo non è previsto. Con 120 min è previsto.": "Bei 12 Min. ist der Anschluss verpasst, aber keine Entschädigung vorgesehen. Bei 120 Min. ist sie vorgesehen.",
+  "Risposta già inviata": "Antwort bereits gesendet",
+  "Il treno attende": "Der Zug wartet",
+  "Il treno non attende": "Der Zug wartet nicht",
+  "Cambia risposta": "Antwort ändern"
 });

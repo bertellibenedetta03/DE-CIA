@@ -1428,7 +1428,7 @@ Object.assign(window.TESTI, {
 });
 window.MODELLI.push(
   [/^(\d+) min dopo la partenza$/, "$1 min después de la salida"],
-  [/^Ultima risposta alle (\S+)\.$/, "Última respuesta a las $1."],
+  [/^Inviata alle (\S+)\. Vale anche per chi manda la richiesta dopo\.$/, "Enviada a las $1. Vale también para quien envía la solicitud después."],
   [/^L'app si scollega dal treno (\d+)\. Per vedere di nuovo le richieste dei passeggeri occorre collegare un treno\.$/, "La app se desconecta del tren $1. Para volver a ver las solicitudes de los pasajeros hay que conectar un tren."],
   [/^Treno (\d+)$/, "Tren $1"]
 );
@@ -1531,5 +1531,9 @@ Object.assign(window.TESTI, {
   "Il prezzo di questo treno cambia ogni giorno: scrivere quello indicato sul biglietto.": "El precio de este tren cambia cada día: escribir el que figura en el billete.",
   "Treni regionali, ritardo tra la partenza e la destinazione scritte sul biglietto: 25% del prezzo con un ritardo da 60 a 119 minuti (solo per biglietti da almeno 16 €), 50% con un ritardo di 120 minuti o più (biglietti da almeno 8 €). Gli importi sotto i 4 € non vengono pagati.": "Trenes regionales, retraso entre la salida y el destino indicados en el billete: 25 % del precio con un retraso de 60 a 119 minutos (solo para billetes de al menos 16 €), 50 % con un retraso de 120 minutos o más (billetes de al menos 8 €). Los importes inferiores a 4 € no se pagan.",
   "Conta tutto il viaggio scritto su un solo biglietto, coincidenze comprese. Con due biglietti separati ogni viaggio vale per conto suo.": "Cuenta todo el viaje indicado en un solo billete, transbordos incluidos. Con dos billetes separados, cada viaje cuenta por su cuenta.",
-  "Con 12 min la coincidenza è persa ma l'indennizzo non è previsto. Con 120 min è previsto.": "Con 12 min se pierde el enlace pero la indemnización no está prevista. Con 120 min sí."
+  "Con 12 min la coincidenza è persa ma l'indennizzo non è previsto. Con 120 min è previsto.": "Con 12 min se pierde el enlace pero la indemnización no está prevista. Con 120 min sí.",
+  "Risposta già inviata": "Respuesta ya enviada",
+  "Il treno attende": "El tren espera",
+  "Il treno non attende": "El tren no espera",
+  "Cambia risposta": "Cambiar la respuesta"
 });
