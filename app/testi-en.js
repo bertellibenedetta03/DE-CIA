@@ -1413,7 +1413,7 @@ window.MODELLI.unshift(
   [/^(\d+) salvate$/, "$1 saved"],
   [/^Arrivano alle (\S+), nei giorni scelti\.$/, "They arrive at $1, on the chosen days."],
   [/^Partenza da (.+) alle (\S+)\.$/, "Departure from $1 at $2."],
-  [/^(\d+) min, riparte alle (\S+)$/, "$1 min, leaves again at $2"],
+  [/^Cambio di (\d+) min, riparte alle (\S+)$/, "$1 min change, leaves again at $2"],
   [/^Indennizzo previsto: (.+)$/, "Compensation due: $1"],
   [/^Ritardo all'arrivo: (\d+) min\. Con un biglietto da (.+) l'indennizzo parte da (\d+) minuti\.$/, "Delay on arrival: $1 min. With a $2 ticket, compensation starts at $3 minutes."],
   [/^Per ora nessun ritardo all'arrivo\. Con un biglietto da (.+) l'indennizzo parte da (\d+) minuti\.$/, "No delay on arrival for now. With a $1 ticket, compensation starts at $2 minutes."],

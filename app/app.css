@@ -2579,12 +2579,6 @@ div.card-sol:active { transform: none; }
 .ante-sol[hidden] { display: none; }
 .ante-sol .btn { margin: 14px 0 0; }
 .ante-sol .nota-tc { margin: 12px 0 0; }
-.tappe-an { padding-top: 4px; border-top: 1px solid var(--linea); }
-.tappe-an .linea-f { margin: 0; }
-.barra-f.tappe-an .linea-f li { min-height: 60px; animation: none; }
-.barra-f.tappe-an .linea-f li::before { background: var(--blu); }
-.tappe-an .nome-f b, .tappe-an .ora-f b { font-size: 17px; line-height: 22px; font-weight: 700; }
-/* La stazione di cambio: rettangolo pieno, come nella corsa del capotreno */
-.barra-f.tappe-an .linea-f li.cambio-an { margin: 0 -8px; padding: 9px 8px; border-radius: 14px; background: var(--blu); color: var(--su-blu); }
-.barra-f.tappe-an .linea-f li.cambio-an::before { content: none; }
-.barra-f.tappe-an .linea-f li.cambio-an .pallino { width: 14px; height: 14px; margin-left: 4px; border: 3px solid var(--su-blu); }
+.tappe-an { padding-top: 16px; border-top: 1px solid var(--linea); }
+.tappe-an .stop-tc:not(:last-child) { padding-bottom: 26px; }
+.cambio-an { grid-column: 1 / -1; font-size: 14px; line-height: 19px; color: var(--testo-2); }

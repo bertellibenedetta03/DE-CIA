@@ -1616,14 +1616,14 @@
       </div>`;
   }
   // L'anteprima a tendina di un treno non salvato: solo partenza, cambi e arrivo,
-  // sulla stessa barra di "Il mio treno" del capotreno (qui tutta piena: è il percorso, non la posizione)
+  // sulla stessa barra della scheda del treno nella pagina del viaggio
   let solAperta = '';
   function anteprimaHtml(s) {
     const u = s.tratti[s.tratti.length - 1];
-    const riga = (ora1, nome) => `<li class="serve-f"><span class="pallino"></span><span class="nome-f"><b translate="no">${esc(nome)}</b></span><span class="ora-f"><b>${daMinuti(ora1)}</b></span></li>`;
-    const cambi = s.cambi.map((c, i) => `<li class="cambio-an"><span class="pallino"></span><span class="nome-st"><b>Cambio a ${esc(c.stazione)}</b><small>${c.minuti} min, riparte alle ${daMinuti(s.tratti[i + 1].partenza)}</small></span><b class="ora-st">${daMinuti(s.tratti[i].arrivo)}</b></li>`).join('');
+    const riga = (ora1, nome, sotto) => `<div class="stop-tc"><span class="nome-tc" translate="no">${esc(nome)}</span><span class="ora-tc"><b>${daMinuti(ora1)}</b></span>${sotto ? `<small class="cambio-an">${sotto}</small>` : ''}</div>`;
+    const cambi = s.cambi.map((c, i) => riga(s.tratti[i].arrivo, c.stazione, `Cambio di ${c.minuti} min, riparte alle ${daMinuti(s.tratti[i + 1].partenza)}`)).join('');
     const prenota = s.tratti.find((t) => !t.regionale);
-    return `<div class="barra-f tappe-an"><ol class="linea-f">${riga(s.partenza, s.tratti[0].da)}${cambi}${riga(s.arrivo, u.a)}</ol></div>${prenota ? `<p class="nota-tc">${ico('info')}<span>${esc(prenota.nome_categoria)}: serve un biglietto con prenotazione del posto. Il biglietto regionale non è valido.</span></p>` : ''}`;
+    return `<div class="rotaia tappe-an">${riga(s.partenza, s.tratti[0].da)}${cambi}${riga(s.arrivo, u.a)}</div>${prenota ? `<p class="nota-tc">${ico('info')}<span>${esc(prenota.nome_categoria)}: serve un biglietto con prenotazione del posto. Il biglietto regionale non è valido.</span></p>` : ''}`;
   }
   // Salva il viaggio scelto e apre la sua pagina
   function aggiungiSoluzione(s, data, codice) {
