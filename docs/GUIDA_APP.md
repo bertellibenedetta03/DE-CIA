@@ -377,7 +377,7 @@ Dove questo punto e H20 dicono cose diverse, vale questo.
 
 ### H23. Pagina Privacy e avviso iniziale (30 dicembre 2026)
 
-1. **Avviso iniziale**: nella prima schermata, sotto "Passeggero" e "Capotreno", con il link "Leggi la privacy". Non c'è un banner da accettare, perché fiù non usa cookie.
+1. **Avviso iniziale**: una scheda che si apre da sola all'avvio, anche per chi è già entrato, una volta per telefono. Si conferma con "Ho capito" oppure si tocca "Leggi la privacy". Per rivederla: Account, "Elimina account". Non è un banner per i cookie, perché fiù non li usa.
 2. **Pagina Privacy**: si legge anche senza entrare, oppure da Account, "Privacy" (prima "Preferenze privacy"). Indirizzo diretto: `/app/#privacy`.
 3. **Tolti gli interruttori** "Statistiche", "Personalizzazione", "Posizione" e "Notizie": non erano collegati a niente.
 4. **Consenso**: vicino a "Assistenza necessaria" è scritto che attivandola si acconsente a comunicarlo. Sotto i moduli dei messaggi è scritto dove arrivano i dati.
