@@ -474,3 +474,10 @@ Per il passeggero, in aggiunta a email e password. È l'accesso vero di Google, 
 ### H33. Centro ottico dell'omino (30 dicembre 2026)
 
 Il segno era centrato sulla misura esterna, ma quasi tutto il suo peso è a destra e sembrava spostato. Ora è più a sinistra di circa il 3% della sua altezza, nell'icona e in tutti i riquadri dell'app. Il disegno del marchio non cambia.
+
+### H34. "A bordo": messaggio dopo la risposta (30 dicembre 2026)
+
+1. Quando il capotreno risponde, "Attende" e "Non attende" spariscono. Al loro posto c'è "Risposta già inviata" con la risposta: verde se il treno attende, rosso se non attende, e l'orario.
+2. **"Cambia risposta"** fa tornare i due bottoni, per correggere un errore. La nuova risposta arriva a tutti; "Annulla" lascia quella di prima.
+3. La risposta vale ancora per tutto il giorno, anche per chi manda la richiesta dopo.
+4. A scheda chiusa la risposta resta scritta in piccolo sotto il nome del treno.

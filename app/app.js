@@ -3018,6 +3018,26 @@
   // Il capotreno può dare solo le prime due; le altre servono a leggere le risposte date prima del 30/12
   const NOMI_RISPOSTA = { confermata: 'Attende', rifiutata: 'Non attende', stiamo_chiedendo: 'Verifica in corso con la stazione', non_serve_piu: 'Non serve più: ritardo recuperato' };
 
+  // Dopo la risposta i due bottoni lasciano il posto al messaggio con la risposta data; "Cambia risposta" li fa tornare
+  let cambioRisposta = '';
+  function rispostaCtHtml(data, chiave, gruppo) {
+    const data2 = data && ['confermata', 'rifiutata'].includes(data.stato) ? data : null;
+    if (data2 && cambioRisposta !== chiave) {
+      const si = data2.stato === 'confermata';
+      return `<div class="risposto-ct ${si ? 'si' : 'no'}" role="status">
+            <span class="tondo-r">${ico(si ? 'spunta' : 'x')}</span>
+            <span><span>Risposta già inviata</span><b>${si ? 'Il treno attende' : 'Il treno non attende'}</b><small>Inviata alle ${orario(data2.il)}. Vale anche per chi manda la richiesta dopo.</small></span>
+          </div>
+          <button class="cambia-r" data-cambia-r="${esc(chiave)}">Cambia risposta</button>`;
+    }
+    return `<div class="risposte-g due">
+            <button class="btn btn-conferma" data-r="confermata" ${gruppo}>${ico('spunta')}Attende</button>
+            <button class="btn btn-distruttivo" data-r="rifiutata" ${gruppo}>${ico('x')}Non attende</button>
+          </div>
+          ${data2 ? '<button class="cambia-r" data-cambia-r="">Annulla</button>'
+    : '<div class="piede-r"><span class="piccolo">Una sola risposta per tutti, anche per chi manda la richiesta dopo.</span></div>'}`;
+  }
+
   // Una coincidenza: chiusa mostra treno, margine e quante persone ci sono; aperta le divide per tipo e, a bordo, fa rispondere
   function coincidenzaHtml(x, s, l, bordo) {
     const k = conta(l);
@@ -3042,11 +3062,7 @@
           </div>
           ${!bordo ? (k.tutte ? `<a class="btn btn-primario" href="#bordo" data-gruppo="${esc(`${s.nome}|${x.numero}`)}">Vedi le richieste${ico('avanti')}</a>` : '') : `
           ${k.assist ? `<p class="piccolo nota-sb">${ico('assistenza')}<span>Per i passeggeri con assistenza è opportuno avvisare anche la Sala Blu (numeri nel Profilo).</span></p>` : ''}
-          <div class="risposte-g due">
-            <button class="btn btn-conferma" data-r="confermata" ${gruppo} aria-pressed="${Boolean(data && data.stato === 'confermata')}">${ico('spunta')}Attende</button>
-            <button class="btn btn-distruttivo" data-r="rifiutata" ${gruppo} aria-pressed="${Boolean(data && data.stato === 'rifiutata')}">${ico('x')}Non attende</button>
-          </div>
-          <div class="piede-r"><span class="piccolo">${data ? `<span>Ultima risposta alle ${orario(data.il)}.</span> ` : ''}<span>Una sola risposta per tutti, anche per chi manda la richiesta dopo.</span></span></div>`}
+          ${rispostaCtHtml(data, `${s.nome}|${x.numero}`, gruppo)}`}
         </div>
       </details>`;
   }
@@ -3153,14 +3169,21 @@
       rifiutata: ['info', 'Risposta inviata', 'I passeggeri sono informati e vedono i treni alternativi.'],
     };
     const rispondi = async (s, c, st1, b) => {
-      if (b) b.disabled = true;
+      const stessa = (r) => r.coincidenza === c && r.stazione === st1;
+      // Riconfermare la risposta già data non rimanda l'avviso ai passeggeri
+      if ((stato.risposte || []).some((r) => stessa(r) && r.stato === s)) { cambioRisposta = ''; disegna(true); return; }
+      b.parentElement.querySelectorAll('button').forEach((x) => { x.disabled = true; });
       try {
         await chiama('rispondi', { stato: s, coincidenza: c, stazione: st1 });
+        cambioRisposta = '';
+        stato.risposte = [{ stato: s, stazione: st1, coincidenza: c, il: new Date().toISOString() }, ...(stato.risposte || []).filter((r) => !stessa(r))];
+        if (paginaCorrente === 'bordo') disegna(true);
         notifica(...messaggi[s]);
       } catch (err) { toast('errore', 'Risposta non inviata', err.rete ? 'Connessione assente. Riprovare tra poco.' : err.message); }
       aggiorna(true);
     };
     schermo.querySelectorAll('[data-r]').forEach((b) => b.addEventListener('click', () => rispondi(b.dataset.r, b.dataset.c, b.dataset.st, b)));
+    schermo.querySelectorAll('[data-cambia-r]').forEach((b) => b.addEventListener('click', () => { cambioRisposta = b.dataset.cambiaR; disegna(true); }));
   }
 
   function dettaglioRichiesta(r) {

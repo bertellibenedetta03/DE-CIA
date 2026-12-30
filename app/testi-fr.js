@@ -1428,7 +1428,7 @@ Object.assign(window.TESTI, {
 });
 window.MODELLI.push(
   [/^(\d+) min dopo la partenza$/, "$1 min après le départ"],
-  [/^Ultima risposta alle (\S+)\.$/, "Dernière réponse à $1."],
+  [/^Inviata alle (\S+)\. Vale anche per chi manda la richiesta dopo\.$/, "Envoyée à $1. Elle vaut aussi pour les demandes envoyées plus tard."],
   [/^L'app si scollega dal treno (\d+)\. Per vedere di nuovo le richieste dei passeggeri occorre collegare un treno\.$/, "L'application se déconnecte du train $1. Pour revoir les demandes des voyageurs, il faut connecter un train."],
   [/^Treno (\d+)$/, "Train $1"]
 );
@@ -1531,5 +1531,9 @@ Object.assign(window.TESTI, {
   "Il prezzo di questo treno cambia ogni giorno: scrivere quello indicato sul biglietto.": "Le prix de ce train change chaque jour : saisir celui indiqué sur le billet.",
   "Treni regionali, ritardo tra la partenza e la destinazione scritte sul biglietto: 25% del prezzo con un ritardo da 60 a 119 minuti (solo per biglietti da almeno 16 €), 50% con un ritardo di 120 minuti o più (biglietti da almeno 8 €). Gli importi sotto i 4 € non vengono pagati.": "Trains régionaux, retard entre le départ et la destination indiqués sur le billet : 25 % du prix pour un retard de 60 à 119 minutes (uniquement pour les billets d'au moins 16 €), 50 % pour un retard de 120 minutes ou plus (billets d'au moins 8 €). Les montants inférieurs à 4 € ne sont pas versés.",
   "Conta tutto il viaggio scritto su un solo biglietto, coincidenze comprese. Con due biglietti separati ogni viaggio vale per conto suo.": "Tout le voyage indiqué sur un seul billet compte, correspondances comprises. Avec deux billets séparés, chaque voyage compte séparément.",
-  "Con 12 min la coincidenza è persa ma l'indennizzo non è previsto. Con 120 min è previsto.": "Avec 12 min, la correspondance est manquée mais l'indemnisation n'est pas prévue. Avec 120 min, elle est prévue."
+  "Con 12 min la coincidenza è persa ma l'indennizzo non è previsto. Con 120 min è previsto.": "Avec 12 min, la correspondance est manquée mais l'indemnisation n'est pas prévue. Avec 120 min, elle est prévue.",
+  "Risposta già inviata": "Réponse déjà envoyée",
+  "Il treno attende": "Le train attend",
+  "Il treno non attende": "Le train n'attend pas",
+  "Cambia risposta": "Changer la réponse"
 });
