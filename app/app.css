@@ -2433,9 +2433,18 @@ html.con-foglio { overflow: hidden; }
 .attesa-p .pillola svg { width: 15px; height: 15px; }
 
 /* La prova di ritardo: totale grande, previsto e arrivo affiancati, poi la causa a tappe */
-.prova .data-pg { margin: 0; font-size: 14px; color: var(--testo-2); }
+.prova { padding: 0; }
+.prova > summary { display: flex; align-items: center; gap: 10px; min-height: 72px; padding: 14px 18px; list-style: none; cursor: pointer; }
+.prova > summary::-webkit-details-marker { display: none; }
+.prova > summary > svg { flex: none; width: 20px; height: 20px; color: var(--testo-2); transform: rotate(90deg); transition: transform 0.2s; }
+.prova[open] > summary > svg { transform: rotate(-90deg); }
+.testa-pg { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.testa-pg b { font-size: 18px; line-height: 24px; overflow-wrap: anywhere; }
+.prova .data-pg { display: block; font-size: 14px; color: var(--testo-2); }
 .prova .data-pg::first-letter { text-transform: uppercase; }
-.prova h2 { margin: 2px 0 12px; }
+.rit-pg { flex: none; font-size: 18px; font-weight: 700; white-space: nowrap; color: var(--rosso-testo); }
+.prova[open] .rit-pg { display: none; } /* aperta, il ritardo è scritto grande sotto */
+.dentro-pg { padding: 0 18px 18px; }
 .prova h3 { margin: 18px 0 10px; font-size: 15px; }
 .tot-pg { display: flex; flex-direction: column; gap: 2px; color: var(--rosso-testo); }
 .tot-pg b { font-size: 34px; line-height: 38px; font-weight: 700; letter-spacing: -0.02em; }
