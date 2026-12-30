@@ -1,4 +1,4 @@
-// DE CIA · Prototipo dell'app fiù
+// DE CIA · Prototipo dell'app fiuu
 //
 // Pagine: 1) scelta del ruolo  2) accesso (account passeggero, oppure matricola/CID
 // del capotreno)  3) il viaggio o il treno in servizio  4) notifiche  5) profilo.
@@ -286,14 +286,26 @@
   let timerCaricamento = null;
   let caricamentoVisibile = true;
   // Schermata iniziale con il nome dell'app: resta almeno 1,5 secondi, poi sfuma
-  function togliAvvio() {
+  function togliAvvio(alTermine) {
     const a = $('avvio');
     if (!a) return;
-    const resta = Math.max(0, 1500 - (performance.now() - (window.__avvio || 0)));
+    const resta = Math.max(0, (alTermine ? 700 : 1500) - (performance.now() - (window.__avvio || 0)));
     setTimeout(() => {
       a.classList.add('via');
-      setTimeout(() => { a.remove(); applicaPref(pref()); avvisoPrivacy(); forseGuida(); }, 350);
+      setTimeout(() => { a.remove(); applicaPref(pref()); if (alTermine) alTermine(); else { avvisoPrivacy(); forseArriva(); forseGuida(); } }, 350);
     }, resta);
+  }
+  // Il treno dell'ingresso arriva solo quando si vede: finiti schermata iniziale, avviso privacy e caricamento
+  const INGRESSI = { benvenuto: 'profilo', 'accesso-viaggiatore': 'accesso', 'accesso-capotreno': 'accesso' };
+  function forseArriva() {
+    if (INGRESSI[paginaCorrente] && !$('avvio') && !caricamentoVisibile && !bloccato()) window.INGRESSO.arriva();
+  }
+  // Accesso riuscito: il treno riparte, poi si apre l'app
+  async function partiEdEntra(scritta, ruolo, prima) {
+    await window.INGRESSO.parti(scritta);
+    if (prima) prima();
+    entra(ruolo);
+    window.INGRESSO.scopri(forseGuida);
   }
   function mostraCaricamento(ms, scritta) {
     const c = $('caricamento');
@@ -313,6 +325,7 @@
     setTimeout(() => {
       if (c.classList.contains('via')) c.hidden = true;
       caricamentoVisibile = false;
+      forseArriva();
       forseGuida();
     }, 250);
   }
@@ -416,6 +429,7 @@
       document.documentElement.classList.toggle('con-foglio', foglioAperto);
       setTimeout(() => {
         f.remove();
+        forseArriva();
         if (ridisegna !== false) { ultimaFirma = ''; disegna(); aggiorna(true); }
       }, 200);
     };
@@ -619,6 +633,9 @@
 
   function cornice() {
     const s = sessione();
+    window.INGRESSO.mostra(INGRESSI[paginaCorrente] || '');
+    coloreBarra();
+    forseArriva();
     const conSchede = Boolean(s) && CON_SCHEDE.includes(paginaCorrente);
     $('barra').hidden = paginaCorrente === 'benvenuto';
     // In alto a destra: la campanella delle notifiche (o "Regia" nella pagina della regia)
@@ -878,9 +895,7 @@
       if (crea) {
         const nome = nomeEl.value.trim();
         document.activeElement.blur();
-        await mostraCaricamento(900, 'Creazione dell\'account…');
-        scrivi('coinc_account', JSON.stringify({ nome, email, impronta: imp, creato_il: new Date().toISOString() }));
-        entra('viaggiatore');
+        await partiEdEntra('Creazione dell\'account…', 'viaggiatore', () => scrivi('coinc_account', JSON.stringify({ nome, email, impronta: imp, creato_il: new Date().toISOString() })));
         notifica('ok', 'Account creato', 'Per iniziare, cercare il treno nella Home.');
       } else {
         if (!account || account.email !== email) {
@@ -890,8 +905,7 @@
         if (!account.impronta) { erroreCampo(emailEl, 'Questo account usa Google: toccare "Continua con Google".'); return; }
         if (account.impronta !== imp) { erroreCampo(pwEl, 'Password non corretta.'); return; }
         document.activeElement.blur();
-        await mostraCaricamento(800, 'Accesso in corso…');
-        entra('viaggiatore');
+        await partiEdEntra('Accesso in corso…', 'viaggiatore');
         notifica('ok', 'Accesso eseguito', `Accesso effettuato come ${account.nome}.`);
       }
     });
@@ -933,9 +947,7 @@
       const giusto = mat ? /^\d{5,8}$/.test(v) : /^[A-Z0-9]{6,12}$/.test(v);
       if (!erroreCampo(el, giusto ? '' : mat ? 'La matricola è fatta solo di numeri (da 5 a 8).' : 'Il CID è fatto di lettere e numeri (da 6 a 12).')) return;
       document.activeElement.blur();
-      await mostraCaricamento(900, 'Controllo il codice…');
-      scrivi('coinc_capotreno', JSON.stringify({ tipo: modoCapotreno, codice: v, il: new Date().toISOString() }));
-      entra('capotreno');
+      await partiEdEntra('Controllo il codice…', 'capotreno', () => scrivi('coinc_capotreno', JSON.stringify({ tipo: modoCapotreno, codice: v, il: new Date().toISOString() })));
       notifica('ok', 'Accesso eseguito', 'Buon servizio!');
     });
   }
@@ -3300,8 +3312,12 @@
     h.classList.toggle('testo-grande', p.testo === 'grande');
     h.classList.toggle('testo-molto-grande', p.testo === 'molto-grande');
     ['grassetto', 'contrasto', 'forme-bottoni', 'meno-movimento'].forEach((c) => h.classList.toggle(c, Boolean(p[c])));
+    coloreBarra();
+  }
+  // La barra del telefono: colore primario durante l'ingresso, sfondo nel resto dell'app
+  function coloreBarra() {
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta && !$('avvio')) meta.setAttribute('content', getComputedStyle(h).getPropertyValue('--sfondo').trim());
+    if (meta && !$('avvio')) meta.setAttribute('content', INGRESSI[paginaCorrente] ? '#6E95EF' : getComputedStyle(document.documentElement).getPropertyValue('--sfondo').trim());
   }
   function cambiaPref(k, v) {
     const p = pref();
@@ -3417,7 +3433,7 @@
   // va aggiornata anche questa pagina (e i testi in testi-en/fr/de/es.js).
   const PRIVACY = () => [
     ['utente', 'Chi gestisce i dati', [
-      'Il gruppo DE CIA, per un progetto universitario. fiù è un prototipo e non è un servizio di Trenitalia.',
+      'Il gruppo DE CIA, per un progetto universitario. fiuu è un prototipo e non è un servizio di Trenitalia.',
       'Email: gruppodecia@gmail.com (indirizzo di esempio, non attivo). Per scrivere davvero al gruppo c\'è il bottone in fondo alla pagina.',
     ]],
     ['home', 'Cosa resta sul telefono', [
@@ -3426,8 +3442,8 @@
       '"Elimina account" cancella questi dati dal telefono. Restano solo la lingua e le scelte di aspetto e accessibilità.',
     ]],
     ...(googleAttivo() ? [['utente', 'Accesso con Google', [
-      'È facoltativo. Google comunica all\'app nome, email, foto e codice dell\'account: fiù salva solo nome ed email, su questo telefono. La password di Google non passa mai dall\'app.',
-      'Google sa che l\'account è stato usato per entrare in fiù e sulla sua pagina di accesso usa i propri cookie.',
+      'È facoltativo. Google comunica all\'app nome, email, foto e codice dell\'account: fiuu salva solo nome ed email, su questo telefono. La password di Google non passa mai dall\'app.',
+      'Google sa che l\'account è stato usato per entrare in fiuu e sulla sua pagina di accesso usa i propri cookie.',
       'Il collegamento si toglie dalle impostazioni dell\'account Google. "Elimina account" cancella solo i dati su questo telefono.',
     ]]] : []),
     ['invia', 'Richieste al capotreno', [
@@ -3453,7 +3469,7 @@
       'Alcuni di questi servizi possono trattare i dati fuori dall\'Unione europea.',
     ]],
     ['scudo', 'Cookie', [
-      'fiù non usa cookie. Usa la memoria del telefono solo per funzionare, quindi non serve un banner per il consenso.',
+      'fiuu non usa cookie. Usa la memoria del telefono solo per funzionare, quindi non serve un banner per il consenso.',
     ]],
     ['documento', 'Perché e per quanto tempo', [
       'I dati servono a fornire le funzioni richieste. Posizione, notifiche e assistenza si basano sul consenso, che si può ritirare in qualsiasi momento.',
@@ -3475,7 +3491,7 @@
     const { f, chiudi } = apriFoglio(`
       <div class="icona-foglio">${ico('scudo')}</div>
       <h2>Privacy</h2>
-      <p class="muto">fiù non usa cookie né pubblicità. Alcune funzioni usano posizione, notifiche e richieste di assistenza, solo se attivate.</p>
+      <p class="muto">fiuu non usa cookie né pubblicità. Alcune funzioni usano posizione, notifiche e richieste di assistenza, solo se attivate.</p>
       <button class="btn btn-primario" data-ok>Ho capito</button>
       <button class="btn btn-secondario" data-leggi>Leggi la privacy</button>`);
     const vista = () => scrivi('coinc_privacy_vista', new Date().toISOString());
@@ -3990,7 +4006,7 @@
   }
   function forseGuida() {
     const g = guidaDellaPagina();
-    if (!g || $('avvio') || caricamentoVisibile || bloccato() || leggi(`coinc_guida_${g}`) === '1') return;
+    if (!g || $('avvio') || caricamentoVisibile || window.INGRESSO.attivo() || bloccato() || leggi(`coinc_guida_${g}`) === '1') return;
     if (g !== 'viaggiatore' && !stato) return;
     setTimeout(() => {
       if (!caricamentoVisibile && !bloccato() && guidaDellaPagina() === g && leggi(`coinc_guida_${g}`) !== '1') avviaGuida(g);
@@ -4215,7 +4231,7 @@
           <li>Aprire l'app dalla nuova icona e accedere di nuovo.</li>
           <li>Aggiungere di nuovo il viaggio.</li></ol></div>`;
     } else if (!pushSupportato()) parte = '<p class="muto">Questo browser non può mostrare avvisi ad app chiusa.</p>';
-    else if (Notification.permission === 'denied') parte = '<div class="esito giallo">' + ico('attenzione') + '<span>Le notifiche sono bloccate. Si riattivano da Impostazioni del telefono, poi Notifiche, poi fiù.</span></div>';
+    else if (Notification.permission === 'denied') parte = '<div class="esito giallo">' + ico('attenzione') + '<span>Le notifiche sono bloccate. Si riattivano da Impostazioni del telefono, poi Notifiche, poi fiuu.</span></div>';
     else if (attivi) parte = `<div class="esito verde">${ico('spunta')}<span>Avvisi attivi per questo viaggio.</span></div>`;
     else parte = '';
     const puoAttivare = pushSupportato() && Notification.permission !== 'denied' && !attivi;
@@ -4342,7 +4358,7 @@
           <ol><li>In Safari toccare il tasto Condividi (il quadrato con la freccia).</li>
           <li>Scegliere Aggiungi alla schermata Home, poi Aggiungi.</li>
           <li>Aprire l'app dalla nuova icona e accedere di nuovo.</li></ol></div>` : !pushSupportato() ? '<p class="muto">Questo browser non può mostrare avvisi ad app chiusa.</p>'
-          : bloccate ? `<div class="esito giallo">${ico('attenzione')}<span>Le notifiche sono bloccate. Si riattivano da Impostazioni del telefono, poi Notifiche, poi fiù.</span></div>` : ''}
+          : bloccate ? `<div class="esito giallo">${ico('attenzione')}<span>Le notifiche sono bloccate. Si riattivano da Impostazioni del telefono, poi Notifiche, poi fiuu.</span></div>` : ''}
         <label class="voce-switch riga-ab">${ico('campana')}<span class="testi-s"><b>Attiva le notifiche</b><span>L'app scrive se il treno è in orario.</span></span>
           <span class="switch"><input type="checkbox" role="switch" id="ab-si" checked><i></i></span></label>
         <div id="ab-scelte">
@@ -4414,6 +4430,8 @@
 
   const esitoGoogle = ritornoDaGoogle();
   if (esitoGoogle && esitoGoogle[0] !== 'ok') history.replaceState(null, '', '#accesso-viaggiatore');
+  const rientro = Boolean(esitoGoogle && esitoGoogle[0] === 'ok');
+  if (rientro) window.INGRESSO.prepara();
   stato = statoDiRiserva();
   if (!stato.salvato_il) stato = null;
   paginaCorrente = rottaValida(location.hash.slice(1));
@@ -4424,9 +4442,15 @@
   disegna(true);
   aggiorna(true).finally(() => {
     if (!stato) { stato = statoDiRiserva(); disegna(true); }
-    setTimeout(() => { nascondiCaricamento(); togliAvvio();
-      if (!esitoGoogle) return;
-      if (esitoGoogle[0] === 'ok') { aggiornaIscrizione('viaggiatore'); notifica(...esitoGoogle); } else toast(...esitoGoogle);
+    setTimeout(() => { nascondiCaricamento();
+      // Di ritorno da Google il treno riparte come negli altri accessi
+      togliAvvio(rientro ? async () => {
+        await window.INGRESSO.parti('Accesso in corso…');
+        window.INGRESSO.scopri(() => { avvisoPrivacy(); forseGuida(); });
+        aggiornaIscrizione('viaggiatore');
+        notifica(...esitoGoogle);
+      } : null);
+      if (esitoGoogle && !rientro) toast(...esitoGoogle);
     }, Math.max(0, 700 - (Date.now() - inizio)));
   });
   setTimeout(rinnovaAbituali, 5000);

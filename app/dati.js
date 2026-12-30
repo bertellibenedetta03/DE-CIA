@@ -173,7 +173,7 @@
     },
 
     // Nome dell'app, in alto nella Home (scelto da Stefano il 29/12/2026).
-    nome_app: 'fiù',
+    nome_app: 'fiuu',
 
     // Le stazioni della tratta: foto, posizione sulla mappa, tabellone arrivi e partenze.
     // Posizione: coordinate della stazione nei dati ufficiali Trenitalia (GTFS), controllate
