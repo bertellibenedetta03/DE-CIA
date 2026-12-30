@@ -1568,3 +1568,18 @@ Object.assign(window.TESTI, {
   "Quando la coincidenza è a rischio si attiva il bottone \"Avvisa il capotreno\". È sufficiente un tocco.": "When the connection is at risk, the \"Alert the conductor\" button becomes active. One tap is enough.",
   "Il bottone si attiva quando la coincidenza è a rischio: il capotreno viene informato del cambio e verifica con la stazione la possibilità di attesa.": "The button becomes active when the connection is at risk: the conductor is informed of the change and checks with the station whether the train can wait."
 });
+
+Object.assign(window.TESTI, {
+  "Continua con Google": "Continue with Google",
+  "oppure": "or",
+  "Connessione assente": "No connection",
+  "L'accesso con Google richiede internet.": "Signing in with Google requires internet.",
+  "Accesso con Google non riuscito": "Google sign-in failed",
+  "Riprovare, oppure usare email e password.": "Try again, or use email and password.",
+  "Accesso con Google annullato": "Google sign-in cancelled",
+  "Questo account usa Google: toccare \"Continua con Google\".": "This account uses Google: tap \"Continue with Google\".",
+  "Accesso con Google": "Google sign-in",
+  "È facoltativo. Google comunica all'app nome, email, foto e codice dell'account: fiù salva solo nome ed email, su questo telefono. La password di Google non passa mai dall'app.": "It is optional. Google gives the app the account's name, email, photo and code: fiù saves only name and email, on this phone. The Google password never passes through the app.",
+  "Google sa che l'account è stato usato per entrare in fiù e sulla sua pagina di accesso usa i propri cookie.": "Google knows that the account was used to enter fiù, and its sign-in page uses its own cookies.",
+  "Il collegamento si toglie dalle impostazioni dell'account Google. \"Elimina account\" cancella solo i dati su questo telefono.": "The link can be removed in the Google account settings. \"Delete account\" only deletes the data on this phone."
+});

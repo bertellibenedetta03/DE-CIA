@@ -389,3 +389,29 @@ Dove questo punto e H20 dicono cose diverse, vale questo.
 1. Il bottone si può toccare solo con "Coincidenza a rischio" o "Coincidenza persa" per il ritardo, finché il secondo treno non è partito.
 2. Con "Tempo sufficiente" e "Margine ridotto" resta visibile ma spento, con la riga "Si attiva quando la coincidenza è a rischio."
 3. È spento anche se un treno è soppresso o se il secondo treno è già partito, con la riga che lo spiega.
+
+### H25. Accesso con Google (30 dicembre 2026)
+
+Per il passeggero, in aggiunta a email e password. È l'accesso vero di Google, gratis. Il capotreno continua a entrare con il codice.
+
+**Per accenderlo (una volta sola, da computer):**
+
+1. Apri **console.cloud.google.com/auth/overview** ed entra con il tuo account Google.
+2. Se chiede un progetto, crealo con nome `fiu`.
+3. Tocca **Get started** (Inizia).
+4. In **App name** scrivi `fiù`. In **User support email** scegli la tua email. Tocca **Next**.
+5. In **Audience** scegli **External** (Esterno). Tocca **Next**.
+6. In **Contact information** scrivi la tua email. Tocca **Next**, accetta le condizioni e tocca **Create**.
+7. A sinistra apri **Clients**, poi tocca **Create client**.
+8. In **Application type** scegli **Web application**.
+9. Sotto **Authorized redirect URIs** tocca **Add URI** e incolla `https://decia-theta.vercel.app/app/` (con la barra finale).
+10. Tocca **Create** e copia il **Client ID**: finisce con `.apps.googleusercontent.com`. Il **Client secret** non serve: non va mandato a nessuno.
+11. Il Client ID va scritto in `app/dati.js`, voce `google.client_id` (lo fa Claude).
+
+**Da sapere**
+
+- Finché il Client ID è vuoto, il bottone e la voce nella pagina Privacy non compaiono. Il bottone non compare nemmeno nelle anteprime di Vercel, perché Google accetta solo l'indirizzo registrato.
+- Non caricare il logo nella pagina di Google: farebbe partire una verifica.
+- Se Google dice che l'app è in prova e blocca qualcuno: pagina **Audience**, **Publish app**.
+- Google cancella i Client ID non usati per sei mesi, avvisando prima per email.
+- Nome ed email restano sul telefono. Le richieste al capotreno non cambiano.

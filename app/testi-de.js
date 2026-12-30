@@ -1494,3 +1494,18 @@ Object.assign(window.TESTI, {
   "Quando la coincidenza è a rischio si attiva il bottone \"Avvisa il capotreno\". È sufficiente un tocco.": "Wenn der Anschluss gefährdet ist, wird „Zugbegleiter informieren“ aktiv. Ein Tippen genügt.",
   "Il bottone si attiva quando la coincidenza è a rischio: il capotreno viene informato del cambio e verifica con la stazione la possibilità di attesa.": "Die Schaltfläche wird aktiv, wenn der Anschluss gefährdet ist: Der Zugbegleiter wird über den Umstieg informiert und klärt mit dem Bahnhof, ob der Zug warten kann."
 });
+
+Object.assign(window.TESTI, {
+  "Continua con Google": "Weiter mit Google",
+  "oppure": "oder",
+  "Connessione assente": "Keine Verbindung",
+  "L'accesso con Google richiede internet.": "Die Anmeldung mit Google erfordert Internet.",
+  "Accesso con Google non riuscito": "Anmeldung mit Google fehlgeschlagen",
+  "Riprovare, oppure usare email e password.": "Erneut versuchen oder E-Mail und Passwort verwenden.",
+  "Accesso con Google annullato": "Anmeldung mit Google abgebrochen",
+  "Questo account usa Google: toccare \"Continua con Google\".": "Dieses Konto verwendet Google: auf „Weiter mit Google“ tippen.",
+  "Accesso con Google": "Anmeldung mit Google",
+  "È facoltativo. Google comunica all'app nome, email, foto e codice dell'account: fiù salva solo nome ed email, su questo telefono. La password di Google non passa mai dall'app.": "Sie ist freiwillig. Google übermittelt der App Name, E-Mail, Foto und Kennung des Kontos: fiù speichert nur Name und E-Mail, auf diesem Telefon. Das Google-Passwort läuft nie über die App.",
+  "Google sa che l'account è stato usato per entrare in fiù e sulla sua pagina di accesso usa i propri cookie.": "Google weiß, dass das Konto für den Zugang zu fiù verwendet wurde, und nutzt auf seiner Anmeldeseite eigene Cookies.",
+  "Il collegamento si toglie dalle impostazioni dell'account Google. \"Elimina account\" cancella solo i dati su questo telefono.": "Die Verknüpfung wird in den Einstellungen des Google-Kontos entfernt. „Konto löschen“ löscht nur die Daten auf diesem Telefon."
+});

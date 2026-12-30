@@ -1494,3 +1494,18 @@ Object.assign(window.TESTI, {
   "Quando la coincidenza è a rischio si attiva il bottone \"Avvisa il capotreno\". È sufficiente un tocco.": "Cuando la conexión está en riesgo se activa el botón «Avisar al revisor». Basta un toque.",
   "Il bottone si attiva quando la coincidenza è a rischio: il capotreno viene informato del cambio e verifica con la stazione la possibilità di attesa.": "El botón se activa cuando la conexión está en riesgo: se informa al revisor del transbordo y este comprueba con la estación si el tren puede esperar."
 });
+
+Object.assign(window.TESTI, {
+  "Continua con Google": "Continuar con Google",
+  "oppure": "o bien",
+  "Connessione assente": "Sin conexión",
+  "L'accesso con Google richiede internet.": "El acceso con Google requiere internet.",
+  "Accesso con Google non riuscito": "No se pudo acceder con Google",
+  "Riprovare, oppure usare email e password.": "Volver a intentarlo o usar correo y contraseña.",
+  "Accesso con Google annullato": "Acceso con Google cancelado",
+  "Questo account usa Google: toccare \"Continua con Google\".": "Esta cuenta usa Google: tocar «Continuar con Google».",
+  "Accesso con Google": "Acceso con Google",
+  "È facoltativo. Google comunica all'app nome, email, foto e codice dell'account: fiù salva solo nome ed email, su questo telefono. La password di Google non passa mai dall'app.": "Es opcional. Google comunica a la app el nombre, el correo, la foto y el código de la cuenta: fiù guarda solo nombre y correo, en este teléfono. La contraseña de Google nunca pasa por la app.",
+  "Google sa che l'account è stato usato per entrare in fiù e sulla sua pagina di accesso usa i propri cookie.": "Google sabe que la cuenta se ha usado para entrar en fiù y en su página de acceso usa sus propias cookies.",
+  "Il collegamento si toglie dalle impostazioni dell'account Google. \"Elimina account\" cancella solo i dati su questo telefono.": "El vínculo se quita en los ajustes de la cuenta de Google. «Eliminar cuenta» borra solo los datos de este teléfono."
+});

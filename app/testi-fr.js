@@ -1494,3 +1494,18 @@ Object.assign(window.TESTI, {
   "Quando la coincidenza è a rischio si attiva il bottone \"Avvisa il capotreno\". È sufficiente un tocco.": "Quand la correspondance est menacée, le bouton « Prévenir le chef de bord » s'active. Il suffit d'un geste.",
   "Il bottone si attiva quando la coincidenza è a rischio: il capotreno viene informato del cambio e verifica con la stazione la possibilità di attesa.": "Le bouton s'active quand la correspondance est menacée : le chef de bord est informé du changement et vérifie avec la gare si le train peut attendre."
 });
+
+Object.assign(window.TESTI, {
+  "Continua con Google": "Continuer avec Google",
+  "oppure": "ou",
+  "Connessione assente": "Connexion absente",
+  "L'accesso con Google richiede internet.": "La connexion avec Google nécessite internet.",
+  "Accesso con Google non riuscito": "Échec de la connexion avec Google",
+  "Riprovare, oppure usare email e password.": "Réessayer, ou utiliser l'e-mail et le mot de passe.",
+  "Accesso con Google annullato": "Connexion avec Google annulée",
+  "Questo account usa Google: toccare \"Continua con Google\".": "Ce compte utilise Google : toucher « Continuer avec Google ».",
+  "Accesso con Google": "Connexion avec Google",
+  "È facoltativo. Google comunica all'app nome, email, foto e codice dell'account: fiù salva solo nome ed email, su questo telefono. La password di Google non passa mai dall'app.": "C'est facultatif. Google communique à l'app le nom, l'e-mail, la photo et le code du compte : fiù n'enregistre que le nom et l'e-mail, sur ce téléphone. Le mot de passe Google ne passe jamais par l'app.",
+  "Google sa che l'account è stato usato per entrare in fiù e sulla sua pagina di accesso usa i propri cookie.": "Google sait que le compte a été utilisé pour entrer dans fiù et sa page de connexion utilise ses propres cookies.",
+  "Il collegamento si toglie dalle impostazioni dell'account Google. \"Elimina account\" cancella solo i dati su questo telefono.": "Le lien se supprime dans les réglages du compte Google. « Supprimer le compte » n'efface que les données de ce téléphone."
+});

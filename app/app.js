@@ -776,6 +776,60 @@
   }
   const notaPrototipo = (t) => `<div class="nota-prototipo">${ico('info')}<span>${t}</span></div>`;
 
+  // ---------- Accesso con Google ----------
+  // Accesso vero, senza server: si va sulla pagina di Google e si torna su /app/ con un
+  // "id_token" dopo il #. Google lo consegna solo agli indirizzi registrati; "stato" e "nonce",
+  // creati qui e usati una volta sola, garantiscono che la risposta sia per questa richiesta.
+  // Serve solo a leggere nome ed email, che restano sul telefono. Se un giorno il server dovrà
+  // fidarsi di questo accesso, dovrà controllare lui la firma del token.
+  const googleAttivo = () => Boolean(D.google && D.google.client_id && D.google.siti.includes(location.origin));
+  const LOGO_GOOGLE = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+  const casuale = () => Array.from(crypto.getRandomValues(new Uint8Array(24))).map((b) => b.toString(16).padStart(2, '0')).join('');
+  function vaiAGoogle() {
+    if (navigator.onLine === false) { toast('errore', 'Connessione assente', 'L\'accesso con Google richiede internet.'); return; }
+    const attesa = { stato: casuale(), nonce: casuale(), il: Date.now() };
+    scrivi('coinc_google_attesa', JSON.stringify(attesa));
+    location.assign(`https://accounts.google.com/o/oauth2/v2/auth?${new URLSearchParams({
+      client_id: D.google.client_id,
+      redirect_uri: `${location.origin}/app/`,
+      response_type: 'id_token',
+      scope: 'openid email profile',
+      state: attesa.stato,
+      nonce: attesa.nonce,
+      prompt: 'select_account',
+      hl: window.LINGUA.attuale,
+    })}`);
+  }
+  // Al ritorno da Google. Dà null se l'app non è stata aperta da lì, altrimenti l'esito da mostrare.
+  function ritornoDaGoogle() {
+    const p = new URLSearchParams(location.hash.slice(1));
+    if (!p.has('state') || !(p.has('id_token') || p.has('error'))) return null;
+    history.replaceState(null, '', location.pathname); // il token non resta nell'indirizzo
+    const attesa = leggiJson('coinc_google_attesa', null);
+    scrivi('coinc_google_attesa', '');
+    // Pagina di ritorno aperta due volte (capita su iPhone): se si è già dentro va bene così
+    if (!attesa && sessione()) return null;
+    const errore = ['errore', 'Accesso con Google non riuscito', 'Riprovare, oppure usare email e password.'];
+    if (!attesa || attesa.stato !== p.get('state') || Date.now() - attesa.il > 15 * 60000) return errore;
+    if (p.get('error') === 'access_denied') return ['info', 'Accesso con Google annullato'];
+    try {
+      const parte = p.get('id_token').split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      const d = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(parte), (c) => c.charCodeAt(0))));
+      const giusto = d.aud === D.google.client_id && d.nonce === attesa.nonce
+        && ['https://accounts.google.com', 'accounts.google.com'].includes(d.iss) && emailValida(d.email || '');
+      if (!giusto) return errore;
+      const email = d.email.toLowerCase();
+      const nome = String(d.given_name || d.name || email.split('@')[0]).trim().slice(0, 40);
+      const prima = leggiJson('coinc_account', null);
+      // Se su questo telefono c'era già l'account con la stessa email, la sua password resta valida
+      const resto = prima && prima.email === email ? prima : { creato_il: new Date().toISOString() };
+      scrivi('coinc_account', JSON.stringify({ ...resto, nome, email, google: true }));
+      scrivi('coinc_sessione', 'viaggiatore');
+      scrivi('coinc_ruolo', 'viaggiatore');
+      return ['ok', 'Accesso eseguito', `Accesso effettuato come ${nome}.`];
+    } catch (e) { return errore; }
+  }
+
   let modoAccesso = 'crea';
   function paginaAccessoViaggiatore() {
     const crea = modoAccesso === 'crea';
@@ -784,6 +838,8 @@
       ${barraIndietro()}
       <h1>${crea ? 'Creazione dell\'account' : 'Accesso'}</h1>
       <p class="muto">${crea ? 'L\'account consente di seguire le richieste e ricevere gli avvisi sul viaggio.' : 'Accesso con email e password dell\'account.'}</p>
+      ${googleAttivo() ? `<button type="button" class="btn btn-google" id="con-google">${LOGO_GOOGLE}<span>Continua con Google</span></button>
+      <p class="oppure"><span>oppure</span></p>` : ''}
       <div class="segmenti" role="group" aria-label="Tipo di accesso">
         <button type="button" data-modo="crea" aria-pressed="${crea}">Nuovo account</button>
         <button type="button" data-modo="accedi" aria-pressed="${!crea}">Account esistente</button>
@@ -798,6 +854,7 @@
       ${notaPrototipo('Prototipo: l\'account resta solo su questo telefono e non viene inviato ad alcun server. È possibile usare dati di prova.')}`);
     collegaIndietro();
     collegaMostra();
+    if ($('con-google')) $('con-google').addEventListener('click', vaiAGoogle);
     schermo.querySelectorAll('[data-modo]').forEach((b) => b.addEventListener('click', () => {
       if (modoAccesso === b.dataset.modo) return;
       modoAccesso = b.dataset.modo;
@@ -828,6 +885,7 @@
           erroreCampo(emailEl, 'Nessun account con questa email su questo telefono. Selezionare "Nuovo account".');
           return;
         }
+        if (!account.impronta) { erroreCampo(emailEl, 'Questo account usa Google: toccare "Continua con Google".'); return; }
         if (account.impronta !== imp) { erroreCampo(pwEl, 'Password non corretta.'); return; }
         document.activeElement.blur();
         await mostraCaricamento(800, 'Accesso in corso…');
@@ -3206,7 +3264,7 @@
   // ---------- Privacy ----------
   // Descrive quello che l'app fa davvero. Se cambia un dato raccolto o un servizio usato,
   // va aggiornata anche questa pagina (e i testi in testi-en/fr/de/es.js).
-  const PRIVACY = [
+  const PRIVACY = () => [
     ['utente', 'Chi gestisce i dati', [
       'Il gruppo DE CIA, per un progetto universitario. fiù è un prototipo e non è un servizio di Trenitalia.',
       'Email: gruppodecia@gmail.com (indirizzo di esempio, non attivo). Per scrivere davvero al gruppo c\'è il bottone in fondo alla pagina.',
@@ -3216,6 +3274,11 @@
       'La password non viene salvata: resta solo un\'impronta che serve a riconoscerla.',
       '"Elimina account" cancella questi dati dal telefono. Restano solo la lingua e le scelte di aspetto e accessibilità.',
     ]],
+    ...(googleAttivo() ? [['utente', 'Accesso con Google', [
+      'È facoltativo. Google comunica all\'app nome, email, foto e codice dell\'account: fiù salva solo nome ed email, su questo telefono. La password di Google non passa mai dall\'app.',
+      'Google sa che l\'account è stato usato per entrare in fiù e sulla sua pagina di accesso usa i propri cookie.',
+      'Il collegamento si toglie dalle impostazioni dell\'account Google. "Elimina account" cancella solo i dati su questo telefono.',
+    ]]] : []),
     ['invia', 'Richieste al capotreno', [
       'Vengono inviati i numeri dei due treni, la lingua, l\'ID utente e, se attivata, la necessità di assistenza. Nome ed email non vengono inviati.',
       'La necessità di assistenza può rivelare informazioni sulla salute: è facoltativa e parte solo se viene attivata.',
@@ -3283,7 +3346,7 @@
           <li>È un prototipo: è meglio usare dati di prova.</li>
         </ul>
       </div>
-      ${PRIVACY.map(([icona, t, righe], i) => `<details class="card apri" data-pv="${i}" ${privacyAperte.has(i) ? 'open' : ''}><summary><span class="titolo-icona">${ico(icona)}<span>${t}</span></span><span class="chevron">${ico('avanti')}</span></summary>
+      ${PRIVACY().map(([icona, t, righe], i) => `<details class="card apri" data-pv="${i}" ${privacyAperte.has(i) ? 'open' : ''}><summary><span class="titolo-icona">${ico(icona)}<span>${t}</span></span><span class="chevron">${ico('avanti')}</span></summary>
         <div class="corpo">${righe.map((r, n) => `<p class="muto" style="margin:${n ? '10px' : '0'} 0 0">${esc(r)}</p>`).join('')}</div></details>`).join('')}
       <p class="titolo-gruppo">ID utente</p>
       <div class="card">
@@ -4191,6 +4254,8 @@
   window.addEventListener('online', () => aggiorna(true));
   window.addEventListener('offline', () => { senzaRete = true; ultimaFirma = ''; disegna(); });
 
+  const esitoGoogle = ritornoDaGoogle();
+  if (esitoGoogle && esitoGoogle[0] !== 'ok') history.replaceState(null, '', '#accesso-viaggiatore');
   stato = statoDiRiserva();
   if (!stato.salvato_il) stato = null;
   paginaCorrente = rottaValida(location.hash.slice(1));
@@ -4201,7 +4266,10 @@
   disegna(true);
   aggiorna(true).finally(() => {
     if (!stato) { stato = statoDiRiserva(); disegna(true); }
-    setTimeout(() => { nascondiCaricamento(); togliAvvio(); }, Math.max(0, 700 - (Date.now() - inizio)));
+    setTimeout(() => { nascondiCaricamento(); togliAvvio();
+      if (!esitoGoogle) return;
+      if (esitoGoogle[0] === 'ok') { aggiornaIscrizione('viaggiatore'); notifica(...esitoGoogle); } else toast(...esitoGoogle);
+    }, Math.max(0, 700 - (Date.now() - inizio)));
   });
   setTimeout(rinnovaAbituali, 5000);
   setInterval(() => { if (!document.hidden) aggiorna(false); }, OGNI_MS);

@@ -215,6 +215,10 @@ body.con-tab main { padding-bottom: calc(var(--altezza-tab) + 44px + env(safe-ar
 .btn-primario:active { background: var(--blu-scuro); }
 /* Secondario: azione alternativa */
 .btn-secondario { background: var(--blu-tenue); color: var(--blu-testo); }
+/* Google: colori e logo fissi, come chiedono le regole del marchio di Google */
+.btn-google { background: #fff; color: #1f1f1f; border: 1px solid #747775; margin-top: 16px; }
+.oppure { display: flex; align-items: center; gap: 12px; margin: 16px 0; font-size: 14px; color: var(--testo-2); }
+.oppure::before, .oppure::after { content: ''; flex: 1; height: 1px; background: var(--linea); }
 /* Terziario: azione leggera, solo testo */
 .btn-terziario { background: transparent; color: var(--blu-testo); min-height: 44px; padding: 10px 12px; }
 /* Conferma: sempre verde */
