@@ -166,10 +166,10 @@ b, strong { font-weight: 600; }
   font-weight: 700; font-size: 17px; color: var(--testo); text-decoration: none; letter-spacing: -0.01em;
 }
 .logo .marchio {
-  width: 30px; height: 30px; border-radius: 9px; background: var(--blu); color: var(--su-blu);
+  width: 32px; height: 32px; border-radius: 9px; background: var(--blu); color: var(--su-blu);
   display: grid; place-items: center;
 }
-.logo .marchio svg { width: 18px; height: 18px; }
+.logo .marchio svg { width: 24px; height: 24px; }
 .chip {
   display: inline-flex; align-items: center; gap: 6px;
   font-size: 13px; font-weight: 600; padding: 5px 10px; border-radius: 99px;
@@ -236,7 +236,7 @@ body.con-tab main { padding-bottom: calc(var(--altezza-tab) + 44px + env(safe-ar
   width: 64px; height: 64px; border-radius: 20px; background: var(--blu); color: var(--su-blu);
   display: grid; place-items: center; margin-bottom: 18px; box-shadow: 0 8px 24px rgba(110, 149, 239, 0.28);
 }
-.eroe .icona-eroe svg { width: 34px; height: 34px; }
+.eroe .icona-eroe svg { width: 48px; height: 48px; }
 .ruoli { display: grid; gap: 12px; margin: 20px 0 8px; }
 .ruolo {
   display: flex; align-items: center; gap: 14px; width: 100%;
@@ -1563,7 +1563,7 @@ html[data-tema="scuro"] .nome-sp { color: #fff; text-shadow: 0 0 3px #000, 0 0 6
 }
 @keyframes scendi-b { from { opacity: 0; transform: translateY(-14px) scale(0.97); } to { opacity: 1; transform: none; } }
 .anteprima-banner .icona-app { width: 38px; height: 38px; border-radius: 9px; flex: none; display: grid; place-items: center; background: var(--blu); color: var(--su-blu); }
-.anteprima-banner .icona-app svg { width: 22px; height: 22px; }
+.anteprima-banner .icona-app svg { width: 28px; height: 28px; }
 .testo-banner { display: flex; flex-direction: column; min-width: 0; font-size: 14px; line-height: 18px; }
 .testo-banner .riga1 { display: flex; justify-content: space-between; gap: 8px; }
 .testo-banner .riga1 b { font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--testo-2); }
