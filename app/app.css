@@ -2579,12 +2579,12 @@ div.card-sol:active { transform: none; }
 .ante-sol[hidden] { display: none; }
 .ante-sol .btn { margin: 14px 0 0; }
 .ante-sol .nota-tc { margin: 12px 0 0; }
-.tappe-an { list-style: none; margin: 0; padding: 14px 0 0; border-top: 1px solid var(--linea); }
-.tappe-an li { position: relative; display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 30px; padding-bottom: 14px; font-size: 16px; line-height: 22px; }
-.tappe-an li:last-child { padding-bottom: 0; }
-.tappe-an li::before { content: ""; position: absolute; left: 60px; top: 5px; z-index: 1; width: 12px; height: 12px; box-sizing: border-box; border: 3px solid var(--blu); border-radius: 50%; background: var(--card); }
-.tappe-an li:not(:last-child)::after { content: ""; position: absolute; left: 64px; top: 12px; bottom: -8px; width: 4px; background: var(--blu); }
-.ora-an { text-align: right; font-variant-numeric: tabular-nums; }
-.tappe-an small { display: block; font-size: 14px; line-height: 19px; color: var(--testo-2); }
-.voce-v.trovata .scorri-v { border-radius: 20px; animation: trovata 2.4s ease both; }
-@keyframes trovata { 0%, 70% { box-shadow: 0 0 0 3px var(--blu); } 100% { box-shadow: 0 0 0 3px transparent; } }
+.tappe-an { padding-top: 4px; border-top: 1px solid var(--linea); }
+.tappe-an .linea-f { margin: 0; }
+.barra-f.tappe-an .linea-f li { min-height: 60px; animation: none; }
+.barra-f.tappe-an .linea-f li::before { background: var(--blu); }
+.tappe-an .nome-f b, .tappe-an .ora-f b { font-size: 17px; line-height: 22px; font-weight: 700; }
+/* La stazione di cambio: rettangolo pieno, come nella corsa del capotreno */
+.barra-f.tappe-an .linea-f li.cambio-an { margin: 0 -8px; padding: 9px 8px; border-radius: 14px; background: var(--blu); color: var(--su-blu); }
+.barra-f.tappe-an .linea-f li.cambio-an::before { content: none; }
+.barra-f.tappe-an .linea-f li.cambio-an .pallino { width: 14px; height: 14px; margin-left: 4px; border: 3px solid var(--su-blu); }

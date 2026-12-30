@@ -1609,5 +1609,6 @@ Object.assign(window.TESTI, {
   "Risposta già inviata": "Reply already sent",
   "Il treno attende": "The train will wait",
   "Il treno non attende": "The train will not wait",
-  "Cambia risposta": "Change reply"
+  "Cambia risposta": "Change reply",
+  "Vai al mio viaggio": "Go to my trip"
 });

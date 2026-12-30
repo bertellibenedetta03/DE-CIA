@@ -1024,10 +1024,9 @@
   // Viaggio in corso: scheda grande, con il ritardo reale e "Avvisa il capotreno".
   // Prossimi viaggi: scheda neutra. Sopra ogni viaggio "Condividi" ed "Elimina";
   // gli stessi due tasti compaiono scorrendo la scheda verso sinistra.
-  let vaiCarta = ''; // arrivando dai risultati: il viaggio da mostrare e mettere in evidenza
   function cardViaggio(v) {
     const id = esc(v.id);
-    return `<div class="voce-v${vaiCarta === v.id ? ' trovata' : ''}" data-carta="${id}">
+    return `<div class="voce-v">
         <div class="testa-sv">
           <b>${esc(giornoTitolo(solDelViaggio(v).data))}</b>
           <button type="button" data-condividi="${id}">${ico('condividi')}Condividi</button>
@@ -1585,7 +1584,7 @@
       if (apri) $(b.getAttribute('aria-controls')).querySelector('[data-aggiungi]').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }));
     schermo.querySelectorAll('[data-aggiungi]').forEach((b) => b.addEventListener('click', () => aggiungiSoluzione(soluzioniViste[+b.dataset.aggiungi], r.data)));
-    schermo.querySelectorAll('[data-gia]').forEach((b) => b.addEventListener('click', () => { schedaViaggi = 'viaggi'; vaiCarta = b.dataset.gia; vai('viaggi'); }));
+    schermo.querySelectorAll('[data-gia]').forEach((b) => b.addEventListener('click', () => { scrivi('coinc_viaggio_aperto', b.dataset.gia); vai('viaggio'); }));
   }
 
   function cardSoluzione(s, i, data, salvati) {
@@ -1602,10 +1601,10 @@
           <span class="voto"><b>${ind}%</b><small>indice di tranquillità</small></span>
           <span class="metriche">${cambio ? metrica(`${cambio.minuti} min`, 'Cambio') : metrica('0', 'Cambi')}${metrica(String(fermate), 'Fermate')}</span>
         </span>`;
-    // Già salvato: si riconosce dalla fascia e porta a "I miei viaggi"
+    // Già salvato: si riconosce dalla fascia e apre il viaggio intero
     if (gia) {
       return `<button type="button" class="card-sol salvata" data-gia="${esc(gia.id)}" style="--i:${i}">
-        <span class="fascia-sal">${ico('spunta')}<b>Salvato</b><span>I miei viaggi</span>${ico('avanti')}</span>
+        <span class="fascia-sal">${ico('spunta')}<b>Salvato</b><span>Vai al mio viaggio</span>${ico('avanti')}</span>
         <span class="capo-sol">${corpo}</span>
       </button>`;
     }
@@ -1616,14 +1615,15 @@
           <button type="button" class="btn btn-primario" data-aggiungi="${i}">${ico('salva')}Aggiungi ai miei viaggi</button></div>
       </div>`;
   }
-  // L'anteprima a tendina di un treno non salvato: solo partenza, cambi e arrivo
+  // L'anteprima a tendina di un treno non salvato: solo partenza, cambi e arrivo,
+  // sulla stessa barra di "Il mio treno" del capotreno (qui tutta piena: è il percorso, non la posizione)
   let solAperta = '';
   function anteprimaHtml(s) {
     const u = s.tratti[s.tratti.length - 1];
-    const riga = (ora1, nome) => `<li><b class="ora-an">${daMinuti(ora1)}</b><span><b translate="no">${esc(nome)}</b></span></li>`;
-    const cambi = s.cambi.map((c, i) => `<li class="cambio-an"><b class="ora-an">${daMinuti(s.tratti[i].arrivo)}</b><span><b>Cambio a ${esc(c.stazione)}</b><small>${c.minuti} min, riparte alle ${daMinuti(s.tratti[i + 1].partenza)}</small></span></li>`).join('');
+    const riga = (ora1, nome) => `<li class="serve-f"><span class="pallino"></span><span class="nome-f"><b translate="no">${esc(nome)}</b></span><span class="ora-f"><b>${daMinuti(ora1)}</b></span></li>`;
+    const cambi = s.cambi.map((c, i) => `<li class="cambio-an"><span class="pallino"></span><span class="nome-st"><b>Cambio a ${esc(c.stazione)}</b><small>${c.minuti} min, riparte alle ${daMinuti(s.tratti[i + 1].partenza)}</small></span><b class="ora-st">${daMinuti(s.tratti[i].arrivo)}</b></li>`).join('');
     const prenota = s.tratti.find((t) => !t.regionale);
-    return `<ol class="tappe-an">${riga(s.partenza, s.tratti[0].da)}${cambi}${riga(s.arrivo, u.a)}</ol>${prenota ? `<p class="nota-tc">${ico('info')}<span>${esc(prenota.nome_categoria)}: serve un biglietto con prenotazione del posto. Il biglietto regionale non è valido.</span></p>` : ''}`;
+    return `<div class="barra-f tappe-an"><ol class="linea-f">${riga(s.partenza, s.tratti[0].da)}${cambi}${riga(s.arrivo, u.a)}</ol></div>${prenota ? `<p class="nota-tc">${ico('info')}<span>${esc(prenota.nome_categoria)}: serve un biglietto con prenotazione del posto. Il biglietto regionale non è valido.</span></p>` : ''}`;
   }
   // Salva il viaggio scelto e apre la sua pagina
   function aggiungiSoluzione(s, data, codice) {
@@ -2344,11 +2344,6 @@
            <a class="btn btn-primario" href="#home">${ico('cerca')}Cerca un viaggio</a>`}`);
     collegaSchedeViaggi();
     collegaCard();
-    if (vaiCarta) {
-      const id = vaiCarta;
-      setTimeout(() => { const c = schermo.querySelector(`[data-carta="${CSS.escape(id)}"]`); if (c) c.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 350);
-      setTimeout(() => { if (vaiCarta === id) vaiCarta = ''; }, 2500);
-    }
   }
 
   // ---------- Il biglietto del viaggio: prezzo, validità, rimborso ----------
