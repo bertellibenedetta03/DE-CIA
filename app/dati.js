@@ -20,6 +20,10 @@
   const nuovoOrario = oggi >= new Date('2026-12-13T00:00:00+01:00');
 
   window.DATI = {
+    // Accesso con Google. Il "Client ID" non è segreto: si crea nella Google Cloud Console
+    // (docs/GUIDA_APP.md, punto H25). Finché è vuoto il bottone Google non compare.
+    // Il bottone compare solo su questi indirizzi, gli unici registrati da Google.
+    google: { client_id: '', siti: ['https://decia-theta.vercel.app'] },
     fonte: 'Orario ufficiale Trenitalia (dati aperti GTFS), aggiornato al 14/12/2026',
     viaggio: {
       titolo: 'Bevilacqua → Monselice → Ferrara',
