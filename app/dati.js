@@ -178,7 +178,7 @@
     // Le stazioni della tratta: foto, posizione sulla mappa, tabellone arrivi e partenze.
     // Posizione: coordinate della stazione nei dati ufficiali Trenitalia (GTFS), controllate
     // sulla mappa (per Monselice coincidono con le coordinate GPS della foto su Wikimedia).
-    // Foto: libere da Wikimedia Commons, con autore e licenza (vanno sempre citati).
+    // Foto: Ferrara è salvata nell'app; le altre sono libere da Wikimedia Commons, con autore e licenza (vanno sempre citati).
     // Per ora sono caricate direttamente da Wikimedia; per averle anche senza rete si possono
     // salvare in app/stazioni/ e scrivere qui il percorso (es. '/app/stazioni/bevilacqua.jpg').
     // Per aggiungere una stazione: nuova voce qui + il suo codice in scripts/aggiorna_orari.py.
@@ -229,10 +229,7 @@
         luogo: 'Piazzale della Stazione, Ferrara (FE), Emilia-Romagna',
         lat: 44.842872, lon: 11.604148,
         ruolo: 'Stazione di arrivo',
-        foto: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/42/Stazione_di_Ferrara_-_panoramio.jpg/1280px-Stazione_di_Ferrara_-_panoramio.jpg',
-        foto_web: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/42/Stazione_di_Ferrara_-_panoramio.jpg/960px-Stazione_di_Ferrara_-_panoramio.jpg',
-        foto_crediti: 'Foto: Francesco Boggia, CC BY 3.0, Wikimedia Commons',
-        foto_link: 'https://commons.wikimedia.org/wiki/File:Stazione_di_Ferrara_-_panoramio.jpg',
+        foto: '/app/stazioni/ferrara.jpg', // foto data da Stefano il 31/12/2026: autore da chiedere, poi scriverlo in foto_crediti
         // Fonti (28/12/2026): scheda RFI; biglietteria da oraridiapertura24.it, DA VERIFICARE sul posto.
         servizi: [
           ['biglietto', 'Biglietteria', 'si', [['Tutti i giorni', '6.40 – 21.00']]],

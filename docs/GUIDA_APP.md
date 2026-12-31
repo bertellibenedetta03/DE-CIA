@@ -536,3 +536,7 @@ Verde più spento, giallo e rosso un po' meno accesi, nel riquadro del cambio, n
 ### H41. "I miei viaggi": pulsanti tondi (30 dicembre 2026)
 
 Le schede "Prossimi viaggi" e "Prove di ritardo", "Aggiungi un viaggio" e, a pagina vuota, "Cerca un viaggio" hanno la forma del pulsante "Partenza" della Home. Colori e funzioni non cambiano. Le regole sono in fondo a `app/vetro.css`.
+
+### H42. Foto nuova per Ferrara (31 dicembre 2026)
+
+La foto della stazione di Ferrara è quella data da Stefano, salvata in `app/stazioni/ferrara.jpg`: si vede anche senza rete. Il credito della foto precedente (Wikimedia) è stato tolto, perché non vale per questa. Per scrivere l'autore: aggiungere `foto_crediti: 'Foto: Nome Cognome'` alla stazione in `app/dati.js`.
